@@ -1,0 +1,701 @@
+<!--
+╔════════════════════════════════════════════════════════════════════════╗
+║                ABOUT.HTML - ABOUT US / COMPANY PAGE                   ║
+║                    PcLab PC Building Platform                         ║
+╠════════════════════════════════════════════════════════════════════════╣
+║  PURPOSE: Company information, mission statement, services overview,  ║
+║  statistics, and reasons to choose PcLab. Builds trust and credibility.║
+║                                                                         ║
+║  KEY SECTIONS:                                                         ║
+║  1. Hero - Welcome banner with gradient background                    ║
+║  2. Mission - Company purpose and values statement                    ║
+║  3. Services - 6 service cards (PC Building, Store, Services, AI,    ║
+║     Consultation, Warranty)                                            ║
+║  4. Statistics - Animated counters (Builds, Satisfaction, Components,║
+║     24/7 Support)                                                      ║
+║  5. Why Choose Us - 6 reasons with icons                              ║
+║  6. Careers CTA - Recruitment call-to-action                          ║
+║  7. Contact CTA - Final conversion section                            ║
+║                                                                         ║
+║  STATISTICS (with animated counters):                                 ║
+║  - 4,755 PC Builds Delivered                                          ║
+║  - 97% Customer Satisfaction                                           ║
+║  - 470+ Components Available                                           ║
+║  - 24 Hours Support                                                    ║
+║                                                                         ║
+║  ANIMATIONS: Scroll-triggered fade-in and slide-up effects for       ║
+║  sections, plus animated stat counters counting up from 0.            ║
+║                                                                         ║
+║  DESIGN: Professional corporate style with purple accents, service   ║
+║  icons, and trust-building elements.                                  ║
+║                                                                         ║
+╚════════════════════════════════════════════════════════════════════════╝
+-->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>About — PcLab</title>
+  <link rel="stylesheet" href="../css/global-theme.css">
+  <link rel="stylesheet" href="../css/styles.css">
+	<link rel="stylesheet" href="../css/scroll-animations.css">
+</head>
+  <body class="mainpage">
+    <div id="nav-placeholder"></div>
+
+    <main>
+      <!-- Hero Section -->
+      <section class="about-hero">
+        <div class="container">
+          <h1 class="fade-in">Welcome to PcLab</h1>
+          <p class="subtitle fade-in">Your Ultimate PC Building & Tech Solution Partner</p>
+        </div>
+      </section>
+
+      <!-- Mission Section -->
+      <section class="about-mission">
+        <div class="container">
+          <div class="mission-content slide-up">
+            <h2>Our Mission</h2>
+            <p>At PcLab, we're dedicated to empowering tech enthusiasts, gamers, and professionals with cutting-edge PC building solutions, expert guidance, and premium components. Whether you're building your first gaming rig or upgrading to a professional workstation, we're here to make your journey seamless and exciting.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- What We Offer Section -->
+      <section class="about-services">
+        <div class="container">
+          <h2 class="section-title fade-in">What We Offer</h2>
+          <div class="services-grid">
+            <div class="service-card">
+              <div class="service-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+              </div>
+              <h3>PC Building Assistance</h3>
+              <p>Our intelligent PC Builder tool helps you configure the perfect system tailored to your needs and budget. Get real-time compatibility checks and expert recommendations.</p>
+            </div>
+
+            <div class="service-card">
+              <div class="service-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              </div>
+              <h3>Online Store</h3>
+              <p>Browse our extensive catalog of premium PC components, peripherals, and accessories from top brands. Competitive prices, authentic products, fast delivery.</p>
+            </div>
+
+            <div class="service-card">
+              <div class="service-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+              </div>
+              <h3>Professional Services</h3>
+              <p>Custom PC assembly, system upgrades, troubleshooting, and maintenance. Our certified technicians ensure your build runs flawlessly.</p>
+            </div>
+
+            <div class="service-card">
+              <div class="service-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><circle cx="9" cy="10" r="1"/><circle cx="15" cy="10" r="1"/><path d="M9 14a3 3 0 0 0 6 0"/></svg>
+              </div>
+              <h3>AI Chatbot Assistant</h3>
+              <p>Get instant answers to your tech questions 24/7. Our AI-powered chatbot provides personalized recommendations and troubleshooting guidance.</p>
+            </div>
+
+            <div class="service-card">
+              <div class="service-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </div>
+              <h3>Expert Consultation</h3>
+              <p>Schedule one-on-one consultations with our PC building experts. Get personalized advice for gaming setups, workstations, or server builds.</p>
+            </div>
+
+            <div class="service-card">
+              <div class="service-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="M9 14l2 2 4-4"/></svg>
+              </div>
+              <h3>Warranty & Support</h3>
+              <p>Extended warranty options and dedicated customer support. We stand behind every product and service we provide.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stats Section -->
+      <section class="about-stats">
+        <div class="container">
+          <div class="stats-grid">
+            <div class="stat-item">
+              <div class="stat-number" data-target="4755">0</div>
+              <div class="stat-label">PC Builds Delivered</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-number" data-target="97">0</div>
+              <div class="stat-label">Customer Satisfaction %</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-number" data-target="470">0</div>
+              <div class="stat-label">Components Available</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-number" data-target="24">0</div>
+              <div class="stat-label">Hours Support</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Why Choose Us -->
+      <section class="about-why-us">
+        <div class="container">
+          <h2 class="section-title">Why Choose PcLab?</h2>
+          <div class="why-us-grid">
+            <div class="why-card">
+              <h3>🎯 Expertise You Can Trust</h3>
+              <p>Our team consists of certified technicians and passionate PC enthusiasts with years of experience in the industry.</p>
+            </div>
+            <div class="why-card">
+              <h3>💎 Premium Quality</h3>
+              <p>We partner with leading brands and only stock authentic, high-quality components with full manufacturer warranties.</p>
+            </div>
+            <div class="why-card">
+              <h3>🚀 Innovation First</h3>
+              <p>Stay ahead with the latest technology. We continuously update our inventory with cutting-edge components and solutions.</p>
+            </div>
+            <div class="why-card">
+              <h3>🤝 Customer-Centric</h3>
+              <p>Your satisfaction is our priority. From consultation to after-sales support, we're with you every step of the way.</p>
+            </div>
+            <div class="why-card">
+              <h3>⚡ Fast & Reliable</h3>
+              <p>Quick shipping, efficient assembly services, and prompt customer support. We value your time as much as you do.</p>
+            </div>
+            <div class="why-card">
+              <h3>💰 Competitive Pricing</h3>
+              <p>Best prices on the market without compromising quality. Regular deals, bundles, and exclusive offers for our customers.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Careers Section -->
+      <section class="about-careers">
+        <div class="container">
+          <div class="careers-content">
+            <h2>Join Our Team</h2>
+            <p>We're always looking for talented, passionate individuals to join the PcLab family. Whether you're a tech expert, sales professional, or creative mind, we have opportunities for you.</p>
+            <a href="../pages/careers.html" class="cta-btn">View Open Positions</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Contact CTA -->
+      <section class="about-cta">
+        <div class="container">
+          <h2>Ready to Build Your Dream PC?</h2>
+          <p>Let's bring your vision to life. Contact us today for a free consultation.</p>
+          <div class="cta-buttons">
+            <a href="../builder/pcbuilder.html" class="cta-btn primary">Start Building</a>
+            <a href="../pages/contact.html" class="cta-btn secondary">Contact Us</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <style>
+      /* About Page Styles */
+      .about-hero {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 120px 20px 80px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .about-hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120"><path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" fill="rgba(255,255,255,0.1)"/></svg>') bottom center no-repeat;
+        background-size: cover;
+        opacity: 0.3;
+      }
+
+      .about-hero h1 {
+        font-size: 3.5rem;
+        margin-bottom: 20px;
+        font-weight: 700;
+        position: relative;
+        z-index: 1;
+      }
+
+      .about-hero .subtitle {
+        font-size: 1.5rem;
+        opacity: 0.95;
+        position: relative;
+        z-index: 1;
+      }
+
+      .about-mission {
+        padding: 80px 20px;
+        background: #f8f9fa;
+      }
+
+      .mission-content {
+        max-width: 800px;
+        margin: 0 auto;
+        text-align: center;
+      }
+
+      .mission-content h2 {
+        font-size: 2.5rem;
+        margin-bottom: 30px;
+        color: #2d3748;
+      }
+
+      .mission-content p {
+        font-size: 1.2rem;
+        line-height: 1.8;
+        color: #4a5568;
+      }
+
+      .about-services {
+        padding: 80px 20px;
+      }
+
+      .section-title {
+        text-align: center;
+        font-size: 2.5rem;
+        margin-bottom: 60px;
+        color: #2d3748;
+      }
+
+      .services-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 30px;
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      .service-card {
+        background: white;
+        padding: 40px;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        text-align: center;
+      }
+
+      .service-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+      }
+
+      .service-icon {
+        width: 60px;
+        height: 60px;
+        margin: 0 auto 20px;
+        color: #667eea;
+      }
+
+      .service-icon svg {
+        width: 100%;
+        height: 100%;
+      }
+
+      .service-card h3 {
+        font-size: 1.5rem;
+        margin-bottom: 15px;
+        color: #2d3748;
+      }
+
+      .service-card p {
+        color: #4a5568;
+        line-height: 1.6;
+      }
+
+      .about-stats {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 80px 20px;
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 40px;
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      .stat-item {
+        text-align: center;
+      }
+
+      .stat-number {
+        font-size: 3.5rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+      }
+
+      .stat-label {
+        font-size: 1.1rem;
+        opacity: 0.9;
+      }
+
+      .about-why-us {
+        padding: 80px 20px;
+        background: #f8f9fa;
+      }
+
+      .why-us-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 30px;
+        max-width: 1200px;
+        margin: 0 auto;
+        margin-top: 40px;
+      }
+
+      .why-card {
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        border-left: 4px solid #667eea;
+        transition: transform 0.3s ease;
+      }
+
+      .why-card:hover {
+        transform: translateX(10px);
+      }
+
+      .why-card h3 {
+        font-size: 1.3rem;
+        margin-bottom: 15px;
+        color: #2d3748;
+      }
+
+      .why-card p {
+        color: #4a5568;
+        line-height: 1.6;
+      }
+
+      .about-careers {
+        padding: 80px 20px;
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        text-align: center;
+      }
+
+      .careers-content h2 {
+        font-size: 2.5rem;
+        margin-bottom: 20px;
+      }
+
+      .careers-content p {
+        font-size: 1.2rem;
+        margin-bottom: 30px;
+        max-width: 700px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .cta-btn {
+        display: inline-block;
+        padding: 15px 40px;
+        background: white;
+        color: #f5576c;
+        text-decoration: none;
+        border-radius: 50px;
+        font-weight: 600;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+      }
+
+      .cta-btn:hover {
+        transform: scale(1.05);
+        box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+      }
+
+      .about-cta {
+        padding: 100px 20px;
+        text-align: center;
+        background: #2d3748;
+        color: white;
+      }
+
+      .about-cta h2 {
+        font-size: 2.5rem;
+        margin-bottom: 20px;
+      }
+
+      .about-cta p {
+        font-size: 1.2rem;
+        margin-bottom: 40px;
+        opacity: 0.9;
+      }
+
+      .cta-buttons {
+        display: flex;
+        gap: 20px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+
+      .cta-btn.primary {
+        background: #667eea;
+        color: white;
+      }
+
+      .cta-btn.secondary {
+        background: transparent;
+        color: white;
+        border: 2px solid white;
+      }
+
+      /* Animations */
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(50px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .fade-in {
+        animation: fadeIn 1s ease-out;
+      }
+
+      .slide-up {
+        animation: slideUp 1s ease-out;
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        .about-hero h1 {
+          font-size: 2.5rem;
+        }
+
+        .about-hero .subtitle {
+          font-size: 1.2rem;
+        }
+
+        .section-title {
+          font-size: 2rem;
+        }
+
+        .stat-number {
+          font-size: 2.5rem;
+        }
+      }
+    </style>
+
+    <script src="../js/script.js"></script>
+    <script src="../js/footer.js"></script>
+    <script src="../js/avatar-logout.js"></script>
+    <script src="../js/auth-state.js"></script>
+	<script src="../js/scroll-animations.js"></script>
+    <script>
+      // Animated Counter for Stats
+      function animateCounter(element) {
+        const target = parseInt(element.getAttribute('data-target'));
+        const duration = 2000;
+        const increment = target / (duration / 16);
+        let current = 0;
+
+        const updateCounter = () => {
+          current += increment;
+          if (current < target) {
+            element.textContent = Math.floor(current);
+            requestAnimationFrame(updateCounter);
+          } else {
+            element.textContent = target;
+          }
+        };
+
+        updateCounter();
+      }
+
+      // Intersection Observer for animations
+      const observerOptions = {
+        threshold: 0.2,
+        rootMargin: '0px'
+      };
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            // Animate service cards
+            if (entry.target.classList.contains('service-card')) {
+              entry.target.style.opacity = '0';
+              entry.target.style.transform = 'translateY(30px)';
+              setTimeout(() => {
+                entry.target.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+              }, 100);
+            }
+
+            // Animate stats
+            if (entry.target.classList.contains('stat-item')) {
+              const number = entry.target.querySelector('.stat-number');
+              if (number && !number.classList.contains('animated')) {
+                number.classList.add('animated');
+                animateCounter(number);
+              }
+            }
+
+            // Animate why cards
+            if (entry.target.classList.contains('why-card')) {
+              entry.target.style.opacity = '0';
+              entry.target.style.transform = 'translateX(-30px)';
+              setTimeout(() => {
+                entry.target.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateX(0)';
+              }, 100);
+            }
+          }
+        });
+      }, observerOptions);
+
+      // Observe elements when DOM is loaded
+      document.addEventListener('DOMContentLoaded', () => {
+        // Observe all service cards
+        document.querySelectorAll('.service-card').forEach(card => {
+          observer.observe(card);
+        });
+
+        // Observe all stat items
+        document.querySelectorAll('.stat-item').forEach(stat => {
+          observer.observe(stat);
+        });
+
+        // Observe all why cards
+        document.querySelectorAll('.why-card').forEach(card => {
+          observer.observe(card);
+        });
+
+        // Parallax effect for hero
+        window.addEventListener('scroll', () => {
+          const scrolled = window.pageYOffset;
+          const hero = document.querySelector('.about-hero');
+          if (hero) {
+            hero.style.transform = `translateY(${scrolled * 0.5}px)`;
+          }
+        });
+      });
+    </script>
+
+<div id="footer-placeholder"></div>
+<!--<footer class="site-footer">
+	<div class="footer-content">
+		<div class="container">
+			<!-- Newsletter Subscription -->
+			<section class="footer-section footer-newsletter">
+				<h3>Subscribe to Our Newsletter</h3>
+				<p>Get the latest tech updates, exclusive deals, and build recommendations delivered to your inbox.</p>
+				<form class="newsletter-form" id="newsletter-form">
+					<input type="email" placeholder="Enter your email" required aria-label="Email subscription">
+					<button type="submit" class="cta">Subscribe</button>
+				</form>
+			</section>
+
+			<!-- Main Footer Grid -->
+			<div class="footer-grid">
+				<!-- Quick Links -->
+				<div class="footer-section">
+					<h4>Products</h4>
+					<ul class="footer-links">
+						<li><a href="../builder/pcbuilder.html">PC Builder</a></li>
+						<li><a href="../store/store.html">Store</a></li>
+            <li><a href="../pages/assistant.html">27/7 assistant</a></li>
+						<li><a href="#">Components</a></li>
+						<li><a href="#">Gaming Rigs</a></li>
+					</ul>
+				</div>
+
+				<!-- Company Info -->
+				<div class="footer-section">
+					<h4>Company</h4>
+					<ul class="footer-links">
+						<li><a href="../pages/about.html">About Us</a></li>
+						<li><a href="#">Blog</a></li>
+						<li><a href="#">Careers</a></li>
+						<li><a href="#">Press</a></li>
+						<li><a href="#">Events</a></li>
+					</ul>
+				</div>
+
+				<!-- Support -->
+				<div class="footer-section">
+					<h4>Support</h4>
+					<ul class="footer-links">
+						<li><a href="../pages/contact.html">Contact Us</a></li>
+						<li><a href="#">Help Center</a></li>
+						<li><a href="#">Shipping Info</a></li>
+						<li><a href="#">Warranty</a></li>
+						<li><a href="#">Returns</a></li>
+					</ul>
+				</div>
+
+				<!-- Follow Us -->
+				<div class="footer-section">
+					<h4>Follow Us</h4>
+					<div class="social-links">
+						<a href="https://www.facebook.com/" title="Facebook" aria-label="Facebook" target="_blank">
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+						</a>
+						<a href="https://x.com/" title="Twitter" aria-label="Twitter" target="_blank">
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M23.953 4.57a10 10 0 002.856-3.215 10 10 0 01-2.836.756 4.958 4.958 0 002.165-2.724c-.951.564-2.005.974-3.127 1.195a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/></svg>
+						</a>
+						<a href="https://www.instagram.com/" title="Instagram" aria-label="Instagram" target="_blank">
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><rect x="2" y="2" width="20" height="20" rx="5" ry="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 11.37A4 4 0 1112.63 8A4 4 0 0116 11.37z" fill="currentColor"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor"/></svg>
+						</a>
+						<a href="https://www.linkedin.com/" title="LinkedIn" aria-label="LinkedIn" target="_blank">
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/></svg>
+						</a>
+						<a href="https://www.youtube.com/" title="YouTube" aria-label="YouTube" target="_blank">
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+						</a>
+					</div>
+				</div>
+			</div>
+
+			<!-- Bottom Footer -->
+			<div class="footer-bottom">
+				<div class="footer-bottom-left">
+					<p>&copy; <span id="year"></span> PcLab. All rights reserved.</p>
+				</div>
+				<div class="footer-bottom-right">
+					<a href="#">Privacy Policy</a>
+					<a href="#">Terms of Service</a>
+					<a href="#">Cookie Settings</a>
+				</div>
+			</div>
+		</div>
+	</div>
+</footer>-->
+<script src="../js/scroll-animations.js"></script>
+<script src="../js/components.js"></script>
+</body>
+</html>
+
+
+

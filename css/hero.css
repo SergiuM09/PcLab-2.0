@@ -1,0 +1,1752 @@
+/*
+╔════════════════════════════════════════════════════════════════════════╗
+║                    HERO.CSS - HERO SECTION STYLES                      ║
+║                         PcLab PC Building Platform                     ║
+╠════════════════════════════════════════════════════════════════════════╣
+║                                                                         ║
+║  PURPOSE:                                                              ║
+║  Defines styles for the hero/banner section appearing on multiple     ║
+║  pages. Creates an immersive full-viewport entry point with animated  ║
+║  background particles, split content layout, and engaging CTAs.       ║
+║                                                                         ║
+║  KEY FEATURES:                                                         ║
+║  • Full viewport height (100vh) hero section                          ║
+║  • Animated floating particle backgrounds (4 particles)                ║
+║  • Two-column grid layout (text + visual)                             ║
+║  • Slide-in animations for content reveal                              ║
+║  • Responsive typography with clamp() for fluid scaling               ║
+║  • Brand gradient backgrounds and glowing effects                      ║
+║                                                                         ║
+║  LAYOUT STRUCTURE:                                                     ║
+║  hero                                                                  ║
+║   ├─ hero-background (animated particles)                             ║
+║   └─ hero-content                                                      ║
+║       └─ container (2-column grid)                                     ║
+║           ├─ hero-text (left column)                                   ║
+║           │   ├─ hero-title                                            ║
+║           │   ├─ hero-subtitle                                         ║
+║           │   ├─ hero-description                                      ║
+║           │   └─ hero-cta-group (action buttons)                       ║
+║           └─ hero-visual (right column - illustrations/images)         ║
+║                                                                         ║
+║  ANIMATION APPROACH:                                                   ║
+║  - Particles: Infinite float animation with staggered delays          ║
+║  - Content: Slide-in from left/right on page load                     ║
+║  - Typography: Fade-in and scale-in effects                            ║
+║  - Performance: Uses transform/opacity for GPU acceleration            ║
+║                                                                         ║
+║  DESIGN DECISIONS:                                                     ║
+║  - Negative margins pull hero full-width beyond container              ║
+║  - Dark gradient (#1a1a2e to #0f3460) creates depth                   ║
+║  - Gold accents (#ffc107) draw attention to key messaging             ║
+║  - Clamp() for responsive text prevents awkward mobile scaling        ║
+║  - Flexbox fallback ensures cross-browser compatibility               ║
+║                                                                         ║
+║  RESPONSIVE BREAKPOINTS:                                               ║
+║  - 1024px: Reduce spacing, adjust text sizes                          ║
+║  - 768px: Single column layout, hide visual on mobile                 ║
+║  - 480px: Further text size reductions, compact CTAs                  ║
+║                                                                         ║
+║  DEPENDENCIES: global-theme.css (for CSS variables)                   ║
+║                                                                         ║
+╚════════════════════════════════════════════════════════════════════════╝
+*/
+
+/* =================================================================
+   HERO MAIN CONTAINER
+   Full viewport height section with overflow for particles
+   Negative margins create full-width effect
+   ================================================================= */
+.hero {
+	position: relative;
+	min-height: 100vh;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+	background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+	margin: 0 -50vw;
+	padding: 60px 50vw 60px 50vw;
+}
+
+/* Hero Background with animated particles */
+.hero-background {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	z-index: 1;
+	overflow: hidden;
+}
+
+.hero-bg-particle {
+	position: absolute;
+	border-radius: 50%;
+	background: radial-gradient(circle, rgba(255, 193, 7, 0.8), rgba(255, 193, 7, 0) 70%);
+	filter: blur(40px);
+	opacity: 0.1;
+	animation: float 20s ease-in-out infinite;
+}
+
+.particle-1 {
+	width: 300px;
+	height: 300px;
+	top: -50px;
+	left: -50px;
+	animation-delay: 0s;
+}
+
+.particle-2 {
+	width: 200px;
+	height: 200px;
+	top: 50%;
+	right: -100px;
+	animation-delay: 5s;
+}
+
+.particle-3 {
+	width: 250px;
+	height: 250px;
+	bottom: -100px;
+	left: 10%;
+	animation-delay: 10s;
+}
+
+.particle-4 {
+	width: 150px;
+	height: 150px;
+	bottom: 50px;
+	right: 5%;
+	animation-delay: 15s;
+}
+
+@keyframes float {
+	0%, 100% {
+		transform: translate(0, 0);
+	}
+	25% {
+		transform: translate(30px, -30px);
+	}
+	50% {
+		transform: translate(-20px, 20px);
+	}
+	75% {
+		transform: translate(40px, 10px);
+	}
+}
+
+/* Hero Content */
+.hero-content {
+	position: relative;
+	z-index: 2;
+	width: 100%;
+}
+
+.hero-content .container {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 60px;
+	align-items: center;
+}
+
+.hero-text {
+	animation: slideInLeft 1s ease-out;
+}
+
+.hero-visual {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	animation: slideInRight 1s ease-out;
+}
+
+@keyframes slideInLeft {
+	from {
+		opacity: 0;
+		transform: translateX(-60px);
+	}
+	to {
+		opacity: 1;
+		transform: translateX(0);
+	}
+}
+
+@keyframes slideInRight {
+	from {
+		opacity: 0;
+		transform: translateX(60px);
+	}
+	to {
+		opacity: 1;
+		transform: translateX(0);
+	}
+}
+
+/* Hero Title */
+.hero-title {
+	font-size: clamp(2.5rem, 8vw, 4rem);
+	line-height: 1.1;
+	font-weight: 900;
+	margin: 0 0 20px 0;
+	color: #fff;
+	letter-spacing: -0.02em;
+}
+
+.hero-word {
+	display: block;
+	color: #ffc107;
+	font-weight: 700;
+	animation: fadeInDown 0.8s ease-out;
+}
+
+.hero-brand {
+	display: block;
+	background: linear-gradient(135deg, #ffc107, #ffed4e);
+	-webkit-background-clip: text;
+	-webkit-text-fill-color: transparent;
+	background-clip: text;
+	animation: scaleIn 0.8s ease-out 0.2s backwards;
+}
+
+@keyframes fadeInDown {
+	from {
+		opacity: 0;
+		transform: translateY(-20px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes scaleIn {
+	from {
+		opacity: 0;
+		transform: scale(0.9);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+
+/* Subtitle */
+.hero-subtitle {
+	font-size: clamp(1.2rem, 3vw, 1.5rem);
+	color: #ffc107;
+	font-weight: 600;
+	margin: 0 0 15px 0;
+	animation: fadeInUp 0.8s ease-out 0.2s backwards;
+}
+
+@keyframes fadeInUp {
+	from {
+		opacity: 0;
+		transform: translateY(20px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+/* Description */
+.hero-description {
+	font-size: 1.05rem;
+	color: #e0e0e0;
+	line-height: 1.6;
+	margin: 20px 0 30px 0;
+	max-width: 90%;
+	animation: fadeInUp 0.8s ease-out 0.3s backwards;
+}
+
+.hero-description p {
+	margin: 0;
+}
+
+/* CTA Group */
+.hero-cta-group {
+	display: flex;
+	gap: 15px;
+	flex-wrap: wrap;
+	animation: fadeInUp 0.8s ease-out 0.4s backwards;
+}
+
+.hero-cta {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	padding: 14px 30px;
+	font-size: 1.05rem;
+	font-weight: 600;
+	border-radius: 8px;
+	text-decoration: none;
+	transition: all 0.3s ease;
+	border: 2px solid transparent;
+}
+
+.hero-cta.primary {
+	background: linear-gradient(135deg, #ffc107, #ffed4e);
+	color: #1a1a2e;
+	box-shadow: 0 10px 30px rgba(255, 193, 7, 0.3);
+}
+
+.hero-cta.primary:hover {
+	transform: translateY(-3px);
+	box-shadow: 0 15px 40px rgba(255, 193, 7, 0.5);
+}
+
+.hero-cta.primary:active {
+	transform: translateY(-1px);
+}
+
+.hero-cta.secondary {
+	background: transparent;
+	color: #fff;
+	border-color: #ffc107;
+}
+
+.hero-cta.secondary:hover {
+	background: rgba(255, 193, 7, 0.1);
+	border-color: #ffed4e;
+	color: #ffed4e;
+}
+
+/* PC Showcase Card */
+.pc-showcase {
+	position: relative;
+	width: 300px;
+	height: 300px;
+	background: linear-gradient(135deg, rgba(255, 193, 7, 0.1), rgba(15, 52, 96, 0.2));
+	border: 2px solid rgba(255, 193, 7, 0.3);
+	border-radius: 20px;
+	padding: 40px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+	animation: float 6s ease-in-out infinite;
+	box-shadow: 0 20px 60px rgba(255, 193, 7, 0.15);
+}
+
+.pc-showcase::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	background: linear-gradient(135deg, transparent 0%, rgba(255, 193, 7, 0.1) 100%);
+	animation: shimmer 3s ease-in-out infinite;
+	pointer-events: none;
+}
+
+@keyframes shimmer {
+	0%, 100% {
+		opacity: 0.3;
+	}
+	50% {
+		opacity: 0.8;
+	}
+}
+
+.pc-glow {
+	position: absolute;
+	width: 100%;
+	height: 100%;
+	border-radius: 20px;
+	background: radial-gradient(circle at center, rgba(255, 193, 7, 0.2), transparent 70%);
+	filter: blur(20px);
+	animation: pulseGlow 3s ease-in-out infinite;
+}
+
+@keyframes pulseGlow {
+	0%, 100% {
+		opacity: 0.3;
+		transform: scale(0.95);
+	}
+	50% {
+		opacity: 0.8;
+		transform: scale(1.05);
+	}
+}
+
+.pc-icon {
+	width: 100%;
+	height: 100%;
+	color: #ffc107;
+	filter: drop-shadow(0 0 20px rgba(255, 193, 7, 0.3));
+	animation: rotate 20s linear infinite;
+	z-index: 1;
+}
+
+@keyframes rotate {
+	0% {
+		transform: rotateZ(0deg);
+	}
+	100% {
+		transform: rotateZ(360deg);
+	}
+}
+
+/* Ensure header stays clickable above hero visuals */
+.site-header {
+	position: relative;
+	z-index: 1000;
+}
+
+/* Ensure header links are always clickable */
+.auth-links a,
+.nav-links a,
+.logo {
+	position: relative;
+	z-index: 1001;
+	pointer-events: auto;
+}
+
+/* Prevent hero background layers from intercepting clicks */
+.hero-background,
+.pc-showcase,
+.pc-glow {
+	pointer-events: none;
+}
+
+/* ===== SPLIT CHOICES SECTION ===== */
+.split-choices {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+	gap: 36px;
+	margin: 60px auto;
+	animation: fadeIn 1s ease-out 0.5s backwards;
+}
+
+@keyframes fadeIn {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+
+.choice {
+	position: relative;
+	min-height: 380px;
+	background: linear-gradient(135deg, rgba(155,93,182,0.1), rgba(212,165,217,0.05));
+	border: 1px solid rgba(155, 93, 182, 0.2);
+	border-radius: 18px;
+	padding: 48px;
+	text-decoration: none;
+	color: inherit;
+	overflow: hidden;
+	transition: all 0.4s ease;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+}
+
+.choice::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: -100%;
+	width: 100%;
+	height: 100%;
+	background: linear-gradient(90deg, transparent, rgba(255, 193, 7, 0.1), transparent);
+	transition: left 0.5s ease;
+}
+
+.choice:hover::before {
+	left: 100%;
+}
+
+.choice:hover {
+	border-color: #ffc107;
+	box-shadow: 0 15px 50px rgba(255, 193, 7, 0.2);
+	transform: translateY(-5px);
+	background: linear-gradient(135deg, rgba(255, 193, 7, 0.1), rgba(15, 52, 96, 0.15));
+}
+
+.choice-inner {
+	text-align: center;
+	position: relative;
+	z-index: 2;
+}
+
+.choice h2 {
+	font-size: 2.8rem;
+	margin: 0 0 15px 0;
+	color: var(--primary-light);
+	font-weight: 800;
+	transition: transform 0.3s ease;
+}
+
+.choice:hover h2 {
+	transform: scale(1.06);
+	color: var(--primary-color);
+}
+
+.choice p {
+	font-size: 1.2rem;
+	color: #c8c8c8;
+	margin: 0;
+	transition: color 0.3s ease;
+}
+
+.choice:hover p {
+	color: #e0e0e0;
+}
+
+/* ===== FEATURES SECTION ===== */
+.features {
+	margin: 100px auto;
+	padding: 60px 40px;
+	background: linear-gradient(135deg, rgba(255, 193, 7, 0.03), rgba(15, 52, 96, 0.05));
+	border-radius: 20px;
+	position: relative;
+	overflow: hidden;
+}
+
+.features::before {
+	content: '';
+	position: absolute;
+	top: -50%;
+	right: -50%;
+	width: 600px;
+	height: 600px;
+	background: radial-gradient(circle, rgba(255, 193, 7, 0.08), transparent 70%);
+	filter: blur(60px);
+	animation: float 30s ease-in-out infinite;
+}
+
+.features h2 {
+	position: relative;
+	z-index: 2;
+	font-size: 2.5rem;
+	margin: 0 0 50px 0;
+	text-align: center;
+	background: linear-gradient(135deg, #ffc107, #ffed4e);
+	-webkit-background-clip: text;
+	-webkit-text-fill-color: transparent;
+	background-clip: text;
+}
+
+.cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+	gap: 30px;
+	position: relative;
+	z-index: 2;
+}
+
+.card {
+	background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 193, 7, 0.05));
+	border: 1px solid rgba(255, 193, 7, 0.2);
+	border-radius: 12px;
+	padding: 30px;
+	text-align: center;
+	transition: all 0.4s ease;
+	cursor: pointer;
+	animation: slideUp 0.6s ease-out backwards;
+}
+
+.card:nth-child(1) { animation-delay: 0.1s; }
+.card:nth-child(2) { animation-delay: 0.2s; }
+.card:nth-child(3) { animation-delay: 0.3s; }
+.card:nth-child(4) { animation-delay: 0.4s; }
+
+@keyframes slideUp {
+	from {
+		opacity: 0;
+		transform: translateY(40px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+.card:hover {
+	background: linear-gradient(135deg, rgba(255, 193, 7, 0.1), rgba(15, 52, 96, 0.1));
+	border-color: #ffc107;
+	box-shadow: 0 20px 50px rgba(255, 193, 7, 0.15);
+	transform: translateY(-10px);
+}
+
+.card h3 {
+	font-size: 1.5rem;
+	color: #ffc107;
+	margin: 0 0 15px 0;
+	transition: color 0.3s ease;
+}
+
+.card:hover h3 {
+	color: #ffed4e;
+}
+
+.card p {
+	color: #b0b0b0;
+	margin: 0;
+	line-height: 1.6;
+	transition: color 0.3s ease;
+}
+
+.card:hover p {
+	color: #e0e0e0;
+}
+
+/* ===== LATEST TECH SECTION ===== */
+.latest-tech {
+	margin: 100px auto;
+	padding: 60px 40px;
+	background: linear-gradient(135deg, rgba(15, 52, 96, 0.05), rgba(255, 193, 7, 0.03));
+	border-radius: 20px;
+	position: relative;
+	overflow: hidden;
+}
+
+.latest-tech::before {
+	content: '';
+	position: absolute;
+	bottom: -50%;
+	left: -50%;
+	width: 600px;
+	height: 600px;
+	background: radial-gradient(circle, rgba(255, 193, 7, 0.08), transparent 70%);
+	filter: blur(60px);
+	animation: float 30s ease-in-out infinite reverse;
+}
+
+.latest-tech h2 {
+	position: relative;
+	z-index: 2;
+	font-size: 2.5rem;
+	margin: 0 0 20px 0;
+	text-align: center;
+	background: linear-gradient(135deg, #ffc107, #ffed4e);
+	-webkit-background-clip: text;
+	-webkit-text-fill-color: transparent;
+	background-clip: text;
+}
+
+.latest-tech > .muted {
+	position: relative;
+	z-index: 2;
+	text-align: center;
+	margin: 0 0 50px 0;
+}
+
+.tech-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+	gap: 30px;
+	position: relative;
+	z-index: 2;
+}
+
+.tech-card {
+	background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 193, 7, 0.02));
+	border: 1px solid rgba(255, 193, 7, 0.2);
+	border-radius: 12px;
+	overflow: hidden;
+	transition: all 0.4s ease;
+	animation: slideUp 0.6s ease-out backwards;
+	display: flex;
+	flex-direction: column;
+}
+
+.tech-card:nth-child(1) { animation-delay: 0.1s; }
+.tech-card:nth-child(2) { animation-delay: 0.2s; }
+.tech-card:nth-child(3) { animation-delay: 0.3s; }
+.tech-card:nth-child(4) { animation-delay: 0.4s; }
+
+.tech-card:hover {
+	border-color: #ffc107;
+	box-shadow: 0 20px 50px rgba(255, 193, 7, 0.2);
+	transform: translateY(-10px);
+}
+
+.tech-img {
+	width: 100%;
+	height: 220px;
+	object-fit: cover;
+	transition: transform 0.4s ease;
+	filter: brightness(0.9);
+}
+
+.tech-card:hover .tech-img {
+	transform: scale(1.05);
+	filter: brightness(1);
+}
+
+.tech-body {
+	padding: 25px;
+	flex-grow: 1;
+	display: flex;
+	flex-direction: column;
+}
+
+.tech-card h3 {
+	font-size: 1.3rem;
+	color: #ffc107;
+	margin: 0 0 12px 0;
+	transition: color 0.3s ease;
+}
+
+.tech-card:hover h3 {
+	color: #ffed4e;
+}
+
+.tech-card .muted {
+	color: #a0a0a0;
+	font-size: 0.95rem;
+	margin: 0 0 12px 0;
+}
+
+.tech-meta {
+	color: #808080;
+	font-size: 0.85rem;
+	margin: 0 0 15px 0;
+}
+
+.tech-card .cta {
+	margin-top: auto;
+	display: inline-block;
+	padding: 10px 20px;
+	background: linear-gradient(135deg, rgba(255, 193, 7, 0.9), rgba(255, 237, 78, 0.8));
+	color: #1a1a2e;
+	text-decoration: none;
+	border-radius: 6px;
+	font-weight: 600;
+	transition: all 0.3s ease;
+	text-align: center;
+}
+
+.tech-card .cta:hover {
+	background: linear-gradient(135deg, #ffc107, #ffed4e);
+	transform: translateY(-2px);
+	box-shadow: 0 10px 25px rgba(255, 193, 7, 0.3);
+}
+
+/* ===== REVIEWS SECTION ===== */
+.reviews {
+	margin: 100px auto;
+	padding: 60px 40px;
+	background: linear-gradient(135deg, rgba(255, 193, 7, 0.03), rgba(15, 52, 96, 0.05));
+	border-radius: 20px;
+	position: relative;
+	overflow: hidden;
+}
+
+.reviews::after {
+	content: '';
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	width: 800px;
+	height: 800px;
+	background: radial-gradient(circle, rgba(255, 193, 7, 0.06), transparent 70%);
+	filter: blur(80px);
+	animation: pulse 4s ease-in-out infinite;
+	z-index: 1;
+}
+
+@keyframes pulse {
+	0%, 100% {
+		transform: translate(-50%, -50%) scale(0.9);
+		opacity: 0.3;
+	}
+	50% {
+		transform: translate(-50%, -50%) scale(1.1);
+		opacity: 0.6;
+	}
+}
+
+.reviews h2 {
+	position: relative;
+	z-index: 2;
+	font-size: 2.5rem;
+	margin: 0 0 15px 0;
+	text-align: center;
+	background: linear-gradient(135deg, #ffc107, #ffed4e);
+	-webkit-background-clip: text;
+	-webkit-text-fill-color: transparent;
+	background-clip: text;
+}
+
+.reviews > .muted {
+	position: relative;
+	z-index: 2;
+	text-align: center;
+	margin: 0 0 50px 0;
+}
+
+.reviews-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+	gap: 25px;
+	position: relative;
+	z-index: 2;
+	margin: 0 0 60px 0;
+}
+
+.review-card {
+	background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 193, 7, 0.03));
+	border: 1px solid rgba(255, 193, 7, 0.2);
+	border-radius: 12px;
+	padding: 25px;
+	transition: all 0.4s ease;
+	animation: slideUp 0.6s ease-out backwards;
+}
+
+.review-card:nth-child(1) { animation-delay: 0.1s; }
+.review-card:nth-child(2) { animation-delay: 0.2s; }
+.review-card:nth-child(3) { animation-delay: 0.3s; }
+.review-card:nth-child(4) { animation-delay: 0.4s; }
+
+.review-card:hover {
+	border-color: #ffc107;
+	box-shadow: 0 15px 40px rgba(255, 193, 7, 0.15);
+	transform: translateY(-8px);
+	background: linear-gradient(135deg, rgba(255, 193, 7, 0.08), rgba(15, 52, 96, 0.08));
+}
+
+.review-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 15px;
+	margin: 0 0 15px 0;
+}
+
+.review-info h4 {
+	font-size: 1.2rem;
+	color: #9b59b6;
+	margin: 0 0 5px 0;
+	transition: color 0.3s ease;
+}
+
+.review-card:hover .review-info h4 {
+	color: #af7ac5;
+}
+
+.review-author {
+	font-size: 0.9rem;
+	color: #333333;
+	margin: 0;
+}
+
+.review-stars {
+	color: #9b59b6;
+	font-weight: 600;
+	white-space: nowrap;
+	font-size: 0.95rem;
+}
+
+.review-text {
+	color: #000000;
+	line-height: 1.7;
+	margin: 0;
+	transition: color 0.3s ease;
+}
+
+.review-card:hover .review-text {
+	color: #1a1a1a;
+}
+
+.review-form-container {
+	background: linear-gradient(135deg, rgba(255, 193, 7, 0.08), rgba(15, 52, 96, 0.08));
+	border: 2px solid rgba(255, 193, 7, 0.3);
+	border-radius: 12px;
+	padding: 40px;
+	position: relative;
+	z-index: 2;
+	animation: slideUp 0.8s ease-out 0.5s backwards;
+}
+
+.review-form-container h3 {
+	font-size: 1.8rem;
+	color: #ffc107;
+	margin: 0 0 30px 0;
+	text-align: center;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+	.hero {
+		min-height: 80vh;
+		padding: 40px 20px;
+	}
+
+	.hero-content .container {
+		grid-template-columns: 1fr;
+		gap: 40px;
+	}
+
+	.hero-title {
+		font-size: clamp(2rem, 6vw, 2.8rem);
+	}
+
+	.hero-subtitle {
+		font-size: 1.2rem;
+	}
+
+	.hero-description {
+		font-size: 1rem;
+		max-width: 100%;
+	}
+
+	.pc-showcase {
+		width: 250px;
+		height: 250px;
+		padding: 30px;
+	}
+
+	.hero-visual {
+		justify-content: center;
+	}
+
+	.hero-cta-group {
+		flex-direction: column;
+		gap: 12px;
+	}
+
+	.hero-cta {
+		width: 100%;
+		justify-content: center;
+		padding: 12px 20px;
+	}
+
+	.particle-1, .particle-2, .particle-3, .particle-4 {
+		opacity: 0.05;
+	}
+
+	.split-choices {
+		grid-template-columns: 1fr;
+		gap: 20px;
+		margin: 60px auto;
+	}
+
+	.choice {
+		min-height: 200px;
+		padding: 30px;
+	}
+
+	.choice h2 {
+		font-size: 2rem;
+	}
+
+	.features {
+		margin: 60px auto;
+		padding: 40px 20px;
+	}
+
+	.features h2 {
+		font-size: 2rem;
+		margin-bottom: 30px;
+	}
+
+	.latest-tech {
+		margin: 60px auto;
+		padding: 40px 20px;
+	}
+
+	.latest-tech h2 {
+		font-size: 2rem;
+		margin-bottom: 30px;
+	}
+
+	.reviews {
+		margin: 60px auto;
+		padding: 40px 20px;
+	}
+
+	.reviews h2 {
+		font-size: 2rem;
+		margin-bottom: 30px;
+	}
+}
+
+@media (max-width: 480px) {
+	.hero {
+		min-height: 100vh;
+		padding: 30px 15px;
+	}
+
+	.hero-title {
+		font-size: 1.8rem;
+		margin-bottom: 15px;
+	}
+
+	.hero-subtitle {
+		font-size: 1rem;
+	}
+
+	.hero-description {
+		font-size: 0.95rem;
+		margin: 15px 0 20px 0;
+	}
+
+	.pc-showcase {
+		width: 200px;
+		height: 200px;
+		padding: 20px;
+	}
+
+	.hero-cta {
+		padding: 10px 16px;
+		font-size: 0.95rem;
+	}
+
+	.split-choices {
+		margin: 40px auto;
+	}
+
+	.choice h2 {
+		font-size: 1.5rem;
+	}
+
+	.card {
+		padding: 20px;
+	}
+
+	.card h3 {
+		font-size: 1.2rem;
+	}
+
+	.tech-card {
+		margin-bottom: 20px;
+	}
+
+	.review-card {
+		padding: 20px;
+	}
+}
+
+/* ===== FORM STYLES ===== */
+.form-group {
+	margin-bottom: 20px;
+	animation: slideUp 0.6s ease-out backwards;
+}
+
+.form-group label {
+	display: block;
+	color: #9b59b6;
+	font-weight: 600;
+	margin-bottom: 10px;
+	font-size: 1.05rem;
+}
+
+.form-group input[type="text"],
+.form-group input[type="email"],
+.form-group textarea {
+	width: 100%;
+	padding: 12px 16px;
+	background: rgba(255, 255, 255, 0.05);
+	border: 1px solid rgba(155, 93, 182, 0.3);
+	border-radius: 8px;
+	color: #000000;
+	font-family: inherit;
+	font-size: 1rem;
+	transition: all 0.3s ease;
+}
+
+.form-group input[type="text"]::placeholder,
+.form-group input[type="email"]::placeholder,
+.form-group textarea::placeholder {
+	color: #606060;
+}
+
+.form-group input[type="text"]:focus,
+.form-group input[type="email"]:focus,
+.form-group textarea:focus {
+	outline: none;
+	border-color: #9b59b6;
+	background: rgba(155, 93, 182, 0.05);
+	box-shadow: 0 0 15px rgba(155, 93, 182, 0.1);
+}
+
+.form-group textarea {
+	resize: vertical;
+	min-height: 120px;
+}
+
+/* Star Input Styling */
+.star-input {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.star-input input[type="radio"] {
+	display: none;
+}
+
+.star-label {
+	display: inline-flex;
+	align-items: center;
+	padding: 10px 15px;
+	background: rgba(255, 193, 7, 0.05);
+	border: 1px solid rgba(255, 193, 7, 0.2);
+	border-radius: 8px;
+	color: #b0b0b0;
+	cursor: pointer;
+	transition: all 0.3s ease;
+	font-weight: 600;
+}
+
+.star-input input[type="radio"]:checked + .star-label {
+	background: rgba(255, 193, 7, 0.2);
+	border-color: #ffc107;
+	color: #ffc107;
+	box-shadow: 0 0 10px rgba(255, 193, 7, 0.2);
+}
+
+.star-label:hover {
+	background: rgba(255, 193, 7, 0.1);
+	border-color: #ffc107;
+	color: #ffed4e;
+}
+
+.cta {
+	display: inline-block;
+	padding: 12px 28px;
+	background: linear-gradient(135deg, #ffc107, #ffed4e);
+	color: #1a1a2e;
+	text-decoration: none;
+	border-radius: 8px;
+	font-weight: 600;
+	border: none;
+	cursor: pointer;
+	transition: all 0.3s ease;
+	font-size: 1rem;
+}
+
+.cta:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 10px 30px rgba(255, 193, 7, 0.3);
+}
+
+.cta:active {
+	transform: translateY(0);
+}
+
+.cta.small {
+	padding: 8px 16px;
+	font-size: 0.9rem;
+}
+
+/* ===== REVIEW MODAL & PROFESSIONAL DESIGN ===== */
+
+/* Review button container */
+.review-form-btn-container {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	margin: 60px auto;
+	padding: 0 20px;
+	animation: slideUp 0.8s ease-out 0.6s backwards;
+	width: 100%;
+}
+
+.review-form-btn {
+	padding: 14px 32px;
+	font-size: 1.05rem;
+	box-shadow: 0 8px 24px rgba(255, 193, 7, 0.2);
+	transition: all 0.3s ease;
+	width: 100%;
+	max-width: 300px;
+	text-align: center;
+	cursor: pointer;
+	border: none;
+	display: block;
+	position: relative;
+	z-index: 10;
+	pointer-events: auto;
+}
+
+.review-form-btn:hover {
+	padding: 14px 36px;
+	box-shadow: 0 12px 32px rgba(255, 193, 7, 0.3);
+	text-decoration: underline;
+	text-decoration-color: var(--accent-highlight);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 6px;
+}
+
+.review-form-btn:active {
+	transform: scale(0.98);
+}
+
+/* Modal overlay */
+.review-modal {
+	display: none;
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	background: rgba(0, 0, 0, 0.6);
+	z-index: 1000;
+	justify-content: center;
+	align-items: center;
+	padding: 20px;
+	animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+
+/* Modal content box */
+.review-modal-content {
+	background: linear-gradient(135deg, rgba(10,30,52,0.95) 0%, rgba(20,40,70,0.95) 100%);
+	border: 1px solid rgba(155, 93, 182, 0.2);
+	border-radius: 16px;
+	padding: 40px;
+	max-width: 600px;
+	width: 100%;
+	max-height: 90vh;
+	overflow-y: auto;
+	box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+	animation: slideInUp 0.4s ease-out;
+}
+
+@keyframes slideInUp {
+	from {
+		transform: translateY(40px);
+		opacity: 0;
+	}
+	to {
+		transform: translateY(0);
+		opacity: 1;
+	}
+}
+
+/* Modal header */
+.review-modal-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 30px;
+	padding-bottom: 20px;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.review-modal-header h3 {
+	color: var(--accent-highlight);
+	font-size: 1.6rem;
+	margin: 0;
+}
+
+/* Close button */
+.modal-close {
+	background: transparent;
+	border: none;
+	color: #bfcfe6;
+	font-size: 1.8rem;
+	cursor: pointer;
+	padding: 0;
+	width: 32px;
+	height: 32px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transition: color 0.3s ease;
+}
+
+.modal-close:hover {
+	color: var(--accent-highlight);
+}
+
+/* Professional card design with depth */
+.reviews-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+	gap: 24px;
+	margin: 40px 0;
+}
+
+.review-card {
+	position: relative;
+	background: linear-gradient(135deg, rgba(155,93,182,0.08), rgba(212,165,217,0.04));
+	border: 1px solid rgba(155, 93, 182, 0.15);
+	border-radius: 12px;
+	padding: 24px;
+	transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+	overflow: hidden;
+}
+
+.review-card::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: 3px;
+	background: linear-gradient(90deg, var(--accent-highlight), transparent);
+	transform: scaleX(0);
+	transform-origin: left;
+	transition: transform 0.3s ease;
+}
+
+.review-card:hover {
+	border-color: rgba(155, 93, 182, 0.3);
+	box-shadow: 0 12px 32px rgba(155, 93, 182, 0.15);
+	transform: translateY(-4px);
+	background: linear-gradient(135deg, rgba(155,93,182,0.12), rgba(212,165,217,0.08));
+}
+
+.review-card:hover::before {
+	transform: scaleX(1);
+}
+
+/* Hero section professional spacing */
+.split-choices {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+	gap: 30px;
+	margin: 80px auto;
+	padding: 0;
+}
+
+.choice {
+	position: relative;
+	padding: 40px;
+	background: linear-gradient(135deg, rgba(155,93,182,0.1), rgba(212,165,217,0.05));
+	border: 1px solid rgba(155, 93, 182, 0.15);
+	border-radius: 16px;
+	transition: all 0.3s ease;
+	overflow: hidden;
+}
+
+.choice::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(135deg, rgba(155, 93, 182, 0.12), transparent);
+	opacity: 0;
+	transition: opacity 0.3s ease;
+}
+
+.choice:hover {
+	border-color: rgba(155, 93, 182, 0.3);
+	box-shadow: 0 16px 40px rgba(155, 93, 182, 0.12);
+	transform: translateY(-6px);
+	background: linear-gradient(135deg, rgba(155,93,182,0.15), rgba(212,165,217,0.1));
+}
+
+.choice:hover::after {
+	opacity: 1;
+}
+
+/* Features section professional look */
+.features {
+	margin: 100px auto;
+	padding: 60px 40px;
+	background: linear-gradient(135deg, rgba(155, 93, 182, 0.05), rgba(212, 165, 217, 0.02));
+	border-radius: 24px;
+	border: 1px solid rgba(155, 93, 182, 0.08);
+}
+
+/* Tech cards with professional styling */
+.tech-cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+	gap: 28px;
+	margin: 40px 0;
+}
+
+.tech-card {
+	background: linear-gradient(135deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+	border: 1px solid rgba(155, 93, 182, 0.12);
+	border-radius: 12px;
+	overflow: hidden;
+	transition: all 0.3s ease;
+}
+
+.tech-card:hover {
+	border-color: rgba(155, 93, 182, 0.25);
+	box-shadow: 0 12px 32px rgba(155, 93, 182, 0.1);
+	transform: translateY(-4px);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+	.review-modal-content {
+		padding: 24px;
+		margin: 0 20px;
+	}
+
+	.review-modal-header h3 {
+		font-size: 1.4rem;
+	}
+
+	.split-choices {
+		gap: 20px;
+		margin: 60px auto;
+	}
+
+	.choice {
+		padding: 30px;
+	}
+
+	.reviews-list {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media (max-width: 480px) {
+	.review-modal-content {
+		padding: 20px;
+	}
+
+	.review-form-btn {
+		padding: 12px 24px;
+		font-size: 0.95rem;
+	}
+
+	.split-choices {
+		gap: 16px;
+		margin: 50px auto;
+	}
+
+	.choice {
+		padding: 20px;
+	}
+}
+
+/* MainPage-specific enhancements */
+body.mainpage .split-choices .choice {
+	background: linear-gradient(135deg, rgba(155,93,182,0.08), rgba(212,165,217,0.03));
+}
+
+/* Center items in split choices and use purple titles */
+body.mainpage .split-choices {
+	justify-items: center;
+}
+
+body.mainpage .split-choices .choice h2 {
+	color: var(--primary-light);
+}
+
+body.mainpage .split-choices .choice:hover h2 {
+	color: var(--primary-color);
+}
+
+/* Make the moving sheen use purple, not yellow */
+body.mainpage .split-choices .choice::before {
+	background: linear-gradient(90deg, transparent, rgba(155,93,182,0.10), transparent);
+}
+
+/* PcBuilder (left) button: add subtle purple background image */
+body.mainpage .split-choices .choice-left {
+	background:
+		linear-gradient(135deg, rgba(6, 18, 40, 0.55), rgba(10, 30, 52, 0.55)),
+		url("../images/Pcbuilder.png");
+	background-size: cover;
+	background-position: center;
+}
+body.mainpage .split-choices .choice-right {
+	background:
+		linear-gradient(135deg, rgba(6, 18, 40, 0.55), rgba(10, 30, 52, 0.55)),
+		url("../images/Assistant.png");
+	background-size: cover;
+	background-position: center;
+}
+
+body.mainpage .features {
+	background: linear-gradient(135deg, rgba(155, 93, 182, 0.04), rgba(212, 165, 217, 0.01));
+}
+
+body.mainpage .tech-card {
+	background: linear-gradient(135deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+	border-color: rgba(155, 93, 182, 0.1);
+}
+
+/* ===== VIBRANT DESIGN ENHANCEMENTS ===== */
+
+/* Section titles with visual flair */
+.split-choices::before {
+	content: '';
+	display: block;
+	width: 60px;
+	height: 4px;
+	background: linear-gradient(90deg, var(--accent-highlight), transparent);
+	margin: 0 0 40px 0;
+	border-radius: 2px;
+}
+
+/* Remove decorative line on MainPage */
+body.mainpage .split-choices::before {
+	content: none;
+	display: none;
+}
+
+.features h2::before {
+	content: '';
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+	background: var(--accent-highlight);
+	border-radius: 50%;
+	margin-right: 12px;
+	vertical-align: middle;
+}
+
+.features h2::after {
+	content: '';
+	display: block;
+	width: 80px;
+	height: 3px;
+	background: linear-gradient(90deg, var(--accent-highlight), rgba(255,193,7,0.3));
+	margin-top: 16px;
+	border-radius: 2px;
+}
+
+/* Enhanced review section header */
+.reviews h2 {
+	position: relative;
+	display: inline-block;
+	padding-bottom: 16px;
+	margin-bottom: 40px;
+}
+
+.reviews h2::after {
+	content: '';
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	width: 100%;
+	height: 3px;
+	background: linear-gradient(90deg, var(--accent-highlight), rgba(255,193,7,0.4), transparent);
+	border-radius: 2px;
+}
+
+/* Typography improvements */
+body.mainpage h1,
+body.mainpage h2 {
+	letter-spacing: -0.5px;
+	line-height: 1.3;
+}
+
+body.mainpage h1 {
+	font-size: clamp(2rem, 6vw, 3.5rem);
+}
+
+body.mainpage h2 {
+	font-size: clamp(1.6rem, 5vw, 2.4rem);
+	margin-bottom: 32px;
+}
+
+body.mainpage h3 {
+	font-size: clamp(1.1rem, 3vw, 1.4rem);
+	margin-bottom: 12px;
+}
+
+/* Enhanced paragraph styling */
+body.mainpage p {
+	font-size: 1.05rem;
+	line-height: 1.7;
+	letter-spacing: 0.3px;
+}
+
+/* Add subtle background pattern accent to sections */
+.split-choices {
+	position: relative;
+	padding: 40px 20px;
+}
+
+.split-choices::after {
+	content: '';
+	position: absolute;
+	top: -60px;
+	right: -200px;
+	width: 400px;
+	height: 400px;
+	background: radial-gradient(circle, rgba(255,193,7,0.05), transparent 70%);
+	border-radius: 50%;
+	pointer-events: none;
+	z-index: -1;
+}
+
+.features::before {
+	content: '';
+	position: absolute;
+	top: -100px;
+	left: -150px;
+	width: 300px;
+	height: 300px;
+	background: radial-gradient(circle, rgba(155,93,182,0.08), transparent 70%);
+	border-radius: 50%;
+	pointer-events: none;
+	z-index: -1;
+}
+
+.features {
+	position: relative;
+}
+
+/* Add colored borders to choice cards */
+.split-choices .choice-left {
+	border-left: 4px solid var(--primary-color);
+	border-left-width: 4px;
+	padding-left: 36px;
+}
+
+.split-choices .choice-right {
+	border-left: 4px solid rgba(155, 93, 182, 0.6);
+	padding-left: 36px;
+}
+
+/* Gradient text for important headings */
+.hero-brand {
+	background: linear-gradient(135deg, var(--accent-highlight), #ffed4e);
+	-webkit-background-clip: text;
+	-webkit-text-fill-color: transparent;
+	background-clip: text;
+	font-weight: 800;
+	letter-spacing: 1px;
+}
+
+/* Enhance subtitle styling */
+body.mainpage .hero-subtitle {
+	font-size: 1.4rem;
+	font-weight: 500;
+	background: linear-gradient(135deg, var(--accent-highlight), #ffd76a);
+	-webkit-background-clip: text;
+	-webkit-text-fill-color: transparent;
+	background-clip: text;
+	margin: 20px 0 24px 0;
+	letter-spacing: 0.5px;
+}
+
+/* Add shine effect to review cards on hover */
+.review-card::after {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: -100%;
+	width: 100%;
+	height: 100%;
+	background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+	transition: left 0.6s ease;
+	pointer-events: none;
+}
+
+.review-card:hover::after {
+	left: 100%;
+}
+
+/* Accent underlines for feature titles */
+.features .feature-card h3 {
+	position: relative;
+	padding-bottom: 10px;
+}
+
+.features .feature-card h3::after {
+	content: '';
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	width: 40px;
+	height: 2px;
+	background: var(--accent-highlight);
+	border-radius: 1px;
+	transition: width 0.3s ease;
+}
+
+.features .feature-card:hover h3::after {
+	width: 100%;
+}
+
+/* Extra visual polish for buttons */
+body.mainpage .cta {
+	position: relative;
+	overflow: hidden;
+}
+
+body.mainpage .cta::before {
+	content: '';
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 0;
+	height: 0;
+	background: radial-gradient(circle, rgba(255,255,255,0.3), transparent);
+	transform: translate(-50%, -50%);
+	transition: width 0.6s ease, height 0.6s ease;
+	pointer-events: none;
+}
+
+body.mainpage .cta:hover::before {
+	width: 300px;
+	height: 300px;
+}
+
+/* Responsive adjustments for typography */
+@media (max-width: 768px) {
+	body.mainpage h1 {
+		font-size: 1.8rem;
+	}
+
+	body.mainpage h2 {
+		font-size: 1.4rem;
+	}
+
+	body.mainpage .hero-subtitle {
+		font-size: 1.1rem;
+	}
+
+	.split-choices::after {
+		display: none;
+	}
+
+	.features::before {
+		display: none;
+	}
+}
+
+
+
+
+/* MainPage-specific overrides: ensure review texts and review form inputs are readable on dark blue background */
+body.mainpage .reviews .review-text,
+body.mainpage .reviews-list .review-card p,
+body.mainpage .reviews-list .review-card .review-author {
+	color: #ffffff !important;
+}
+
+/* Make review card backgrounds slightly translucent so they stand out on dark background */
+body.mainpage .review-card {
+	background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+	border: 1px solid rgba(255,255,255,0.04);
+}
+
+/* Override form inputs inside reviews to use light text and subtle dark input backgrounds */
+body.mainpage .review-form-container input[type="text"],
+body.mainpage .review-form-container input[type="email"],
+body.mainpage .review-form-container textarea {
+	color: #ffffff !important;
+	background: rgba(255,255,255,0.03) !important;
+	border: 1px solid rgba(255,255,255,0.06) !important;
+}
+
+body.mainpage .review-form-container label {
+	color: var(--accent-highlight);
+}
+
+/* Adjust CTA colors for better visibility on dark blue page */
+body.mainpage .cta {
+	background: linear-gradient(135deg, var(--accent-highlight), #ffd76a);
+	color: #0f1419;
+}
+

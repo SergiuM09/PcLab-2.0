@@ -1,0 +1,650 @@
+<!--
+╔════════════════════════════════════════════════════════════════════════╗
+║            ORDER-HISTORY.HTML - PAST ORDERS PAGE                       ║
+║                    PcLab PC Building Platform                         ║
+╠════════════════════════════════════════════════════════════════════════╣
+║  PURPOSE: Displays all past orders for authenticated user with        ║
+║  order status, tracking, and management options. Shows order          ║
+║  statistics and provides quick access to order actions.               ║
+║                                                                         ║
+║  KEY FEATURES:                                                         ║
+║  • Order statistics cards (Total orders, Total spent, Delivered)      ║
+║  • Order list with status badges (Pending, Processing, Shipped, etc.) ║
+║  • Product images and details for each order                          ║
+║  • Action buttons (View Details, Track, Cancel)                       ║
+║  • Color-coded status indicators                                      ║
+║  • Expandable order cards with hover effects                          ║
+║                                                                         ║
+║  ORDER STATUSES:                                                       ║
+║  - Pending (yellow): Order received, awaiting processing              ║
+║  - Processing (blue): Order being prepared                             ║
+║  - Shipped (purple): Out for delivery                                  ║
+║  - Delivered (green): Successfully delivered                           ║
+║  - Cancelled (red): Order cancelled by user/admin                      ║
+║                                                                         ║
+║  STATISTICS DISPLAYED:                                                 ║
+║  - Total Orders: Count of all orders placed                           ║
+║  - Total Spent: Sum of all order totals                               ║
+║  - Delivered: Count of successfully delivered orders                  ║
+║  - Average Order Value: Total spent / order count                     ║
+║                                                                         ║
+║  USER ACTIONS:                                                         ║
+║  View Details → See full order information                           ║
+║  Track Order → View shipping status and location                     ║
+║  Cancel Order → Cancel pending/processing orders                     ║
+║  Reorder → Add order items back to cart                              ║
+║                                                                         ║
+║  DEPENDENCIES: ../php/orders/history.php - Fetch user's orders        ║
+║                                                                         ║
+╚════════════════════════════════════════════════════════════════════════╝
+-->
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Order History — PcLab Store</title>
+	<link rel="stylesheet" href="../css/global-theme.css">
+	<link rel="stylesheet" href="../css/styles.css">
+	<link rel="stylesheet" href="../css/hero.css">
+	<link rel="stylesheet" href="../css/footer-compact.css">
+	<link rel="stylesheet" href="../css/user-menu.css">
+	<style>
+		.orders-hero {
+			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+			padding: 60px 20px;
+			color: white;
+			text-align: center;
+		}
+		.orders-hero h1 {
+			font-size: 2.5rem;
+			margin-bottom: 10px;
+		}
+		.orders-container {
+			max-width: 1200px;
+			margin: 40px auto 80px;
+			padding: 0 20px;
+		}
+		.orders-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 30px;
+		}
+		.orders-stats {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+			gap: 20px;
+			margin-bottom: 30px;
+		}
+		.stat-card {
+			background: white;
+			padding: 25px;
+			border-radius: 15px;
+			box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+			text-align: center;
+		}
+		.stat-icon {
+			font-size: 2.5rem;
+			margin-bottom: 10px;
+		}
+		.stat-value {
+			font-size: 2rem;
+			font-weight: 800;
+			color: #667eea;
+			margin-bottom: 5px;
+		}
+		.stat-label {
+			color: #718096;
+			font-size: 0.9rem;
+			font-weight: 600;
+		}
+		.order-card {
+			background: white;
+			border-radius: 15px;
+			padding: 25px;
+			margin-bottom: 20px;
+			box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+			transition: all 0.3s ease;
+		}
+		.order-card:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+		}
+		.order-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 20px;
+			padding-bottom: 15px;
+			border-bottom: 2px solid #f1f5f9;
+		}
+		.order-id {
+			font-weight: 800;
+			color: #2d3748;
+			font-size: 1.1rem;
+		}
+		.order-date {
+			color: #718096;
+			font-size: 0.9rem;
+		}
+		.order-status {
+			display: inline-block;
+			padding: 8px 16px;
+			border-radius: 20px;
+			font-weight: 700;
+			font-size: 0.85rem;
+			text-transform: uppercase;
+		}
+		.status-pending {
+			background: #fef3c7;
+			color: #92400e;
+		}
+		.status-processing {
+			background: #dbeafe;
+			color: #1e40af;
+		}
+		.status-shipped {
+			background: #ddd6fe;
+			color: #5b21b6;
+		}
+		.status-delivered {
+			background: #d1fae5;
+			color: #065f46;
+		}
+		.status-cancelled {
+			background: #fee2e2;
+			color: #991b1b;
+		}
+		.order-items {
+			margin-bottom: 15px;
+		}
+		.order-item {
+			display: flex;
+			gap: 15px;
+			padding: 12px 0;
+			border-bottom: 1px solid #f1f5f9;
+		}
+		.order-item:last-child {
+			border-bottom: none;
+		}
+		.item-image {
+			width: 60px;
+			height: 60px;
+			object-fit: contain;
+			background: #f8f9fa;
+			border-radius: 8px;
+			padding: 5px;
+		}
+		.item-details {
+			flex: 1;
+		}
+		.item-name {
+			font-weight: 700;
+			color: #2d3748;
+			margin-bottom: 5px;
+		}
+		.item-quantity {
+			color: #718096;
+			font-size: 0.9rem;
+		}
+		.item-price {
+			font-weight: 800;
+			color: #667eea;
+			text-align: right;
+		}
+		.order-footer {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			padding-top: 15px;
+			border-top: 2px solid #f1f5f9;
+		}
+		.order-total {
+			font-size: 1.3rem;
+			font-weight: 800;
+			color: #2d3748;
+		}
+		.order-actions {
+			display: flex;
+			gap: 10px;
+		}
+		.btn-action {
+			padding: 10px 20px;
+			border: none;
+			border-radius: 8px;
+			font-weight: 700;
+			cursor: pointer;
+			transition: all 0.3s ease;
+		}
+		.btn-view {
+			background: #667eea;
+			color: white;
+		}
+		.btn-view:hover {
+			background: #5568d3;
+		}
+		.btn-track {
+			background: #10b981;
+			color: white;
+		}
+		.btn-track:hover {
+			background: #059669;
+		}
+		.btn-cancel {
+			background: #ef4444;
+			color: white;
+		}
+		.btn-cancel:hover {
+			background: #dc2626;
+		}
+		.empty-state {
+			text-align: center;
+			padding: 60px 20px;
+			background: white;
+			border-radius: 15px;
+			box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+		}
+		.empty-icon {
+			font-size: 5rem;
+			margin-bottom: 20px;
+		}
+		.empty-title {
+			font-size: 1.5rem;
+			font-weight: 800;
+			color: #2d3748;
+			margin-bottom: 10px;
+		}
+		.empty-text {
+			color: #718096;
+			margin-bottom: 30px;
+		}
+		.btn-shop {
+			display: inline-block;
+			padding: 15px 30px;
+			background: #667eea;
+			color: white;
+			text-decoration: none;
+			border-radius: 10px;
+			font-weight: 700;
+			transition: all 0.3s ease;
+		}
+		.btn-shop:hover {
+			background: #5568d3;
+			transform: translateY(-2px);
+		}
+		
+		/* User Menu Styles */
+		.user-menu-container {
+			position: relative;
+		}
+		.user-menu-trigger {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			padding: 8px 16px;
+			background: rgba(255, 255, 255, 0.1);
+			border: 1px solid rgba(255, 255, 255, 0.2);
+			border-radius: 25px;
+			cursor: pointer;
+			transition: all 0.3s ease;
+			color: white;
+			font-weight: 600;
+			font-size: 0.9rem;
+		}
+		.user-menu-trigger:hover {
+			background: rgba(255, 255, 255, 0.2);
+		}
+		.user-email {
+			color: white;
+		}
+		.user-menu-dropdown {
+			position: absolute;
+			top: calc(100% + 10px);
+			right: 0;
+			background: white;
+			border-radius: 15px;
+			box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+			min-width: 280px;
+			opacity: 0;
+			visibility: hidden;
+			transform: translateY(-10px);
+			transition: all 0.3s ease;
+			z-index: 1000;
+		}
+		.user-menu-dropdown.active {
+			opacity: 1;
+			visibility: visible;
+			transform: translateY(0);
+		}
+		.user-menu-header {
+			display: flex;
+			align-items: center;
+			gap: 15px;
+			padding: 20px;
+			border-bottom: 2px solid #f1f5f9;
+		}
+		.user-avatar {
+			width: 50px;
+			height: 50px;
+			border-radius: 50%;
+			background: linear-gradient(135deg, #667eea, #764ba2);
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			color: white;
+			font-weight: 700;
+			font-size: 1.3rem;
+		}
+		.user-info {
+			flex: 1;
+		}
+		.user-name {
+			font-weight: 700;
+			color: #2d3748;
+			margin-bottom: 5px;
+		}
+		.user-role-badge {
+			display: inline-block;
+			padding: 4px 10px;
+			background: #dbeafe;
+			color: #1e40af;
+			border-radius: 12px;
+			font-size: 0.75rem;
+			font-weight: 700;
+			text-transform: uppercase;
+		}
+		.user-menu-items {
+			padding: 10px 0;
+		}
+		.user-menu-item {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			padding: 12px 20px;
+			color: #2d3748;
+			text-decoration: none;
+			transition: all 0.3s ease;
+		}
+		.user-menu-item:hover {
+			background: #f8f9fa;
+			color: #667eea;
+		}
+		.user-menu-item .menu-icon {
+			font-size: 1.2rem;
+			width: 24px;
+			text-align: center;
+		}
+		.user-menu-footer {
+			padding: 10px;
+			border-top: 2px solid #f1f5f9;
+		}
+		.btn-logout {
+			width: 100%;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: 10px;
+			padding: 12px 20px;
+			background: #fee2e2;
+			color: #991b1b;
+			border: none;
+			border-radius: 10px;
+			font-weight: 700;
+			cursor: pointer;
+			transition: all 0.3s ease;
+		}
+		.btn-logout:hover {
+			background: #fecaca;
+		}
+	</style>
+</head>
+<body>
+
+	<header class="site-header">
+		<div class="container header-inner">
+			<a class="logo" href="../pages/MainPage.html">PcLab</a>
+			<button class="menu-toggle" aria-label="Toggle navigation">
+				<span class="hamburger"></span>
+			</button>
+		<nav class="nav-links" aria-label="Primary">
+			<a href="../pages/MainPage.html">Home</a>
+			<a href="../pages/about.html">About</a>
+			<a href="../pages/services.html">Services</a>
+			<a href="../store/store.html">Store</a>
+			<a href="../admin/admin-dashboard.html" class="admin-only" style="display:none;">⚙️ Admin</a>
+			<a href="../pages/careers.html">Careers</a>
+			<a href="../pages/contact.html">Contact</a>
+		</nav>
+			<div class="auth-links" aria-label="Account">
+				<a class="auth auth-signup" href="../auth/signup.html"><span class="auth-text">Sign Up</span></a>
+				<a class="auth auth-login" href="../auth/login.html" aria-label="Log in">
+					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon-user" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
+						<path d="M20 21v-2a4 4 0 0 0-3-3.87"/>
+						<path d="M4 21v-2a4 4 0 0 1 3-3.87"/>
+						<circle cx="12" cy="7" r="4"/>
+					</svg>
+				</a>
+			</div>
+		</div>
+	</header>
+
+	<main>
+		<section class="orders-hero">
+			<h1>📦 My Orders</h1>
+			<p>Track and manage your purchases</p>
+		</section>
+
+		<div class="orders-container">
+			<div class="orders-stats">
+				<div class="stat-card">
+					<div class="stat-icon">📊</div>
+					<div class="stat-value" id="total-orders">0</div>
+					<div class="stat-label">Total Orders</div>
+				</div>
+				<div class="stat-card">
+					<div class="stat-icon">🚚</div>
+					<div class="stat-value" id="active-orders">0</div>
+					<div class="stat-label">Active Orders</div>
+				</div>
+				<div class="stat-card">
+					<div class="stat-icon">✅</div>
+					<div class="stat-value" id="completed-orders">0</div>
+					<div class="stat-label">Completed</div>
+				</div>
+				<div class="stat-card">
+					<div class="stat-icon">💰</div>
+					<div class="stat-value" id="total-spent">0 RON</div>
+					<div class="stat-label">Total Spent</div>
+				</div>
+			</div>
+
+			<div id="orders-list">
+				<!-- Orders will be loaded here -->
+			</div>
+		</div>
+	</main>
+
+	<footer class="site-footer">
+		<div class="footer-content">
+			<div class="container">
+				<p>&copy; 2024 PcLab. All rights reserved.</p>
+			</div>
+		</div>
+	</footer>
+
+	<script src="../js/api-bridge.js"></script>
+	<script>
+		// Check authentication and update UI
+		function checkAuth() {
+			const userEmail = localStorage.getItem('userEmail');
+			const userRole = localStorage.getItem('userRole');
+			
+			if (userEmail) {
+				const authLinks = document.querySelector('.auth-links');
+				if (authLinks) {
+					authLinks.innerHTML = `
+						<div class="user-menu-container">
+							<button class="user-menu-trigger" onclick="toggleUserMenu()">
+								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon-user" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
+									<path d="M20 21v-2a4 4 0 0 0-3-3.87"/>
+									<path d="M4 21v-2a4 4 0 0 1 3-3.87"/>
+									<circle cx="12" cy="7" r="4"/>
+								</svg>
+								<span class="user-email">${userEmail}</span>
+							</button>
+							<div class="user-menu-dropdown" id="user-menu">
+								<div class="user-menu-header">
+									<div class="user-avatar">${userEmail.charAt(0).toUpperCase()}</div>
+									<div class="user-info">
+										<div class="user-name">${userEmail}</div>
+										<div class="user-role-badge">${userRole || 'user'}</div>
+									</div>
+								</div>
+								<div class="user-menu-items">
+									<a href="../store/order-history.html" class="user-menu-item">
+										<span class="menu-icon">📦</span>
+										<span>My Orders</span>
+									</a>
+									${userRole === 'admin' ? `
+									<a href="../admin/admin-dashboard.html" class="user-menu-item">
+										<span class="menu-icon">⚙️</span>
+										<span>Admin Dashboard</span>
+									</a>` : ''}
+									<a href="../store/cart.html" class="user-menu-item">
+										<span class="menu-icon">🛒</span>
+										<span>Shopping Cart</span>
+									</a>
+									<a href="../store/wishlist.html" class="user-menu-item">
+										<span class="menu-icon">❤️</span>
+										<span>Wishlist</span>
+									</a>
+								</div>
+								<div class="user-menu-footer">
+									<button onclick="logout()" class="btn-logout">
+										<span class="menu-icon">🚪</span>
+										<span>Logout</span>
+									</button>
+								</div>
+							</div>
+						</div>
+					`;
+				}
+				if (userRole === 'admin') {
+					document.querySelectorAll('.admin-only').forEach(el => el.style.display = '');
+				}
+			}
+		}
+
+		function toggleUserMenu() {
+			const menu = document.getElementById('user-menu');
+			if (menu) menu.classList.toggle('active');
+		}
+
+		function logout() {
+			if (window.handleLogout) { handleLogout(); return; }
+			localStorage.removeItem('userEmail');
+			localStorage.removeItem('userRole');
+			window.location.href = '../pages/MainPage.html';
+		}
+
+		document.addEventListener('click', function(e) {
+			const userMenuContainer = document.querySelector('.user-menu-container');
+			const userMenu = document.getElementById('user-menu');
+			if (userMenuContainer && userMenu && !userMenuContainer.contains(e.target)) {
+				userMenu.classList.remove('active');
+			}
+		});
+
+		// Load user orders via API
+		async function loadOrders() {
+			let userOrders = [];
+			try {
+				userOrders = await OrderAPI.history();
+			} catch(e) { userOrders = []; }
+
+			document.getElementById('total-orders').textContent = userOrders.length;
+			const activeOrders = userOrders.filter(o => ['pending', 'processing', 'shipped'].includes(o.status));
+			document.getElementById('active-orders').textContent = activeOrders.length;
+			const completedOrders = userOrders.filter(o => o.status === 'delivered');
+			document.getElementById('completed-orders').textContent = completedOrders.length;
+			const totalSpent = userOrders.reduce((sum, order) => sum + Number(order.total || 0), 0);
+			document.getElementById('total-spent').textContent = totalSpent.toFixed(2) + ' RON';
+
+			const ordersList = document.getElementById('orders-list');
+			if (userOrders.length === 0) {
+				ordersList.innerHTML = `
+					<div class="empty-state">
+						<div class="empty-icon">🛒</div>
+						<h2 class="empty-title">No orders yet</h2>
+						<p class="empty-text">Start shopping and your orders will appear here</p>
+						<a href="../store/store.html" class="btn-shop">Browse Products</a>
+					</div>
+				`;
+				return;
+			}
+
+			userOrders.sort((a, b) => new Date(b.created_at || b.date) - new Date(a.created_at || a.date));
+
+			ordersList.innerHTML = userOrders.map(order => `
+				<div class="order-card">
+					<div class="order-header">
+						<div>
+							<div class="order-id">Order #${order.id}</div>
+							<div class="order-date">${new Date(order.created_at || order.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</div>
+						</div>
+						<span class="order-status status-${order.status}">${order.status}</span>
+					</div>
+					<div class="order-items">
+						${(order.items || []).map(item => `
+							<div class="order-item">
+								<img src="${item.image || item.product_image || ''}" alt="${item.name || item.product_name}" class="item-image">
+								<div class="item-details">
+									<div class="item-name">${item.name || item.product_name}</div>
+									<div class="item-quantity">Quantity: ${item.quantity}</div>
+								</div>
+								<div class="item-price">${((item.price || item.unit_price) * item.quantity).toFixed(2)} RON</div>
+							</div>
+						`).join('')}
+					</div>
+					<div class="order-footer">
+						<div class="order-total">Total: ${Number(order.total).toFixed(2)} RON</div>
+						<div class="order-actions">
+							<button class="btn-action btn-view" onclick="viewOrder('${order.id}')">View Details</button>
+							${order.status === 'shipped' || order.status === 'processing' ? `
+								<button class="btn-action btn-track" onclick="trackOrder('${order.id}')">Track Order</button>
+							` : ''}
+							${order.status === 'pending' ? `
+								<button class="btn-action btn-cancel" onclick="cancelOrder('${order.id}')">Cancel</button>
+							` : ''}
+						</div>
+					</div>
+				</div>
+			`).join('');
+		}
+
+		function viewOrder(orderId) { alert('View order details: ' + orderId); }
+		function trackOrder(orderId) { alert('Track order: ' + orderId); }
+		function cancelOrder(orderId) {
+			if (confirm('Are you sure you want to cancel this order?')) {
+				// Admin cancel via API would go here; for now refresh
+				loadOrders();
+			}
+		}
+
+		function initializePage() {
+			checkAuth();
+			loadOrders();
+		}
+
+		if (document.readyState === 'loading') {
+			document.addEventListener('DOMContentLoaded', initializePage);
+		} else {
+			initializePage();
+		}
+	</script>
+
+</body>
+</html>
+
+

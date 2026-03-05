@@ -1,0 +1,427 @@
+<!--
+╔════════════════════════════════════════════════════════════════════════╗
+║              WISHLIST.HTML - SAVED ITEMS PAGE                        ║
+║                    PcLab PC Building Platform                         ║
+╠════════════════════════════════════════════════════════════════════════╣
+║  PURPOSE: User's saved/favorited products for later purchase.         ║
+║  Allows quick access to items of interest and easy add-to-cart.      ║
+║                                                                         ║
+║  KEY FEATURES:                                                         ║
+║  • Product grid of wishlisted items (similar to store layout)         ║
+║  • Remove from wishlist button                                        ║
+║  • Quick add-to-cart from wishlist                                    ║
+║  • Stock status indicators                                            ║
+║  • Price display with any promotions                                  ║
+║  • Empty wishlist state with CTA to browse store                      ║
+║  • Floating cart indicator                                            ║
+║                                                                         ║
+║  USER WORKFLOW:                                                        ║
+║  1. User views saved wishlist items                                   ║
+║  2. Clicks product card to view details                               ║
+║  3. Adds items to cart directly from wishlist                         ║
+║  4. Removes items no longer interested in                             ║
+║  5. Empty wishlist prompts return to store                            ║
+║                                                                         ║
+║  EMPTY STATE: Shows friendly message with star icon and "Browse       ║
+║  Store" button when no items saved.                                   ║
+║                                                                         ║
+║  DEPENDENCIES: ../js/api-bridge.js - WishlistAPI for CRUD operations ║
+║                                                                         ║
+╚════════════════════════════════════════════════════════════════════════╝
+-->
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Wishlist — PcLab Store</title>
+	<link rel="stylesheet" href="../css/global-theme.css">
+	<link rel="stylesheet" href="../css/styles.css">
+	<link rel="stylesheet" href="../css/hero.css">
+	<link rel="stylesheet" href="../css/footer-compact.css">
+	<link rel="stylesheet" href="../css/user-menu.css">
+	<style>
+		.wishlist-hero {
+			background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+			padding: 60px 20px 40px;
+			color: white;
+			text-align: center;
+		}
+		.wishlist-hero h1 {
+			font-size: 2.5rem;
+			margin-bottom: 10px;
+		}
+		.wishlist-hero p {
+			font-size: 1.1rem;
+			opacity: 0.9;
+		}
+		.wishlist-container {
+			max-width: 1400px;
+			margin: 40px auto;
+			padding: 0 20px;
+			min-height: 400px;
+		}
+		.wishlist-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+			gap: 30px;
+			margin-top: 30px;
+		}
+		.wishlist-card {
+			background: white;
+			border-radius: 15px;
+			overflow: hidden;
+			box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+			transition: all 0.3s ease;
+			cursor: pointer;
+			display: flex;
+			flex-direction: column;
+		}
+		.wishlist-card:hover {
+			transform: translateY(-5px);
+			box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+		}
+		.wishlist-image {
+			width: 100%;
+			height: 250px;
+			object-fit: contain;
+			background: #f8f9fa;
+			padding: 20px;
+		}
+		.wishlist-info {
+			padding: 20px;
+			flex: 1;
+			display: flex;
+			flex-direction: column;
+		}
+		.wishlist-badge {
+			display: inline-block;
+			padding: 5px 12px;
+			background: #10b981;
+			color: white;
+			border-radius: 20px;
+			font-size: 0.75rem;
+			font-weight: 700;
+			margin-bottom: 10px;
+			width: fit-content;
+		}
+		.wishlist-badge.stock {
+			background: #10b981;
+		}
+		.wishlist-badge.limited {
+			background: #f59e0b;
+		}
+		.wishlist-badge.promo {
+			background: #ef4444;
+		}
+		.wishlist-name {
+			font-size: 1.1rem;
+			font-weight: 700;
+			color: #2d3748;
+			margin-bottom: 10px;
+			line-height: 1.4;
+			min-height: 50px;
+		}
+		.wishlist-price {
+			font-size: 1.8rem;
+			font-weight: 800;
+			color: #fbbf24;
+			margin-bottom: 15px;
+		}
+		.wishlist-actions {
+			display: flex;
+			gap: 10px;
+			margin-top: auto;
+		}
+		.btn-remove-wishlist {
+			flex: 1;
+			padding: 12px;
+			background: #fef3c7;
+			color: #92400e;
+			border: 2px solid #fbbf24;
+			border-radius: 10px;
+			font-weight: 700;
+			cursor: pointer;
+			transition: all 0.3s ease;
+		}
+		.btn-remove-wishlist:hover {
+			background: #fbbf24;
+			color: white;
+		}
+		.btn-add-cart-wishlist {
+			flex: 2;
+			padding: 12px;
+			background: #667eea;
+			color: white;
+			border: none;
+			border-radius: 10px;
+			font-weight: 700;
+			cursor: pointer;
+			transition: all 0.3s ease;
+		}
+		.btn-add-cart-wishlist:hover {
+			background: #5568d3;
+			transform: translateY(-2px);
+		}
+		.empty-wishlist {
+			text-align: center;
+			padding: 80px 20px;
+			color: #94a3b8;
+		}
+		.empty-wishlist-icon {
+			font-size: 5rem;
+			margin-bottom: 20px;
+		}
+		.empty-wishlist h2 {
+			font-size: 1.8rem;
+			color: #2d3748;
+			margin-bottom: 10px;
+		}
+		.empty-wishlist p {
+			font-size: 1.1rem;
+			margin-bottom: 30px;
+		}
+		.btn-browse {
+			display: inline-block;
+			padding: 15px 40px;
+			background: #fbbf24;
+			color: white;
+			text-decoration: none;
+			border-radius: 50px;
+			font-weight: 700;
+			transition: all 0.3s ease;
+		}
+		.btn-browse:hover {
+			background: #f59e0b;
+			transform: translateY(-2px);
+		}
+		.wishlist-indicator {
+			position: fixed;
+			top: 80px;
+			right: 140px;
+			background: white;
+			padding: 15px 20px;
+			border-radius: 50px;
+			box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+			cursor: pointer;
+			transition: all 0.3s ease;
+			z-index: 1000;
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+		.wishlist-indicator:hover {
+			transform: scale(1.05);
+			box-shadow: 0 6px 25px rgba(251, 191, 36, 0.3);
+		}
+		.cart-indicator {
+			position: fixed;
+			top: 80px;
+			right: 20px;
+			background: white;
+			padding: 15px 20px;
+			border-radius: 50px;
+			box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+			cursor: pointer;
+			transition: all 0.3s ease;
+			z-index: 1000;
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+		.cart-indicator:hover {
+			transform: scale(1.05);
+			box-shadow: 0 6px 25px rgba(102, 126, 234, 0.3);
+		}
+		.cart-count, .wishlist-count {
+			background: #ef4444;
+			color: white;
+			border-radius: 50%;
+			width: 24px;
+			height: 24px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 0.8rem;
+			font-weight: 700;
+		}
+		@media (max-width: 768px) {
+			.wishlist-hero h1 { font-size: 1.8rem; }
+			.wishlist-grid { grid-template-columns: 1fr; }
+			.wishlist-indicator { top: 70px; right: 130px; padding: 10px 15px; }
+			.cart-indicator { top: 70px; right: 10px; padding: 10px 15px; }
+		}
+	</style>
+</head>
+<body class="mainpage">
+	<header class="site-header">
+		<div class="container header-inner">
+			<a class="logo" href="../pages/MainPage.html">PcLab</a>
+			<button class="menu-toggle" aria-label="Toggle navigation">
+				<span class="hamburger"></span>
+			</button>
+			<nav class="nav-links" aria-label="Primary">
+				<a href="../pages/MainPage.html">Home</a>
+				<a href="../pages/about.html">About</a>
+				<a href="../pages/services.html">Services</a>
+				<a href="../store/store.html">Store</a>
+				<a href="../pages/careers.html">Careers</a>
+				<a href="../pages/contact.html">Contact</a>
+			</nav>
+			<div class="auth-links" aria-label="Account">
+				<a class="auth auth-signup" href="../auth/signup.html"><span class="auth-text">Sign Up</span></a>
+				<a class="auth auth-login" href="../auth/login.html" aria-label="Log in">
+					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon-user" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
+						<path d="M20 21v-2a4 4 0 0 0-3-3.87"/>
+						<path d="M4 21v-2a4 4 0 0 1 3-3.87"/>
+						<circle cx="12" cy="7" r="4"/>
+					</svg>
+				</a>
+			</div>
+		</div>
+	</header>
+
+	<div class="wishlist-indicator" onclick="window.location.href='../store/wishlist.html'">
+		<span class="wishlist-icon">⭐</span>
+		<span class="wishlist-count" id="wishlist-count">0</span>
+	</div>
+
+	<div class="cart-indicator" onclick="window.location.href='../store/cart.html'">
+		<span class="cart-icon">🛒</span>
+		<span class="cart-count" id="cart-count">0</span>
+	</div>
+
+	<main>
+		<section class="wishlist-hero">
+			<h1>⭐ Your Wishlist</h1>
+			<p>Your favorite products saved for later</p>
+		</section>
+
+		<div class="wishlist-container">
+			<div id="wishlist-content">
+				<!-- Wishlist items will be loaded here -->
+			</div>
+		</div>
+	</main>
+
+	<script src="../js/store-products.js"></script>
+	<script src="../js/api-bridge.js"></script>
+	<script>
+		let wishlistItems = [];
+		let cart = [];
+
+		// Update cart count
+		function updateCartCount() {
+			const count = cart.reduce((sum, i) => sum + (i.quantity || 1), 0);
+			const el = document.getElementById('cart-count');
+			if (el) el.textContent = count;
+		}
+
+		// Update wishlist count
+		function updateWishlistCount() {
+			const el = document.getElementById('wishlist-count');
+			if (el) el.textContent = wishlistItems.length;
+		}
+
+		// Remove from wishlist
+		async function removeFromWishlist(productId) {
+			wishlistItems = await WishlistAPI.remove(productId);
+			displayWishlist();
+			updateWishlistCount();
+		}
+
+		// Add to cart from wishlist
+		async function addToCartFromWishlist(productId) {
+			try {
+				cart = await CartAPI.add(productId, 1);
+				if (cart.length && !cart[0]?.name) cart = await CartAPI.get();
+				updateCartCount();
+				const btn = event.target;
+				const originalText = btn.textContent;
+				btn.textContent = '✓ Adăugat!';
+				btn.style.background = '#10b981';
+				setTimeout(() => { btn.textContent = originalText; btn.style.background = '#667eea'; }, 1500);
+			} catch(e) { console.error('addToCartFromWishlist error', e); }
+		}
+
+		// View product details
+		function viewProduct(productId) {
+			window.location.href = `../store/product.html?id=${productId}`;
+		}
+
+		// Display wishlist items
+		function displayWishlist() {
+			const contentDiv = document.getElementById('wishlist-content');
+
+			if (wishlistItems.length === 0) {
+				contentDiv.innerHTML = `
+					<div class="empty-wishlist">
+						<div class="empty-wishlist-icon">⭐</div>
+						<h2>Your wishlist is empty</h2>
+						<p>Add products to your wishlist to save them here</p>
+						<a href="../store/store.html" class="btn-browse">Browse Products</a>
+					</div>
+				`;
+				return;
+			}
+
+			contentDiv.innerHTML = `
+				<div class="wishlist-grid">
+					${wishlistItems.map(item => {
+						const badgeText = item.badge === 'stock' ? 'In Stock' :
+										  item.badge === 'limited' ? 'Limited Stock' : 'Sale';
+						return `
+							<div class="wishlist-card" onclick="viewProduct('${item.id}')">
+								<img src="${item.image || ''}" alt="${item.name}" class="wishlist-image">
+								<div class="wishlist-info">
+									<span class="wishlist-badge ${item.badge || ''}">${badgeText}</span>
+									<h3 class="wishlist-name">${item.name}</h3>
+									<div class="wishlist-price">${item.price} RON</div>
+									<div class="wishlist-actions">
+										<button class="btn-remove-wishlist" onclick="event.stopPropagation(); removeFromWishlist('${item.id}')">
+											🗑️ Remove
+										</button>
+										<button class="btn-add-cart-wishlist" onclick="event.stopPropagation(); addToCartFromWishlist('${item.id}')">
+											🛒 Add to Cart
+										</button>
+									</div>
+								</div>
+							</div>
+						`;
+					}).join('')}
+				</div>
+			`;
+		}
+
+		// Initialize
+		(async () => {
+			try { cart = await CartAPI.get(); } catch(e) { cart = []; }
+			try { wishlistItems = await WishlistAPI.get(); } catch(e) { wishlistItems = []; }
+			updateCartCount();
+			updateWishlistCount();
+			displayWishlist();
+		})();
+	</script>
+
+<footer class="site-footer">
+	<div class="footer-content">
+		<div class="container">
+			<div class="footer-bottom">
+				<div class="footer-bottom-left">
+					<p>&copy; 2024 PcLab. All rights reserved.</p>
+					<div class="footer-links-inline">
+						<a href="#">Privacy Policy</a>
+						<a href="#">Terms of Service</a>
+						<a href="#">Cookie Policy</a>
+					</div>
+				</div>
+				<div class="footer-bottom-right">
+					<p>Made with 💜 by PcLab Team</p>
+				</div>
+			</div>
+		</div>
+	</div>
+</footer>
+
+</body>
+</html>

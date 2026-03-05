@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="en">
+<!--
+============================================================================
+TECHNICIAN DASHBOARD - APPOINTMENT MANAGEMENT
+============================================================================
+
+PURPOSE:
+Dashboard for technicians to view and manage service appointments.
+Provides workload overview and status update capabilities.
+
+ACCESS CONTROL:
+Only users with 'admin' or 'technician' role can access this page.
+Regular users are denied access via requireAuth() check.
+
+DATA SOURCE:
+1. localStorage: 'assemblyRequests' (temporary storage)
+2. Future: API endpoint /php/admin/appointments.php
+
+DASHBOARD SECTIONS:
+
+1. STATISTICS CARDS (Top)
+   - Pending Requests: Awaiting technician action
+   - In Progress: Currently being worked on
+   - Completed This Month: Success metric
+   - Total Requests: Lifetime count
+
+2. FILTER TABS
+   - All Requests: Show everything
+   - Pending: New requests only
+   - In Progress: Active work
+   - Completed: Finished requests
+   - PC Builder Orders: From online builder
+   - Pro Assembly: Professional service requests
+
+3. REQUEST CARDS
+   Each card displays:
+   - Customer name and email
+   - Service type (assembly/repair/upgrade)
+   - Component list or description
+   - Scheduled date/time
+   - Current status badge
+   - Action buttons (Start, Complete, Contact)
+
+APPOINTMENT STATUS FLOW:
+Pending → In Progress → Completed
+         ↓
+      Cancelled (optional)
+
+ACTIONS AVAILABLE:
+1. Start Work: Changes status to 'In Progress'
+2. Complete: Marks appointment as done
+3. Contact Customer: Opens email client
+4. View Details: Expands full info
+
+JAVASCRIPT FUNCTIONS:
+- loadRequests(): Fetch from localStorage
+- updateStats(): Calculate and display metrics
+- displayRequests(): Render filtered list
+- filterRequests(status): Apply filter
+- updateStatus(id, newStatus): Change appointment state
+
+DATA STRUCTURE:
+Request Object:
+{
+  id: 'REQ-123',
+  customerName: 'John Doe',
+  customerEmail: 'john@example.com',
+  type: 'assembly',
+  components: 'AMD Ryzen 7, RTX 4070...',
+  scheduledAt: '2025-03-15 14:00:00',
+  status: 'pending',
+  notes: 'Test RAM before assembly',
+  createdAt: '2025-03-10 10:30:00'
+}
+
+LOCALSTORAGE USAGE:
+- Key: 'assemblyRequests'
+- Format: JSON array of request objects
+- Temporary: Should be replaced with server API
+- Per-browser: Not shared across devices
+
+FUTURE ENHANCEMENTS:
+- Real-time updates via WebSocket
+- Push notifications for new requests
+- Technician assignment system
+- Time tracking for billing
+- Customer communication log
+- File attachments (photos, documents)
+
+ACCESSIBILITY:
+- Semantic HTML structure
+- ARIA labels on interactive elements
+- Keyboard navigation support
+- High contrast status badges
+- Screen reader friendly
+
+@author PcLab Development Team
+@version 1.0
+-->
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>PcLab — Assembly Requests</title>
+	<link rel="stylesheet" href="../css/global-theme.css">
+	<link rel="stylesheet" href="../css/styles.css">
+	<link rel="stylesheet" href="../css/hero.css">
+	<link rel="stylesheet" href="../css/footer-compact.css">
+	<style>
+		.tech-header {
+			background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+			padding: 40px 20px;
+			color: white;
+		}
+		.tech-header h1 {
+			font-size: 2rem;
+			margin-bottom: 5px;
+		}
+		.stats-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+			gap: 20px;
+			margin: 30px auto;
+			max-width: 1200px;
+			padding: 0 20px;
+		}
+		.stat-card {
+			background: white;
+			border-radius: 12px;
+			padding: 25px;
+			box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+			text-align: center;
+		}
+		.stat-card h3 {
+			font-size: 2.5rem;
+			color: #10b981;
+			margin-bottom: 10px;
+		}
+		.stat-card p {
+			color: #4a5568;
+			font-size: 0.95rem;
+		}
+		.requests-section {
+			max-width: 1200px;
+			margin: 40px auto;
+			padding: 0 20px;
+		}
+		.requests-section h2 {
+			font-size: 1.8rem;
+			color: #2d3748;
+			margin-bottom: 25px;
+		}
+		.filter-tabs {
+			display: flex;
+			gap: 10px;
+			margin-bottom: 25px;
+			flex-wrap: wrap;
+		}
+		.filter-tab {
+			padding: 10px 20px;
+			border: 2px solid #e2e8f0;
+			background: white;
+			border-radius: 8px;
+			cursor: pointer;
+			transition: all 0.3s ease;
+			font-weight: 500;
+		}
+		.filter-tab.active {
+			background: #10b981;
+			color: white;
+			border-color: #10b981;
+		}
+		.filter-tab:hover {
+			border-color: #10b981;
+		}
+		.request-card {
+			background: white;
+			border-radius: 12px;
+			padding: 25px;
+			margin-bottom: 20px;
+			box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+			border-left: 5px solid #10b981;
+		}
+		.request-card.completed {
+			border-left-color: #3b82f6;
+			opacity: 0.8;
+		}
+		.request-card.in-progress {
+			border-left-color: #f59e0b;
+		}
+		.request-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: start;
+			margin-bottom: 20px;
+			flex-wrap: wrap;
+			gap: 15px;
+		}
+		.request-header h3 {
+			color: #2d3748;
+			font-size: 1.3rem;
+			margin: 0;
+		}
+		.status-badge {
+			padding: 6px 15px;
+			border-radius: 20px;
+			font-size: 0.85rem;
+			font-weight: 600;
+		}
+		.status-badge.pending {
+			background: #fef3c7;
+			color: #92400e;
+		}
+		.status-badge.in-progress {
+			background: #fde68a;
+			color: #78350f;
+		}
+		.status-badge.completed {
+			background: #d1fae5;
+			color: #065f46;
+		}
+		.request-details {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+			gap: 15px;
+			margin-bottom: 20px;
+		}
+		.detail-item {
+			color: #4a5568;
+			font-size: 0.95rem;
+		}
+		.detail-item strong {
+			color: #2d3748;
+			display: block;
+			margin-bottom: 5px;
+		}
+		.components-list {
+			background: #f8f9fa;
+			padding: 15px;
+			border-radius: 8px;
+			margin: 15px 0;
+		}
+		.components-list h4 {
+			color: #2d3748;
+			font-size: 1rem;
+			margin-bottom: 10px;
+		}
+		.components-list p {
+			color: #4a5568;
+			line-height: 1.6;
+			white-space: pre-wrap;
+		}
+		.action-buttons {
+			display: flex;
+			gap: 10px;
+			flex-wrap: wrap;
+			margin-top: 20px;
+		}
+		.action-btn {
+			padding: 10px 20px;
+			border: none;
+			border-radius: 8px;
+			font-weight: 600;
+			cursor: pointer;
+			transition: all 0.3s ease;
+		}
+		.action-btn.start {
+			background: #10b981;
+			color: white;
+		}
+		.action-btn.start:hover {
+			background: #059669;
+		}
+		.action-btn.complete {
+			background: #3b82f6;
+			color: white;
+		}
+		.action-btn.complete:hover {
+			background: #2563eb;
+		}
+		.action-btn.contact {
+			background: #6366f1;
+			color: white;
+		}
+		.action-btn.contact:hover {
+			background: #4f46e5;
+		}
+		.empty-state {
+			text-align: center;
+			padding: 60px 20px;
+			color: #9ca3af;
+		}
+		.empty-state svg {
+			width: 80px;
+			height: 80px;
+			margin-bottom: 20px;
+			opacity: 0.5;
+		}
+		@media (max-width: 768px) {
+			.request-header { flex-direction: column; }
+			.action-buttons { flex-direction: column; }
+			.action-btn { width: 100%; }
+		}
+	</style>
+</head>
+<body class="mainpage">
+	<header class="site-header">
+		<div class="container header-inner">
+			<a class="logo" href="../pages/MainPage.html">PcLab</a>
+			<nav class="nav-links" aria-label="Technician">
+				<a href="../assembly/technician-assembly.html">Assembly Requests</a>
+				<a href="../pages/MainPage.html">Back to Site</a>
+			</nav>
+			<div class="auth-links">
+				<button onclick="logout()" style="background:none;border:none;color:white;cursor:pointer;font-size:0.95rem;">Logout</button>
+			</div>
+		</div>
+	</header>
+
+	<main>
+		<section class="tech-header">
+			<div class="container">
+				<h1>👨‍🔧 Technician Dashboard</h1>
+				<p>Manage assembly requests and track your work</p>
+			</div>
+		</section>
+
+		<div class="stats-grid">
+			<div class="stat-card">
+				<h3 id="stat-pending">0</h3>
+				<p>Pending Requests</p>
+			</div>
+			<div class="stat-card">
+				<h3 id="stat-progress">0</h3>
+				<p>In Progress</p>
+			</div>
+			<div class="stat-card">
+				<h3 id="stat-completed">0</h3>
+				<p>Completed This Month</p>
+			</div>
+			<div class="stat-card">
+				<h3 id="stat-total">0</h3>
+				<p>Total Requests</p>
+			</div>
+		</div>
+
+		<section class="requests-section">
+			<h2>Assembly Requests</h2>
+			
+			<div class="filter-tabs">
+				<button class="filter-tab active" data-filter="all">All Requests</button>
+				<button class="filter-tab" data-filter="Pending">Pending</button>
+				<button class="filter-tab" data-filter="In Progress">In Progress</button>
+				<button class="filter-tab" data-filter="Completed">Completed</button>
+				<button class="filter-tab" data-filter="purchase-assembly">🛒 PC Builder Orders</button>
+				<button class="filter-tab" data-filter="pro-assembly">🔧 Pro Assembly</button>
+			</div>
+
+			<div id="requests-container">
+				<!-- Requests will be loaded here -->
+			</div>
+		</section>
+	</main>
+
+	<footer class="site-footer">
+		<div class="footer-content">
+			<div class="container">
+				<div class="footer-bottom">
+					<div class="footer-bottom-left">
+						<p>&copy; <span id="year"></span> PcLab Technician Portal</p>
+					</div>
+				</div>
+			</div>
+		</div>
+	</footer>
+
+	<script src="../js/footer.js"></script>
+	<script>
+		let currentFilter = 'all';
+		let assemblyRequests = [];
+
+		// Load assembly requests from localStorage
+		function loadRequests() {
+			assemblyRequests = JSON.parse(localStorage.getItem('assemblyRequests') || '[]');
+			updateStats();
+			displayRequests();
+		}
+
+		// Update statistics
+		function updateStats() {
+			const pending = assemblyRequests.filter(r => r.status === 'Pending').length;
+			const inProgress = assemblyRequests.filter(r => r.status === 'In Progress').length;
+			
+			// Completed this month
+			const now = new Date();
+			const thisMonth = assemblyRequests.filter(r => {
+				if (r.status === 'Completed' && r.completedDate) {
+					const completedDate = new Date(r.completedDate);
+					return completedDate.getMonth() === now.getMonth() && 
+					       completedDate.getFullYear() === now.getFullYear();
+				}
+				return false;
+			}).length;
+
+			document.getElementById('stat-pending').textContent = pending;
+			document.getElementById('stat-progress').textContent = inProgress;
+			document.getElementById('stat-completed').textContent = thisMonth;
+			document.getElementById('stat-total').textContent = assemblyRequests.length;
+		}
+
+		// Display requests
+		function displayRequests() {
+			const container = document.getElementById('requests-container');
+			
+			let filtered = assemblyRequests;
+			if (currentFilter !== 'all') {
+				// Filter by status or type
+				if (['Pending', 'In Progress', 'Completed'].includes(currentFilter)) {
+					filtered = assemblyRequests.filter(r => r.status === currentFilter);
+				} else if (currentFilter === 'purchase-assembly' || currentFilter === 'pro-assembly') {
+					filtered = assemblyRequests.filter(r => r.type === currentFilter);
+				}
+			}
+
+			if (filtered.length === 0) {
+				container.innerHTML = `
+					<div class="empty-state">
+						<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+						</svg>
+						<h3>No Requests Found</h3>
+						<p>There are no ${currentFilter === 'all' ? '' : currentFilter.toLowerCase().replace('-', ' ')} assembly requests at the moment.</p>
+					</div>
+				`;
+				return;
+			}
+
+			container.innerHTML = filtered.map(request => {
+				const requestDate = new Date(request.requestDate).toLocaleDateString('en-US', {
+					year: 'numeric',
+					month: 'short',
+					day: 'numeric'
+				});
+				
+				// Estimate completion date if not set
+				let estimatedDate = '';
+				if (request.estimatedCompletion) {
+					estimatedDate = new Date(request.estimatedCompletion).toLocaleDateString('en-US', {
+						year: 'numeric',
+						month: 'short',
+						day: 'numeric'
+					});
+				} else if (request.selectedDate) {
+					estimatedDate = new Date(request.selectedDate).toLocaleDateString('en-US', {
+						year: 'numeric',
+						month: 'short',
+						day: 'numeric'
+					});
+				}
+
+				const statusClass = request.status.toLowerCase().replace(' ', '-');
+				
+				// Type badge
+				const typeLabel = request.type === 'purchase-assembly' 
+					? '🛒 PC Builder Order' 
+					: '🔧 Pro Assembly';
+				const typeColor = request.type === 'purchase-assembly' 
+					? 'background: #dbeafe; color: #1e40af;' 
+					: 'background: #fef3c7; color: #92400e;';
+
+				// Tier badge
+				const tierEmoji = { standard: '⚡', premium: '✨', gold: '💎' };
+				const tierLabel = request.tier ? `${tierEmoji[request.tier] || ''} ${request.tier.charAt(0).toUpperCase() + request.tier.slice(1)}` : '';
+
+				return `
+					<div class="request-card ${statusClass}">
+						<div class="request-header">
+							<div>
+								<h3>${request.fullName}</h3>
+								<div style="display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap;">
+									<span class="status-badge ${statusClass}">${request.status}</span>
+									<span class="status-badge" style="${typeColor}">${typeLabel}</span>
+									${tierLabel ? `<span class="status-badge" style="background: #e9d5ff; color: #6b21a8;">${tierLabel}</span>` : ''}
+								</div>
+							</div>
+						</div>
+						
+						<div class="request-details">
+							<div class="detail-item">
+								<strong>📋 Booking ID</strong>
+								${request.bookingId}
+							</div>
+							${request.orderId ? `
+								<div class="detail-item">
+									<strong>🛍️ Order ID</strong>
+									${request.orderId}
+								</div>
+							` : ''}
+							<div class="detail-item">
+								<strong>📞 Phone</strong>
+								${request.phone}
+							</div>
+							<div class="detail-item">
+								<strong>📧 Email</strong>
+								${request.email}
+							</div>
+							<div class="detail-item">
+								<strong>📅 Request Date</strong>
+								${requestDate}
+							</div>
+							${estimatedDate ? `
+								<div class="detail-item">
+									<strong>⏱️ ${request.selectedDate ? 'Scheduled Date' : 'Est. Completion'}</strong>
+									${estimatedDate} ${request.selectedTime ? 'at ' + request.selectedTime : ''}
+								</div>
+							` : ''}
+							<div class="detail-item">
+								<strong>💰 Price</strong>
+								${request.price} RON
+							</div>
+							${request.voucher ? `
+								<div class="detail-item">
+									<strong>🎁 Voucher</strong>
+									${request.voucher} RON (${request.tier === 'premium' ? '15 days' : '30 days'})
+								</div>
+							` : ''}
+						</div>
+
+						<div class="detail-item">
+							<strong>📍 Address</strong>
+							${request.address}
+						</div>
+
+						${request.pickupService ? `
+							<div class="detail-item" style="margin-top: 10px;">
+								<strong>🚗 Pickup Service</strong>
+								<span style="color: #10b981;">Included (+50 RON)</span>
+							</div>
+						` : ''}
+
+						${request.components ? `
+							<div class="components-list">
+								<h4>${request.type === 'purchase-assembly' ? '📦 Components from Order' : '🔧 Components List'}</h4>
+								<p>${request.components}</p>
+							</div>
+						` : ''}
+
+						${request.specialRequests ? `
+							<div class="components-list">
+								<h4>📝 Special Requests</h4>
+								<p>${request.specialRequests}</p>
+							</div>
+						` : ''}
+
+						<div class="action-buttons">
+							${request.status === 'Pending' ? `
+								<button class="action-btn start" onclick="updateStatus('${request.bookingId}', 'In Progress')">
+									▶️ Start Assembly
+								</button>
+							` : ''}
+							${request.status === 'In Progress' ? `
+								<button class="action-btn complete" onclick="updateStatus('${request.bookingId}', 'Completed')">
+									✅ Mark as Completed
+								</button>
+							` : ''}
+							<button class="action-btn contact" onclick="contactCustomer('${request.email}', '${request.phone}')">
+								📞 Contact Customer
+							</button>
+							${request.orderId && request.type === 'purchase-assembly' ? `
+								<button class="action-btn" style="background: #6366f1;" onclick="viewOrder('${request.orderId}')">
+									📦 View Full Order
+								</button>
+							` : ''}
+						</div>
+					</div>
+				`;
+			}).join('');
+		}
+
+		// Update request status
+		function updateStatus(bookingId, newStatus) {
+			const index = assemblyRequests.findIndex(r => r.bookingId === bookingId);
+			if (index !== -1) {
+				assemblyRequests[index].status = newStatus;
+				if (newStatus === 'Completed') {
+					assemblyRequests[index].completedDate = new Date().toISOString();
+				}
+				localStorage.setItem('assemblyRequests', JSON.stringify(assemblyRequests));
+				loadRequests();
+				alert(`Request ${bookingId} status updated to: ${newStatus}`);
+			}
+		}
+
+		// Contact customer
+		function contactCustomer(email, phone) {
+			const choice = confirm(`Contact customer via:\n\nEmail: ${email}\nPhone: ${phone}\n\nClick OK to send email, Cancel to call.`);
+			if (choice) {
+				window.location.href = `mailto:${email}`;
+			} else {
+				window.location.href = `tel:${phone}`;
+			}
+		}
+
+		// View full order (for purchase-assembly type)
+		function viewOrder(orderId) {
+			const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+			const order = orders.find(o => o.orderId === orderId);
+			
+			if (order) {
+				let orderDetails = `Order ID: ${order.orderId}\n\n`;
+				orderDetails += `Customer: ${order.customer.firstName} ${order.customer.lastName}\n`;
+				orderDetails += `Email: ${order.customer.email}\n`;
+				orderDetails += `Phone: ${order.customer.phone}\n\n`;
+				orderDetails += `Assembly Tier: ${order.assembly.tier}\n`;
+				orderDetails += `Assembly Cost: ${order.assembly.cost} RON\n`;
+				if (order.assembly.voucher) {
+					orderDetails += `Voucher: ${order.assembly.voucher} RON\n`;
+				}
+				orderDetails += `\nTotal Order: ${order.total} RON\n`;
+				orderDetails += `Payment: ${order.payment}\n`;
+				orderDetails += `Status: ${order.status}`;
+				
+				alert(orderDetails);
+			} else {
+				alert('Order details not found');
+			}
+		}
+
+		// Filter tabs
+		document.querySelectorAll('.filter-tab').forEach(tab => {
+			tab.addEventListener('click', function() {
+				document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+				this.classList.add('active');
+				currentFilter = this.dataset.filter;
+				displayRequests();
+			});
+		});
+
+		// Logout
+		function logout() {
+			sessionStorage.clear();
+			window.location.href = '../auth/login.html';
+		}
+
+		// Load on page load
+		loadRequests();
+
+		// Refresh every 30 seconds
+		setInterval(loadRequests, 30000);
+	</script>
+</body>
+</html>

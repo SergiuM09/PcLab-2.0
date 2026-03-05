@@ -1,0 +1,346 @@
+/*
+╔════════════════════════════════════════════════════════════════════════╗
+║                    GLOBAL-THEME.CSS - DESIGN SYSTEM                    ║
+║                         PcLab PC Building Platform                     ║
+╠════════════════════════════════════════════════════════════════════════╣
+║                                                                         ║
+║  PURPOSE:                                                              ║
+║  Central design system defining the visual identity and theming for    ║
+║  the entire PcLab platform. Establishes CSS custom properties,        ║
+║  typography, base styles, and utility classes used across all pages.  ║
+║                                                                         ║
+║  KEY FEATURES:                                                         ║
+║  • CSS Custom Properties (CSS Variables) for colors & spacing         ║
+║  • Purple gradient background with animated PC illustrations          ║
+║  • Dual theme support (main purple / MainPage dark blue)             ║
+║  • Custom scrollbar styling matching brand colors                     ║
+║  • Utility classes for text styling and buttons                       ║
+║  • Responsive typography scaling                                      ║
+║                                                                         ║
+║  DESIGN DECISIONS:                                                     ║
+║  - Purple (#9b59b6) chosen as primary brand color for tech elegance   ║
+║  - Gradient backgrounds create depth and modern aesthetic             ║
+║  - SVG PC illustrations reinforce brand identity                      ║
+║  - Dark mode-friendly with high contrast text                         ║
+║  - Custom properties enable easy theming and consistency              ║
+║                                                                         ║
+║  DEPENDENCIES:                                                         ║
+║  None - This is the foundational stylesheet loaded before others      ║
+║                                                                         ║
+║  USED BY: All pages across the platform                               ║
+║                                                                         ║
+╚════════════════════════════════════════════════════════════════════════╝
+*/
+
+/* =================================================================
+   CSS CUSTOM PROPERTIES (CSS Variables)
+   Central color, spacing, and theme definitions
+   ================================================================= */
+
+:root {
+	/* Primary Brand Colors - Purple theme for tech elegance */
+	--primary-color: #9b59b6;     /* Main purple - primary actions, links */
+	--primary-light: #af7ac5;     /* Lighter purple - hover states */
+	--primary-dark: #884ea0;      /* Darker purple - active states */
+	
+	/* Accent Colors */
+	--accent-highlight: #ffc107;   /* Gold/yellow - highlights, CTAs */
+	--accent: #9b59b6;            /* Alias for primary color */
+	
+	/* Background Colors */
+	--bg-dark: #1a1a2e;           /* Dark blue-grey for sections */
+	--bg-darker: #0f1419;         /* Darker variant */
+	--bg-card: rgba(255, 255, 255, 0.05); /* Subtle card backgrounds */
+	
+	/* Text Colors */
+	--text-primary: #1a1a1a;      /* Main text (on light backgrounds) */
+	--text-secondary: #333333;     /* Secondary text */
+	--text-muted: #666666;        /* Muted/disabled text */
+	--input-text: #000000;        /* Input field text */
+}
+
+/* =================================================================
+   GLOBAL RESET & BOX SIZING
+   Normalize browser defaults and set consistent box model
+   ================================================================= */
+
+* {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;  /* Include padding & border in element width/height */
+}
+
+html {
+	scroll-behavior: smooth;  /* Smooth scrolling for anchor links */
+}
+
+/* =================================================================
+   BODY & BACKGROUND GRADIENT
+   Multi-layer gradient with animated SVG PC illustrations
+   Purple gradient creates modern, tech-focused aesthetic
+   ================================================================= */
+
+body {
+	background: linear-gradient(135deg, #6a3d7a 0%, #5a2d6a 25%, #4a2d5a 50%, #5a2d6a 75%, #6a3d7a 100%);
+	background-attachment: fixed;
+	background-image: 
+		linear-gradient(135deg, rgba(154, 93, 180, 0.9) 0%, rgba(90, 45, 106, 0.9) 100%),
+		radial-gradient(circle at 20% 80%, rgba(200, 150, 220, 0.15) 0%, transparent 50%),
+		radial-gradient(circle at 80% 20%, rgba(150, 100, 200, 0.15) 0%, transparent 50%);
+	color: var(--text-primary);
+	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+	line-height: 1.6;
+	overflow-x: hidden;
+	min-height: 100vh;
+}
+
+/* =================================================================
+   ANIMATED BACKGROUND EFFECT
+   SVG PC illustrations with animated floating effect
+   Adds visual interest while maintaining performance
+   ================================================================= */
+body::before {
+	content: '';
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	background-image: url('data:image/svg+xml,<svg viewBox="0 0 1200 600" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pcGrad" x1="0%25" y1="0%25" x2="100%25" y2="100%25"><stop offset="0%25" style="stop-color:%23d4a5d9;stop-opacity:0.3" /><stop offset="100%25" style="stop-color:%239b59b6;stop-opacity:0.15" /></linearGradient></defs><g opacity="0.4"><rect x="100" y="80" width="280" height="180" rx="15" fill="none" stroke="%23d4a5d9" stroke-width="2"/><rect x="120" y="100" width="240" height="140" fill="url(%23pcGrad)" rx="10"/><circle cx="240" cy="170" r="25" fill="none" stroke="%23d4a5d9" stroke-width="2"/><path d="M 200 270 L 280 270 L 270 310 L 210 310 Z" stroke="%23d4a5d9" stroke-width="2" fill="none"/><circle cx="240" cy="315" r="4" fill="%23d4a5d9"/></g><g opacity="0.3"><rect x="820" y="150" width="260" height="160" rx="12" fill="none" stroke="%23c9a0d9" stroke-width="2"/><rect x="835" y="165" width="230" height="130" fill="url(%23pcGrad)" rx="8"/><circle cx="950" cy="230" r="22" fill="none" stroke="%23c9a0d9" stroke-width="2"/><path d="M 915 290 L 985 290 L 978 325 L 922 325 Z" stroke="%23c9a0d9" stroke-width="2" fill="none"/><circle cx="950" cy="328" r="3" fill="%23c9a0d9"/></g></svg>');
+	background-size: 100% 100%;
+	background-repeat: no-repeat;
+	background-position: center;
+	pointer-events: none;
+	z-index: 0;
+	animation: bgShift 25s ease-in-out infinite;
+	opacity: 0.6;
+}
+
+/* Background animation: subtle scale and opacity changes */
+@keyframes bgShift {
+	0%, 100% {
+		opacity: 0.5;
+		transform: scale(1);
+	}
+	50% {
+		opacity: 0.7;
+		transform: scale(1.02);
+	}
+}
+
+/* =================================================================
+   MAINPAGE THEME OVERRIDE
+   Dark blue gradient specifically for homepage/landing page
+   Provides visual distinction from other pages
+   ================================================================= */
+.mainpage {
+	/* Use lighter text colors on the main page so content reads on the dark blue background */
+	--text-primary: #e6eef8;
+	--text-secondary: #bfcfe6;
+}
+
+/* Make the body itself use a full dark-blue gradient so the color covers the entire page */
+body.mainpage {
+	background: linear-gradient(135deg, #061228 0%, #0a1e34 100%);
+	background-attachment: fixed;
+	background-size: cover;
+}
+
+/* Remove the overlay pseudo so the solid gradient is visible across the whole background */
+.mainpage::before {
+	display: none;
+}
+
+/* Ensure all direct children of body appear above background */
+body > * {
+	position: relative;
+	z-index: 1;
+}
+
+/* =================================================================
+   LAYOUT CONTAINERS
+   Responsive containers with max-width and padding
+   ================================================================= */
+.container {
+	width: 100%;
+	max-width: 1200px;
+	margin: 0 auto;
+	padding: 0 20px;
+}
+
+/* =================================================================
+   UTILITY CLASSES - TEXT STYLING
+   Reusable classes for text color and emphasis
+   ================================================================= */
+.muted {
+	color: var(--text-secondary);
+}
+
+/* Text emphasis utility - gold highlight for CTAs and important content */
+.text-important {
+	color: var(--accent-highlight);
+	font-weight: 700;
+}
+
+/* =================================================================
+   TYPOGRAPHY - HEADINGS
+   Consistent heading styles with proper hierarchy
+   ================================================================= */
+h1, h2, h3, h4, h5, h6 {
+	font-weight: 700;
+	line-height: 1.2;
+	color: #1a1a1a;
+}
+
+h2 {
+	font-size: 1.8rem;
+}
+
+h3 {
+	font-size: 1.1rem;
+}
+
+/* =================================================================
+   LINKS & INTERACTIVE ELEMENTS
+   Default link styling with smooth transitions
+   ================================================================= */
+a {
+	color: var(--primary-color);
+	text-decoration: none;
+	transition: color 0.3s ease;
+}
+
+a:hover {
+	color: var(--primary-light);
+}
+
+/* =================================================================
+   CUSTOM SCROLLBAR
+   Brand-colored scrollbar for WebKit browsers (Chrome, Safari, Edge)
+   ================================================================= */
+::-webkit-scrollbar {
+	width: 12px;
+}
+
+::-webkit-scrollbar-track {
+	background: rgba(155, 93, 182, 0.1);
+}
+
+::-webkit-scrollbar-thumb {
+	background: linear-gradient(180deg, var(--primary-color), var(--primary-dark));
+	border-radius: 6px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+	background: linear-gradient(180deg, var(--primary-light), var(--primary-color));
+}
+
+/* =================================================================
+   TEXT SELECTION
+   Custom text selection color matching brand
+   ================================================================= */
+::selection {
+	background: rgba(155, 93, 182, 0.5);
+	color: #ffffff;
+}
+
+/* =================================================================
+   UTILITY CLASSES - ADDITIONAL
+   Text alignment, colors, and gradient effects
+   ================================================================= */
+.text-center {
+	text-align: center;
+}
+
+.text-gold {
+	color: var(--accent-highlight);
+}
+
+.text-light {
+	color: var(--text-primary);
+}
+
+.text-muted {
+	color: var(--text-muted);
+}
+
+/* Gradient text effect using background-clip technique */
+.gradient-text {
+	background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+	-webkit-background-clip: text;
+	-webkit-text-fill-color: transparent;
+	background-clip: text;
+}
+
+/* =================================================================
+   BUTTON UTILITIES
+   Reusable button styles with hover effects and transitions
+   ================================================================= */
+.btn-primary {
+	display: inline-block;
+	padding: 10px 20px;
+	background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+	color: #ffffff;
+	border-radius: 8px;
+	font-weight: 600;
+	transition: all 0.3s ease;
+	font-size: 0.95rem;
+}
+
+.btn-primary:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 10px 30px rgba(155, 93, 182, 0.3);
+}
+
+.btn-secondary {
+	display: inline-block;
+	padding: 10px 20px;
+	background: transparent;
+	color: #ffffff;
+	border: 2px solid var(--primary-color);
+	border-radius: 8px;
+	font-weight: 600;
+	transition: all 0.3s ease;
+	font-size: 0.95rem;
+}
+
+.btn-secondary:hover {
+	background: rgba(155, 93, 182, 0.1);
+	border-color: var(--primary-light);
+	color: var(--primary-dark);
+}
+
+/* =================================================================
+   RESPONSIVE DESIGN
+   Mobile-first breakpoints ensure optimal display on all devices
+   768px = Tablet breakpoint (common iPad width)
+   480px = Mobile breakpoint (common phone width)
+   ================================================================= */
+@media (max-width: 768px) {
+	h2 {
+		font-size: 2rem;
+	}
+
+	h3 {
+		font-size: 1.3rem;
+	}
+
+	.container {
+		padding: 0 16px;
+	}
+}
+
+@media (max-width: 480px) {
+	h2 {
+		font-size: 1.5rem;
+	}
+
+	h3 {
+		font-size: 1.1rem;
+	}
+
+	.container {
+		padding: 0 12px;
+	}
+}
+

@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<!--
+═══════════════════════════════════════════════════════════════════════════
+USER LOGIN PAGE
+═══════════════════════════════════════════════════════════════════════════
+
+PURPOSE:
+This page provides a login form for authenticating existing users on the PcLab
+e-commerce platform. It validates credentials client-side, submits to backend
+authentication API, and redirects users based on their role.
+
+KEY FEATURES:
+- Client-side validation before submission
+- Inline error display (no page reload)
+- Role-based redirect (admin/technician/customer)
+- Loading state during authentication
+- Link to account creation and password reset
+
+WORKFLOW:
+1. User enters email and password
+2. JavaScript validates inputs are not empty
+3. Form submits to /php/auth/login.php via fetch API
+4. On success: Store user data and redirect based on role
+5. On failure: Display error message inline
+
+ROLE-BASED REDIRECTS:
+- Admin → /admin/admin.html (administrative dashboard)
+- Technician → /assembly/technician.html (assembly management)
+- Customer → /store/store.html (main store page)
+
+SECURITY CONSIDERATIONS:
+- HTTPS required in production (protects credentials in transit)
+- Password never stored client-side
+- Session managed server-side with HTTP-only cookies
+- Generic error messages prevent user enumeration
+- Client-side validation is UX only; backend validates for security
+
+ERROR HANDLING:
+- Network errors: Shows "Network error: [message]"
+- Invalid credentials: Shows "Invalid email or password"
+- Server errors: Shows backend error message
+
+RELATED FILES:
+- Backend: /php/auth/login.php (authentication endpoint)
+- Scripts: /js/auth-state.js (manages auth state across pages)
+- Scripts: /js/avatar-logout.js (user menu functionality)
+
+═══════════════════════════════════════════════════════════════════════════
+-->
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>PcLab — Login</title>
+	<link rel="stylesheet" href="../css/global-theme.css">
+	<link rel="stylesheet" href="../css/styles.css">
+	<link rel="stylesheet" href="../css/hero.css">
+	<link rel="stylesheet" href="../css/footer-compact.css">
+	<link rel="stylesheet" href="../css/user-menu.css">
+	<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+</head>
+<body class="mainpage">
+	<header class="site-header">
+		<div class="container header-inner">
+			<a class="logo" href="../pages/MainPage.html">PcLab</a>
+			<button class="menu-toggle" aria-label="Toggle navigation">
+				<span class="hamburger"></span>
+			</button>
+			<nav class="nav-links" aria-label="Primary">
+				<a href="../pages/MainPage.html">Home</a>
+				<a href="../pages/about.html">About</a>
+				<a href="../builder/pcbuilder.html">PC Builder</a>
+				<a href="../pages/assistant.html">27/7 assistant</a>
+				<a href="../store/store.html">Store</a>
+				<a href="../pages/careers.html">Careers</a>
+				<a href="../pages/contact.html">Contact</a>
+			</nav>
+			<div class="auth-links" aria-label="Account">
+				<a class="auth auth-signup" href="../auth/signup.html"><span class="auth-text">Sign Up</span></a>
+				<a class="auth auth-login" href="../auth/login.html" aria-label="Log in">
+					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon-user" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M20 21v-2a4 4 0 0 0-3-3.87"/><path d="M4 21v-2a4 4 0 0 1 3-3.87"/><circle cx="12" cy="7" r="4"/></svg>
+				</a>
+			</div>
+		</div>
+	</header>
+
+					<main>
+						<!-- ═══════════════════════════════════════════════════
+						     LOGIN FORM SECTION
+						     ═══════════════════════════════════════════════════
+						     
+						     FORM FIELDS:
+						     - username (actually email): User's registered email
+						     - password: User's password
+						     
+						     FEATURES:
+						     - Autocomplete hints for browser password managers
+						     - Inline error display (no page navigation)
+						     - Loading state during authentication
+						     - Links to account creation and password reset
+						     
+						     VALIDATION:
+						     - Client-side: Checks both fields are not empty
+						     - Server-side: Verifies credentials in /php/auth/login.php
+						     ═══════════════════════════════════════════════════ -->
+						<section class="features">
+							<div class="container">
+								<h2 style="text-align:center;">Sign In</h2>
+								<div style="display:flex; justify-content:center; margin-top:10px;">
+									<article class="card feature-card" style="max-width:520px; width:100%;">
+										<form id="login-form" class="review-form">
+											<!-- Email Field 
+											     Note: id="username" for compatibility with password managers
+											     which expect "username" field name -->
+											<div class="form-group">
+												<label for="username">Email</label>
+												<input id="username" name="username" type="text" required autocomplete="email" />
+											</div>
+											
+											<!-- Password Field 
+											     autocomplete="current-password" hints to password managers
+											     this is an existing password (not new/changed) -->
+											<div class="form-group">
+												<label for="password">Password</label>
+												<input id="password" name="password" type="password" required autocomplete="current-password" />
+											</div>
+											
+											<!-- Error Message Container 
+											     Hidden by default, shown via JavaScript when login fails
+											     Styled with red text to indicate error state -->
+											<div id="login-error" style="display:none; color:#dc2626; font-size:0.9rem; margin-bottom:10px;"></div>
+											
+											<!-- Action Buttons -->
+											<div style="display:flex; align-items:center; gap:12px; margin-top:10px;">
+												<!-- Primary: Sign In button (submits form) -->
+												<button type="submit" class="cta" id="login-btn">Sign In</button>
+												
+												<!-- Secondary: Create Account link -->
+												<a href="../auth/signup.html" class="cta secondary">Create account</a>
+											</div>
+											
+											<!-- Password Reset Link -->
+											<p class="muted" style="margin-top:12px;">Forgot password? <a href="password-reset.html">Reset</a></p>
+										</form>
+									</article>
+								</div>
+							</div>
+						</section>
+					</main>
+
+					<!-- Canonical footer (keeps consistent with MainPage) -->
+					<footer class="site-footer">
+						<div class="footer-content">
+							<div class="container">
+								<section class="footer-section footer-newsletter">
+									<h3>Subscribe to Our Newsletter</h3>
+									<p>Get the latest tech updates, exclusive deals, and build recommendations delivered to your inbox.</p>
+									<form class="newsletter-form" id="newsletter-form">
+										<input type="email" placeholder="Enter your email" required aria-label="Email subscription">
+										<button type="submit" class="cta">Subscribe</button>
+									</form>
+								</section>
+
+								<div class="footer-grid">
+									<div class="footer-section">
+										<h4>Products</h4>
+										<ul class="footer-links">
+											<li><a href="../builder/pcbuilder.html">PC Builder</a></li>
+											<li><a href="../store/store.html">Store</a></li>
+											<li><a href="../pages/assistant.html">27/7 assistant</a></li>
+											<li><a href="#">Components</a></li>
+											<li><a href="#">Gaming Rigs</a></li>
+										</ul>
+									</div>
+
+									<div class="footer-section">
+										<h4>Company</h4>
+										<ul class="footer-links">
+											<li><a href="../pages/about.html">About Us</a></li>
+											<li><a href="#">Blog</a></li>
+											<li><a href="../pages/careers.html">Careers</a></li>
+											<li><a href="#">Press</a></li>
+											<li><a href="#">Events</a></li>
+										</ul>
+									</div>
+
+									<div class="footer-section">
+										<h4>Support</h4>
+										<ul class="footer-links">
+											<li><a href="../pages/contact.html">Contact Us</a></li>
+											<li><a href="#">Help Center</a></li>
+											<li><a href="#">Shipping Info</a></li>
+											<li><a href="#">Warranty</a></li>
+											<li><a href="#">Returns</a></li>
+										</ul>
+									</div>
+
+									<div class="footer-section">
+										<h4>Follow Us</h4>
+										<div class="social-links">
+											<a href="https://www.facebook.com/" title="Facebook" aria-label="Facebook" target="_blank">Facebook</a>
+											<a href="https://x.com/" title="Twitter" aria-label="Twitter" target="_blank">X</a>
+											<a href="https://www.instagram.com/" title="Instagram" aria-label="Instagram" target="_blank">Instagram</a>
+											<a href="https://www.linkedin.com/" title="LinkedIn" aria-label="LinkedIn" target="_blank">LinkedIn</a>
+											<a href="https://www.youtube.com/" title="YouTube" aria-label="YouTube" target="_blank">YouTube</a>
+										</div>
+									</div>
+								</div>
+
+								<div class="footer-bottom">
+									<div class="footer-bottom-left">
+										<p>&copy; <span id="year"></span> PcLab. All rights reserved.</p>
+									</div>
+									<div class="footer-bottom-right">
+										<a href="#">Privacy Policy</a>
+										<a href="#">Terms of Service</a>
+										<a href="#">Cookie Settings</a>
+									</div>
+								</div>
+							</div>
+						</div>
+					</footer>
+
+					<script src="../js/script.js"></script>
+					<script src="../js/footer.js"></script>
+					<script src="../js/auth-state.js"></script>
+					<script src="../js/avatar-logout.js"></script>
+					
+					<script>
+						/**
+						 * ═══════════════════════════════════════════════════════════════
+						 * LOGIN FORM SUBMISSION HANDLER
+						 * ═══════════════════════════════════════════════════════════════
+						 * 
+						 * PURPOSE:
+						 * Handles authentication form submission via AJAX, manages
+						 * loading states, displays errors inline, stores authentication
+						 * state, and performs role-based redirects after successful login.
+						 * 
+						 * WORKFLOW:
+						 * 1. Validate email and password are provided
+						 * 2. Show loading state (disable button, change text)
+						 * 3. Submit credentials to /php/auth/login.php
+						 * 4. On success: Store user data and redirect based on role
+						 * 5. On failure: Display error message and re-enable button
+						 * 
+						 * ERROR DISPLAY:
+						 * - Errors shown inline (no page reload)
+						 * - Error container (#login-error) hidden by default
+						 * - showError() displays message and shows container
+						 * - clearError() hides container on next submission
+						 * 
+						 * STATE MANAGEMENT:
+						 * Stores authentication state in BOTH storage mechanisms:
+						 * - sessionStorage: Cleared when browser tab closes
+						 * - localStorage: Persists across sessions
+						 * 
+						 * Stored keys:
+						 * - userLoggedIn: 'true' (string boolean)
+						 * - userRole: 'customer' | 'admin' | 'technician'
+						 * - userEmail: User's email address
+						 * - userData: JSON object {name, email, role}
+						 * - lastLoggedUser: Email (localStorage only)
+						 * 
+						 * ROLE-BASED ROUTING:
+						 * After successful authentication, user is redirected to:
+						 * - admin → /admin/admin.html
+						 * - technician → /assembly/technician.html
+						 * - customer → /store/store.html
+						 * 
+						 * SECURITY NOTES:
+						 * - Password never stored in localStorage/sessionStorage
+						 * - Session secured by HTTP-only cookie (server-side)
+						 * - AJAX prevents credentials from appearing in URL
+						 * - Generic error messages prevent user enumeration
+						 */
+						(function(){
+							// Get DOM element references
+							var loginForm = document.getElementById('login-form');
+							var loginBtn  = document.getElementById('login-btn');
+							var errorBox  = document.getElementById('login-error');
+							
+							/**
+							 * Show error message in inline error container
+							 * @param {string} msg - Error message to display
+							 */
+							function showError(msg){ 
+								errorBox.textContent = msg; 
+								errorBox.style.display = 'block'; 
+							}
+							
+							/**
+							 * Clear and hide error message container
+							 */
+							function clearError(){ 
+								errorBox.style.display = 'none'; 
+								errorBox.textContent = ''; 
+							}
+							
+							// ─────────────────────────────────────────────────────────────
+							// FORM SUBMISSION EVENT LISTENER
+							// ─────────────────────────────────────────────────────────────
+							if (loginForm) {
+								loginForm.addEventListener('submit', async function(e){
+									// Prevent default form submission (no page reload)
+									e.preventDefault();
+									
+									// Clear any previous error messages
+									clearError();
+									
+									// ─────────────────────────────────────────────────────
+									// STEP 1: Extract and validate credentials
+									// ─────────────────────────────────────────────────────
+									var email    = document.getElementById('username').value.trim();
+									var password = document.getElementById('password').value;
+									
+									// Basic validation: Both fields must be filled
+									if (!email || !password) return showError('Please enter your email and password.');
+									
+									// ─────────────────────────────────────────────────────
+									// STEP 2: Show loading state
+									// ─────────────────────────────────────────────────────
+									// Disable button to prevent double-submission
+									// Change button text to indicate processing
+									loginBtn.disabled = true;
+									loginBtn.textContent = 'Signing in\u2026'; // \u2026 is horizontal ellipsis (…)
+									
+									try {
+										// ─────────────────────────────────────────────────
+										// STEP 3: Submit authentication request
+										// ─────────────────────────────────────────────────
+										// credentials: 'same-origin' allows session cookies
+										const res  = await fetch('../php/auth/login.php', {
+											method: 'POST',
+											headers: { 'Content-Type': 'application/json' },
+											credentials: 'same-origin',
+											body: JSON.stringify({ email, password })
+										});
+										
+										// Parse JSON response
+										const data = await res.json();
+										
+										// ─────────────────────────────────────────────────
+										// STEP 4: Handle authentication failure
+										// ─────────────────────────────────────────────────
+										if (!res.ok || !data.success) {
+											// Re-enable button for retry
+											loginBtn.disabled = false;
+											loginBtn.textContent = 'Sign In';
+											// Display backend error message
+											return showError(data.message || 'Invalid email or password.');
+										}
+										
+										// ─────────────────────────────────────────────────
+										// STEP 5: Store authentication state
+										// ─────────────────────────────────────────────────
+										const user = data.user;
+										
+										// Extract name from email (fallback if name not in response)
+										// Takes everything before @ symbol as display name
+										const userData = JSON.stringify({ 
+											name: user.email.split('@')[0], 
+											email: user.email, 
+											role: user.role 
+										});
+										
+										// Store in sessionStorage (cleared on tab close)
+										sessionStorage.setItem('userLoggedIn', 'true');
+										sessionStorage.setItem('userRole',     user.role);
+										sessionStorage.setItem('userEmail',    user.email);
+										sessionStorage.setItem('userData',     userData);
+										
+										// Store in localStorage (persists across sessions)
+										localStorage.setItem('userLoggedIn',   'true');
+										localStorage.setItem('userRole',       user.role);
+										localStorage.setItem('userEmail',      user.email);
+										localStorage.setItem('lastLoggedUser', user.email);
+										localStorage.setItem('userData',       userData);
+										
+										// ─────────────────────────────────────────────────
+										// STEP 6: Role-based redirect
+										// ─────────────────────────────────────────────────
+										// Note: Comment says "same endpoint for all roles"
+										// but actually redirects to different pages based on role
+										if (user.role === 'admin') {
+											window.location.href = '../admin/admin.html';
+										} else if (user.role === 'technician') {
+											window.location.href = '../assembly/technician.html';
+										} else {
+											// Default: customer role goes to store
+											window.location.href = '../store/store.html';
+										}
+										
+									} catch (err) {
+										// ─────────────────────────────────────────────────
+										// STEP 7: Handle network errors
+										// ─────────────────────────────────────────────────
+										// Re-enable button for retry
+										loginBtn.disabled = false;
+										loginBtn.textContent = 'Sign In';
+										// Display network error message
+										showError('Network error: ' + err.message);
+									}
+								});
+							}
+						})();
+						
+						// ─────────────────────────────────────────────────────────────────
+						// FOOTER YEAR UPDATE
+						// ─────────────────────────────────────────────────────────────────
+						// Automatically update copyright year in footer
+						(function(){ 
+							var y = document.getElementById('year'); 
+							if(y) y.textContent = new Date().getFullYear(); 
+						})();
+					</script>
+				</body>
+				</html>

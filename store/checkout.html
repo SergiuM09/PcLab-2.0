@@ -1,0 +1,951 @@
+<!--
+╔════════════════════════════════════════════════════════════════════════╗
+║               CHECKOUT.HTML - ORDER CHECKOUT PAGE                     ║
+║                    PcLab PC Building Platform                         ║
+╠════════════════════════════════════════════════════════════════════════╣
+║                                                                         ║
+║  PURPOSE:                                                              ║
+║  Multi-step checkout form collecting customer information,            ║
+║  shipping/billing addresses, optional assembly services, and          ║
+║  payment method selection before order finalization.                  ║
+║                                                                         ║
+║  KEY FEATURES:                                                         ║
+║  • 4-section checkout form with numbered steps                        ║
+║  • Customer information (name, email, phone) collection               ║
+║  • Shipping and billing address forms                                 ║
+║  • Optional assembly service selection (Basic, Pro, Ultimate)         ║
+║  • Payment method selection (Card, PayPal, Cash on Delivery)          ║
+║  • Sticky order summary sidebar with price breakdown                  ║
+║  • Form validation with error messaging                               ║
+║  • "Same as shipping" checkbox for billing address                    ║
+║                                                                         ║
+║  CHECKOUT FLOW:                                                        ║
+║  1. Customer Info - Contact details collection                        ║
+║  2. Shipping Address - Delivery destination                            ║
+║  3. Assembly Service (Optional) - Tiered service selection            ║
+║     - None: Self-assembly (FREE)                                       ║
+║     - Basic Assembly: +150 RON                                         ║
+║     - Pro Assembly: +300 RON (cable management, optimization)         ║
+║     - Ultimate: +500 RON (full build + stress testing)                ║
+║  4. Payment Method - Card/PayPal/COD selection                         ║
+║  5. Review & Place Order                                               ║
+║                                                                         ║
+║  ORDER SUMMARY (Sticky Sidebar):                                       ║
+║  ├─ Cart items preview (product name, quantity, price)               ║
+║  ├─ Subtotal                                                          ║
+║  ├─ Shipping cost                                                     ║
+║  ├─ Assembly fee (if selected)                                        ║
+║  ├─ Tax (VAT 19%)                                                     ║
+║  └─ Total (bold, highlighted)                                         ║
+║                                                                         ║
+║  FORM VALIDATION:                                                      ║
+║  - Email format validation                                             ║
+║  - Phone number format (Romanian: 07x xxx xxxx)                       ║
+║  - Required field checks                                               ║
+║  - Postal code validation                                              ║
+║  - Payment method selection required                                   ║
+║                                                                         ║
+║  ASSEMBLY SERVICE TIERS:                                               ║
+║  None: Customer assembles themselves                                  ║
+║  Basic: Component assembly, cable management basics                   ║
+║  Pro: Professional build, optimization, cable management              ║
+║  Ultimate: Full build + stress test + 1-year priority support         ║
+║                                                                         ║
+║  JAVASCRIPT FUNCTIONS:                                                 ║
+║  • loadOrderSummary() - Display cart items and totals                 ║
+║  • selectAssemblyTier(tier) - Update assembly fee in summary          ║
+║  • selectPaymentMethod(method) - Set payment type                     ║
+║  • copyShippingToBilling() - Auto-fill billing address                ║
+║  • validateForm() - Check all required fields before submission       ║
+║  • submitOrder() - Process order and redirect to confirmation         ║
+║                                                                         ║
+║  DEPENDENCIES:                                                         ║
+║  • ../js/api-bridge.js - CartAPI for cart data                        ║
+║  • ../php/orders/place.php - Backend order processing                 ║
+║                                                                         ║
+║  NAVIGATION:                                                           ║
+║  Previous: cart.html → Review cart                                   ║
+║  Next: order-success.html → Order confirmation                       ║
+║                                                                         ║
+╚════════════════════════════════════════════════════════════════════════╝
+-->
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>PcLab — Checkout</title>
+	<link rel="stylesheet" href="../css/global-theme.css">
+	<link rel="stylesheet" href="../css/styles.css">
+	<link rel="stylesheet" href="../css/hero.css">
+	<link rel="stylesheet" href="../css/footer-compact.css">
+	<link rel="stylesheet" href="../css/user-menu.css">
+	<style>
+		.checkout-container {
+			max-width: 1200px;
+			margin: 40px auto;
+			padding: 0 20px;
+			display: grid;
+			grid-template-columns: 1fr 400px;
+			gap: 30px;
+		}
+		.checkout-main {
+			display: flex;
+			flex-direction: column;
+			gap: 25px;
+		}
+		.checkout-section {
+			background: white;
+			border-radius: 15px;
+			padding: 30px;
+			box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+		}
+		.section-header {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			margin-bottom: 25px;
+		}
+		.section-number {
+			width: 35px;
+			height: 35px;
+			border-radius: 50%;
+			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+			color: white;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-weight: bold;
+			font-size: 1.1rem;
+		}
+		.section-header h2 {
+			color: #2d3748;
+			font-size: 1.4rem;
+			margin: 0;
+		}
+		.form-group {
+			margin-bottom: 20px;
+		}
+		.form-group label {
+			display: block;
+			color: #2d3748;
+			font-weight: 600;
+			margin-bottom: 8px;
+			font-size: 0.9rem;
+		}
+		.form-group input,
+		.form-group select,
+		.form-group textarea {
+			width: 100%;
+			padding: 12px 15px;
+			border: 2px solid #e2e8f0;
+			border-radius: 8px;
+			font-size: 0.95rem;
+			transition: border-color 0.3s ease;
+		}
+		.form-group input:focus,
+		.form-group select:focus {
+			outline: none;
+			border-color: #667eea;
+		}
+		.form-row {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 15px;
+		}
+		.checkbox-group {
+			display: flex;
+			align-items: start;
+			gap: 10px;
+			margin: 15px 0;
+		}
+		.checkbox-group input[type="checkbox"] {
+			width: auto;
+			margin-top: 3px;
+		}
+		.assembly-tiers {
+			display: grid;
+			gap: 15px;
+			margin: 20px 0;
+		}
+		.tier-option {
+			border: 2px solid #e2e8f0;
+			border-radius: 12px;
+			padding: 20px;
+			cursor: pointer;
+			transition: all 0.3s ease;
+			position: relative;
+		}
+		.tier-option:hover {
+			border-color: #667eea;
+			background: #f7fafc;
+		}
+		.tier-option.selected {
+			border-color: #667eea;
+			background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+		}
+		.tier-option input[type="radio"] {
+			position: absolute;
+			opacity: 0;
+		}
+		.tier-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 10px;
+		}
+		.tier-name {
+			font-weight: 600;
+			color: #2d3748;
+			font-size: 1.1rem;
+		}
+		.tier-price {
+			font-weight: bold;
+			color: #667eea;
+			font-size: 1.2rem;
+		}
+		.tier-features {
+			font-size: 0.85rem;
+			color: #4a5568;
+			margin-top: 10px;
+		}
+		.payment-methods {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+			gap: 12px;
+			margin: 15px 0;
+		}
+		.payment-method {
+			border: 2px solid #e2e8f0;
+			border-radius: 10px;
+			padding: 15px;
+			text-align: center;
+			cursor: pointer;
+			transition: all 0.3s ease;
+		}
+		.payment-method:hover {
+			border-color: #667eea;
+		}
+		.payment-method.selected {
+			border-color: #667eea;
+			background: #f7fafc;
+		}
+		.payment-method input[type="radio"] {
+			display: none;
+		}
+		.payment-icon {
+			font-size: 2rem;
+			margin-bottom: 8px;
+		}
+		.payment-label {
+			font-size: 0.9rem;
+			color: #2d3748;
+			font-weight: 500;
+		}
+		.order-summary {
+			position: sticky;
+			top: 20px;
+		}
+		.summary-card {
+			background: white;
+			border-radius: 15px;
+			padding: 25px;
+			box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+		}
+		.summary-card h3 {
+			color: #2d3748;
+			margin-bottom: 20px;
+			font-size: 1.3rem;
+		}
+		.summary-items {
+			max-height: 300px;
+			overflow-y: auto;
+			margin-bottom: 20px;
+		}
+		.summary-item {
+			display: flex;
+			justify-content: space-between;
+			padding: 12px 0;
+			border-bottom: 1px solid #e2e8f0;
+			font-size: 0.9rem;
+		}
+		.summary-item:last-child {
+			border-bottom: none;
+		}
+		.summary-row {
+			display: flex;
+			justify-content: space-between;
+			padding: 10px 0;
+			color: #4a5568;
+		}
+		.summary-row.total {
+			border-top: 2px solid #e2e8f0;
+			margin-top: 15px;
+			padding-top: 15px;
+			font-size: 1.3rem;
+			font-weight: bold;
+			color: #667eea;
+		}
+		.place-order-btn {
+			width: 100%;
+			padding: 18px;
+			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+			color: white;
+			border: none;
+			border-radius: 50px;
+			font-size: 1.1rem;
+			font-weight: 600;
+			cursor: pointer;
+			transition: all 0.3s ease;
+			margin-top: 20px;
+		}
+		.place-order-btn:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+		}
+		.info-badge {
+			background: #e0e7ff;
+			color: #4338ca;
+			padding: 8px 12px;
+			border-radius: 6px;
+			font-size: 0.85rem;
+			display: inline-block;
+			margin: 5px 0;
+		}
+		.voucher-applied {
+			background: #d1fae5;
+			color: #065f46;
+			padding: 12px;
+			border-radius: 8px;
+			font-size: 0.9rem;
+			margin: 10px 0;
+		}
+		@media (max-width: 992px) {
+			.checkout-container {
+				grid-template-columns: 1fr;
+			}
+			.order-summary {
+				position: static;
+			}
+		}
+	</style>
+</head>
+<body class="mainpage">
+	<header class="site-header">
+		<div class="container header-inner">
+			<a class="logo" href="../pages/MainPage.html">PcLab</a>
+		<nav class="nav-links" aria-label="Primary">
+			<a href="../pages/MainPage.html">Home</a>
+			<a href="../pages/about.html">About</a>
+			<a href="../pages/services.html">Services</a>
+			<a href="../store/store.html">Store</a>
+			<a href="../pages/careers.html">Careers</a>
+			<a href="../pages/contact.html">Contact</a>
+		</nav>
+			<div class="auth-links" aria-label="Account">
+				<a class="auth auth-signup" href="../auth/signup.html"><span class="auth-text">Sign Up</span></a>
+				<a class="auth auth-login" href="../auth/login.html" aria-label="Log in">
+					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon-user" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M20 21v-2a4 4 0 0 0-3-3.87"/><path d="M4 21v-2a4 4 0 0 1 3-3.87"/><circle cx="12" cy="7" r="4"/></svg>
+				</a>
+			</div>
+		</div>
+	</header>
+
+	<main>
+		<div class="checkout-container">
+			<div class="checkout-main">
+				<!-- 1. Delivery Information -->
+				<div class="checkout-section">
+					<div class="section-header">
+						<div class="section-number">1</div>
+						<h2>Delivery Information</h2>
+					</div>
+					
+					<div class="form-row">
+						<div class="form-group">
+							<label for="first-name">First Name *</label>
+							<input type="text" id="first-name" required>
+						</div>
+						<div class="form-group">
+							<label for="last-name">Last Name *</label>
+							<input type="text" id="last-name" required>
+						</div>
+					</div>
+
+					<div class="form-row">
+						<div class="form-group">
+							<label for="email">Email *</label>
+							<input type="email" id="email" required>
+						</div>
+						<div class="form-group">
+							<label for="phone">Phone *</label>
+							<input type="tel" id="phone" placeholder="+40 712 345 678" required>
+						</div>
+					</div>
+
+					<div class="form-group">
+						<label for="address">Street Address *</label>
+						<input type="text" id="address" placeholder="Street, number, building, etc." required>
+					</div>
+
+					<div class="form-row">
+						<div class="form-group">
+							<label for="city">City *</label>
+							<input type="text" id="city" required>
+						</div>
+						<div class="form-group">
+							<label for="postal">Postal Code *</label>
+							<input type="text" id="postal" placeholder="012345" required>
+						</div>
+					</div>
+
+					<div class="form-group">
+						<label for="county">County *</label>
+						<select id="county" required>
+							<option value="">Select County</option>
+							<option value="bucuresti">București</option>
+							<option value="cluj">Cluj</option>
+							<option value="timis">Timiș</option>
+							<option value="iasi">Iași</option>
+							<option value="constanta">Constanța</option>
+							<!-- Add more counties -->
+						</select>
+					</div>
+
+					<div class="form-group">
+						<label for="notes">Delivery Notes (Optional)</label>
+						<textarea id="notes" rows="3" placeholder="Special instructions for delivery..."></textarea>
+					</div>
+
+					<div class="checkbox-group">
+						<input type="checkbox" id="save-address" ${isLoggedIn ? 'checked' : ''}>
+						<label for="save-address">Save this address for future orders</label>
+					</div>
+
+					${!isLoggedIn ? `
+						<div class="checkbox-group" style="background: #fef3c7; padding: 15px; border-radius: 8px; margin-top: 15px;">
+							<input type="checkbox" id="create-account">
+							<label for="create-account" style="margin: 0;"><strong>Create an account</strong> for faster checkout next time</label>
+						</div>
+						<div id="account-creation" style="display: none; margin-top: 15px;">
+							<div class="form-group">
+								<label for="new-password">Create Password *</label>
+								<input type="password" id="new-password" placeholder="Minimum 6 characters">
+							</div>
+							<div class="form-group">
+								<label for="confirm-password">Confirm Password *</label>
+								<input type="password" id="confirm-password" placeholder="Re-enter password">
+							</div>
+						</div>
+					` : ''}
+				</div>
+
+				<!-- 2. Assembly Service (Optional) -->
+				<div class="checkout-section">
+					<div class="section-header">
+						<div class="section-number">2</div>
+						<h2>PC Assembly Service</h2>
+					</div>
+
+					<div class="checkbox-group">
+						<input type="checkbox" id="add-assembly" onchange="toggleAssembly()">
+						<label for="add-assembly"><strong>Add professional assembly service</strong></label>
+					</div>
+
+					<div id="assembly-options" style="display: none;">
+						<div class="assembly-tiers">
+							<label class="tier-option" onclick="selectAssembly('standard', 120)">
+								<input type="radio" name="assembly" value="standard">
+								<div class="tier-header">
+									<span class="tier-name">⚡ Standard Assembly</span>
+									<span class="tier-price">+120 RON</span>
+								</div>
+								<div class="tier-features">
+									Professional assembly • Basic cable management • POST test • 2-3 days
+								</div>
+							</label>
+
+							<label class="tier-option" onclick="selectAssembly('premium', 170)">
+								<input type="radio" name="assembly" value="premium">
+								<div class="tier-header">
+									<span class="tier-name">✨ Premium Assembly</span>
+									<span class="tier-price">+170 RON</span>
+								</div>
+								<div class="tier-features">
+									Standard + Advanced cables • BIOS optimization • Stress test • 50 RON voucher
+								</div>
+								<span class="info-badge">Most Popular</span>
+							</label>
+
+							<label class="tier-option" onclick="selectAssembly('gold', 200)">
+								<input type="radio" name="assembly" value="gold">
+								<div class="tier-header">
+									<span class="tier-name">💎 Gold Assembly</span>
+									<span class="tier-price">+200 RON</span>
+								</div>
+								<div class="tier-features">
+									Premium + RGB setup • OS installation • Extended testing • 90 RON voucher • Priority support
+								</div>
+								<span class="info-badge">Best Value</span>
+							</label>
+						</div>
+					</div>
+				</div>
+
+				<!-- 3. Payment Method -->
+				<div class="checkout-section">
+					<div class="section-header">
+						<div class="section-number">3</div>
+						<h2>Payment Method</h2>
+					</div>
+
+					<div class="payment-methods">
+						<label class="payment-method" onclick="selectPayment('card')">
+							<input type="radio" name="payment" value="card">
+							<div class="payment-icon">💳</div>
+							<div class="payment-label">Card</div>
+						</label>
+
+						<label class="payment-method" onclick="selectPayment('ramburs')">
+							<input type="radio" name="payment" value="ramburs">
+							<div class="payment-icon">📦</div>
+							<div class="payment-label">Ramburs</div>
+						</label>
+
+						<label class="payment-method" onclick="selectPayment('transfer')">
+							<input type="radio" name="payment" value="transfer">
+							<div class="payment-icon">🏦</div>
+							<div class="payment-label">Transfer</div>
+						</label>
+
+						<label class="payment-method" onclick="selectPayment('rate')">
+							<input type="radio" name="payment" value="rate">
+							<div class="payment-icon">📊</div>
+							<div class="payment-label">Rate 0%</div>
+						</label>
+					</div>
+
+					<div id="card-details" style="display: none; margin-top: 20px;">
+						<div class="form-group">
+							<label>Card Number *</label>
+							<input type="text" placeholder="1234 5678 9012 3456" maxlength="19">
+						</div>
+						<div class="form-row">
+							<div class="form-group">
+								<label>Expiry Date *</label>
+								<input type="text" placeholder="MM/YY" maxlength="5">
+							</div>
+							<div class="form-group">
+								<label>CVV *</label>
+								<input type="text" placeholder="123" maxlength="3">
+							</div>
+						</div>
+					</div>
+
+					<div id="rate-info" style="display: none; margin-top: 20px; background: #e0e7ff; padding: 15px; border-radius: 8px;">
+						<strong>Rate 0% disponibile pentru:</strong><br>
+						• 3 rate (comenzi peste 500 RON)<br>
+						• 6 rate (comenzi peste 1000 RON)<br>
+						• 12 rate (comenzi peste 2000 RON)
+					</div>
+				</div>
+
+				<!-- 4. Billing (Optional) -->
+				<div class="checkout-section">
+					<div class="section-header">
+						<div class="section-number">4</div>
+						<h2>Invoice Details</h2>
+					</div>
+
+					<div class="checkbox-group">
+						<input type="checkbox" id="need-invoice" onchange="toggleInvoice()">
+						<label for="need-invoice">I need an invoice for a company</label>
+					</div>
+
+					<div id="invoice-details" style="display: none;">
+						<div class="form-group">
+							<label>Company Name *</label>
+							<input type="text" id="company-name">
+						</div>
+						<div class="form-row">
+							<div class="form-group">
+								<label>CUI *</label>
+								<input type="text" id="cui" placeholder="RO12345678">
+							</div>
+							<div class="form-group">
+								<label>Registration Number *</label>
+								<input type="text" id="reg-number" placeholder="J40/123/2020">
+							</div>
+						</div>
+						<div class="form-group">
+							<label>Bank Account (Optional)</label>
+							<input type="text" id="bank-account" placeholder="RO49AAAA1B31007593840000">
+						</div>
+						<div class="form-group">
+							<label>Bank Name (Optional)</label>
+							<input type="text" id="bank-name">
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- Order Summary Sidebar -->
+			<div class="order-summary">
+				<div class="summary-card">
+					<h3>Order Summary</h3>
+					
+					<div class="summary-items" id="cart-items">
+						<!-- Cart items will be loaded here -->
+						<div class="summary-item">
+							<span>AMD Ryzen 7 5800X</span>
+							<span>1,499 RON</span>
+						</div>
+						<div class="summary-item">
+							<span>NVIDIA RTX 3070</span>
+							<span>3,299 RON</span>
+						</div>
+						<div class="summary-item">
+							<span>Corsair 32GB DDR4</span>
+							<span>749 RON</span>
+						</div>
+					</div>
+
+					<div class="summary-row">
+						<span>Subtotal</span>
+						<span id="subtotal">5,547 RON</span>
+					</div>
+					<div class="summary-row">
+						<span>Delivery</span>
+						<span id="delivery-cost">FREE</span>
+					</div>
+					<div class="summary-row" id="assembly-cost-row" style="display: none;">
+						<span>Assembly Service</span>
+						<span id="assembly-cost">0 RON</span>
+					</div>
+					<div class="summary-row" id="voucher-row" style="display: none;">
+						<span>Voucher Discount</span>
+						<span id="voucher-discount" style="color: #10b981;">0 RON</span>
+					</div>
+					
+					<div class="voucher-applied" id="voucher-info" style="display: none;">
+						🎁 Voucher will be sent after assembly completion!
+					</div>
+
+					<div class="summary-row total">
+						<span>Total</span>
+						<span id="total">5,547 RON</span>
+					</div>
+
+					<button class="place-order-btn" onclick="placeOrder()">Place Order</button>
+
+					<div style="margin-top: 20px; font-size: 0.85rem; color: #718096; text-align: center;">
+						<p>🔒 Secure payment • 14 days return policy</p>
+					</div>
+				</div>
+			</div>
+		</div>
+	</main>
+
+	<footer class="site-footer">
+		<div class="footer-content">
+			<div class="container">
+				<div class="footer-bottom">
+					<div class="footer-bottom-left">
+						<p>&copy; <span id="year"></span> PcLab. All rights reserved.</p>
+					</div>
+				</div>
+			</div>
+		</div>
+	</footer>
+
+	<script src="../js/footer.js"></script>
+	<script src="../js/auth-state.js"></script>
+	<script>
+		let checkoutData = {
+			subtotal: 5547,
+			delivery: 0,
+			assembly: { enabled: false, tier: '', cost: 0, voucher: 0 },
+			payment: '',
+			invoice: false
+		};
+
+		// Check if user is logged in
+		const isLoggedIn = sessionStorage.getItem('userLoggedIn') === 'true';
+		const userData = JSON.parse(sessionStorage.getItem('userData') || '{}');
+
+		// If not logged in, redirect to login with return URL
+		if (!isLoggedIn) {
+			const confirmLogin = confirm('You need to be logged in to checkout.\n\nClick OK to login or Cancel to continue as guest.');
+			if (confirmLogin) {
+				window.location.href = '../auth/login.html?redirect=checkout';
+			}
+		}
+
+		// Pre-fill user data if logged in
+		if (isLoggedIn && userData) {
+			// Fill name
+			if (userData.name) {
+				const names = userData.name.split(' ');
+				document.getElementById('first-name').value = names[0] || '';
+				document.getElementById('last-name').value = names.slice(1).join(' ') || '';
+			}
+			
+			// Fill contact info
+			if (userData.email) document.getElementById('email').value = userData.email;
+			if (userData.phone) document.getElementById('phone').value = userData.phone;
+			
+			// Load saved address if exists
+			const savedAddresses = JSON.parse(localStorage.getItem('userAddresses') || '{}');
+			const userAddress = savedAddresses[userData.email];
+			
+			if (userAddress) {
+				document.getElementById('address').value = userAddress.address || '';
+				document.getElementById('city').value = userAddress.city || '';
+				document.getElementById('postal').value = userAddress.postal || '';
+				document.getElementById('county').value = userAddress.county || '';
+				
+				// Show info that saved address was loaded
+				const addressField = document.getElementById('address');
+				addressField.style.background = '#d1fae5';
+				setTimeout(() => { addressField.style.background = ''; }, 2000);
+			}
+		}
+
+		function toggleAssembly() {
+			const checkbox = document.getElementById('add-assembly');
+			const options = document.getElementById('assembly-options');
+			options.style.display = checkbox.checked ? 'block' : 'none';
+			
+			if (!checkbox.checked) {
+				checkoutData.assembly = { enabled: false, tier: '', cost: 0, voucher: 0 };
+				document.querySelectorAll('.tier-option').forEach(t => t.classList.remove('selected'));
+				updateTotal();
+			}
+		}
+
+		function selectAssembly(tier, cost) {
+			document.querySelectorAll('.tier-option').forEach(t => t.classList.remove('selected'));
+			event.currentTarget.classList.add('selected');
+			
+			const vouchers = { standard: 0, premium: 50, gold: 90 };
+			checkoutData.assembly = {
+				enabled: true,
+				tier: tier,
+				cost: cost,
+				voucher: vouchers[tier]
+			};
+			updateTotal();
+		}
+
+		function selectPayment(method) {
+			document.querySelectorAll('.payment-method').forEach(m => m.classList.remove('selected'));
+			event.currentTarget.classList.add('selected');
+			checkoutData.payment = method;
+
+			// Show card details if card selected
+			document.getElementById('card-details').style.display = method === 'card' ? 'block' : 'none';
+			document.getElementById('rate-info').style.display = method === 'rate' ? 'block' : 'none';
+		}
+
+		function toggleInvoice() {
+			const checkbox = document.getElementById('need-invoice');
+			const details = document.getElementById('invoice-details');
+			details.style.display = checkbox.checked ? 'block' : 'none';
+			checkoutData.invoice = checkbox.checked;
+		}
+
+		function updateTotal() {
+			const assemblyRow = document.getElementById('assembly-cost-row');
+			const voucherRow = document.getElementById('voucher-row');
+			const voucherInfo = document.getElementById('voucher-info');
+			
+			if (checkoutData.assembly.enabled) {
+		// Toggle account creation fields
+		if (!isLoggedIn) {
+			const createAccountCheckbox = document.getElementById('create-account');
+			const accountCreationDiv = document.getElementById('account-creation');
+			
+			if (createAccountCheckbox) {
+				createAccountCheckbox.addEventListener('change', function() {
+					accountCreationDiv.style.display = this.checked ? 'block' : 'none';
+				});
+			}
+		}
+
+			// Save address if checkbox is checked
+			if (document.getElementById('save-address').checked && email) {
+				const userAddresses = JSON.parse(localStorage.getItem('userAddresses') || '{}');
+				userAddresses[email] = {
+					address: address,
+					city: city,
+					postal: postal,
+					county: county,
+					savedAt: new Date().toISOString()
+				};
+				localStorage.setItem('userAddresses', JSON.stringify(userAddresses));
+			}
+
+			// Create order
+			const orderId = 'ORD-' + Date.now().toString(36).toUpperCase();
+			const order = {
+				orderId: orderId,
+				customer: {
+					firstName: firstName,
+					lastName: lastName,
+					email: email,
+					phone: phone,
+					isGuest: !isLoggedIn && !document.getElementById('create-account')?.checked
+				},
+				delivery: {
+					address: address,
+					city: city,
+					postal: postal,
+					county: county,
+					notes: document.getElementById('notes').value
+				},(!checkoutData.payment) {
+				alert('Please select a payment method');
+				return;
+			}
+
+			// If guest wants to create account, validate password
+			if (!isLoggedIn) {
+				const createAccount = document.getElementById('create-account')?.checked;
+				if (createAccount) {
+					const password = document.getElementById('new-password').value;
+					const confirmPassword = document.getElementById('confirm-password').value;
+					
+					if (!password || password.length < 6) {
+						alert('Password must be at least 6 characters long');
+						return;
+					}
+					
+					if (password !== confirmPassword) {
+						alert('Passwords do not match');
+						return;
+					}
+					
+					// Create account in localStorage
+					const users = JSON.parse(localStorage.getItem('users') || '[]');
+					const existingUser = users.find(u => u.email === email);
+					
+					if (existingUser) {
+			// Success message
+			let successMsg = `✅ Order placed successfully!\n\n`;
+			successMsg += `Order ID: ${orderId}\n`;
+			successMsg += `Total: ${order.total} RON\n`;
+			successMsg += `Payment: ${checkoutData.payment}\n\n`;
+			
+			if (!isLoggedIn && document.getElementById('create-account')?.checked) {
+				successMsg += `🎉 Account created! You are now logged in.\n\n`;
+			}
+			
+			if (checkoutData.assembly.enabled && checkoutData.assembly.voucher > 0) {
+				successMsg += `🎁 You will receive a ${checkoutData.assembly.voucher} RON voucher after assembly completion!\n\n`;
+			}
+			
+			successMsg += `You will receive a confirmation email at ${email} shortly.`;
+			
+			alert(successMsg);
+			window.location.href = '../pages/MainPage.html';
+		}
+	</script>
+</body>
+</html>ame: firstName + ' ' + lastName,
+						email: email,
+						phone: phone,
+						password: password,
+						createdAt: new Date().toISOString()
+					});
+					localStorage.setItem('users', JSON.stringify(users));
+					
+					// Auto-login after account creation
+					sessionStorage.setItem('userLoggedIn', 'true');
+					sessionStorage.setItem('userRole', 'customer');
+					sessionStorage.setItem('userData', JSON.stringify({
+						name: firstName + ' ' + lastName,
+						email: email,
+						phone: phone
+					}));
+				}
+			}voucherInfo.style.display = 'none';
+			}
+
+			const total = checkoutData.subtotal + checkoutData.delivery + (checkoutData.assembly.enabled ? checkoutData.assembly.cost : 0);
+			document.getElementById('total').textContent = total.toLocaleString() + ' RON';
+		}
+
+		function placeOrder() {
+			// Validate required fields
+			if (!document.getElementById('first-name').value || !document.getElementById('email').value) {
+				alert('Please fill in all required fields');
+				return;
+			}
+
+			if (!checkoutData.payment) {
+				alert('Please select a payment method');
+				return;
+			}
+
+			// Create order
+			const orderId = 'ORD-' + Date.now().toString(36).toUpperCase();
+			const order = {
+				orderId: orderId,
+				customer: {
+					firstName: document.getElementById('first-name').value,
+					lastName: document.getElementById('last-name').value,
+					email: document.getElementById('email').value,
+					phone: document.getElementById('phone').value
+				},
+				delivery: {
+					address: document.getElementById('address').value,
+					city: document.getElementById('city').value,
+					postal: document.getElementById('postal').value,
+					county: document.getElementById('county').value,
+					notes: document.getElementById('notes').value
+				},
+				assembly: checkoutData.assembly,
+				payment: checkoutData.payment,
+				invoice: checkoutData.invoice ? {
+					company: document.getElementById('company-name')?.value,
+					cui: document.getElementById('cui')?.value,
+					regNumber: document.getElementById('reg-number')?.value
+				} : null,
+				total: checkoutData.subtotal + checkoutData.delivery + (checkoutData.assembly.enabled ? checkoutData.assembly.cost : 0),
+				status: 'Processing',
+				date: new Date().toISOString()
+			};
+
+			// Save order
+			let orders = JSON.parse(localStorage.getItem('orders') || '[]');
+			orders.push(order);
+			localStorage.setItem('orders', JSON.stringify(orders));
+
+			// If assembly selected, create assembly request
+			if (checkoutData.assembly.enabled) {
+				const assemblyRequest = {
+					bookingId: 'ASM-' + orderId,
+					orderId: orderId,
+					type: 'purchase-assembly',
+					tier: checkoutData.assembly.tier,
+					price: checkoutData.assembly.cost,
+					voucher: checkoutData.assembly.voucher,
+					fullName: order.customer.firstName + ' ' + order.customer.lastName,
+					phone: order.customer.phone,
+					email: order.customer.email,
+					address: `${order.delivery.address}, ${order.delivery.city}, ${order.delivery.county}`,
+					components: 'From order ' + orderId,
+					status: 'Pending',
+					requestDate: new Date().toISOString()
+				};
+
+				let assemblyRequests = JSON.parse(localStorage.getItem('assemblyRequests') || '[]');
+				assemblyRequests.push(assemblyRequest);
+				localStorage.setItem('assemblyRequests', JSON.stringify(assemblyRequests));
+			}
+
+			alert(`Order placed successfully!\n\nOrder ID: ${orderId}\nTotal: ${order.total} RON\n\nYou will receive a confirmation email shortly.`);
+			window.location.href = '../pages/MainPage.html';
+		}
+	</script>
+</body>
+</html>

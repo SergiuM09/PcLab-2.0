@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<!--
+============================================================================
+AI-POWERED PC BUILDER INTERFACE
+============================================================================
+
+PURPOSE:
+Interactive conversational interface for building custom PC configurations
+with help from Google Gemini AI assistant.
+
+FEATURES:
+- Natural language conversation with AI
+- Dynamic questionnaire based on user responses
+- Real-time component recommendations
+- Budget-aware configuration generation
+- Save configurations to localStorage
+- Share builds with friends
+- Purchase links to major Romanian retailers
+
+WORKFLOW:
+1. User opens page → Welcome message appears
+2. User describes what they need (free-form text)
+3. AI detects intent (new device/repair/upgrade)
+4. Structured questions collect requirements
+5. AI generates optimal configuration
+6. User can save, share, or purchase
+
+JAVASCRIPT DEPENDENCIES:
+- ai-config.js: API key configuration
+- pcbuilder-ai.js: Main logic (2588 lines)
+- script.js: Navigation and UI utilities
+- footer.js: Footer functionality
+- scroll-animations.js: Smooth scrolling effects
+
+STYLESHEET DEPENDENCIES:
+- global-theme.css: Purple/dark theme variables
+- styles.css: Base styles
+- hero.css: Hero section styles
+- footer.css: Footer styles
+- scroll-animations.css: Animation classes
+- pcbuilder-ai.css: Chat interface styles
+
+SECURITY NOTES:
+- API key exposed in client (use proxy in production)
+- User data stored in sessionStorage (cleared on tab close)
+- No sensitive information transmitted
+
+@author PcLab Development Team
+@version 2.0
+-->
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>AI PC Builder – PcLab</title>
+	<link rel="stylesheet" href="../css/global-theme.css">
+	<link rel="stylesheet" href="../css/styles.css">
+	<link rel="stylesheet" href="../css/hero.css">
+	<link rel="stylesheet" href="../css/footer.css">
+	<link rel="stylesheet" href="../css/scroll-animations.css">
+	<link rel="stylesheet" href="../css/pcbuilder-ai.css">
+</head>
+<body style="background: linear-gradient(135deg, #0a0015 0%, #1a0033 50%, #0a0015 100%); background-attachment: fixed; min-height: 100vh;">
+	<header class="site-header">
+		<div class="container header-inner">
+			<a class="logo" href="../pages/MainPage.html">PcLab</a>
+			<button class="menu-toggle" aria-label="Toggle navigation">
+				<span class="hamburger"></span>
+			</button>
+			<nav class="nav-links" aria-label="Primary">
+				<a href="../pages/MainPage.html">Home</a>
+				<a href="../pages/about.html">About</a>
+				<a href="../pages/services.html">Services</a>
+				<a href="../store/store.html">Store</a>
+				<a href="../pages/contact.html">Contact</a>
+			</nav>
+			<div class="auth-links" aria-label="Account">
+				<a class="auth auth-signup" href="../auth/signup.html"><span class="auth-text">Sign Up</span></a>
+				<a class="auth auth-login" href="../auth/login.html" aria-label="Log in">
+					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon-user" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M20 21v-2a4 4 0 0 0-3-3.87"/><path d="M4 21v-2a4 4 0 0 1 3-3.87"/><circle cx="12" cy="7" r="4"/></svg>
+				</a>
+			</div>
+		</div>
+	</header>
+
+	<main class="ai-builder-main">
+		<div class="container">
+			<!-- Navigation Links -->
+			<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+				<a href="../builder/pcbuilder.html" class="back-button" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; background: rgba(155, 89, 182, 0.1); border: 1px solid #9b59b6; border-radius: 8px; color: #9b59b6; text-decoration: none; font-size: 0.95rem; transition: all 0.3s ease;">
+					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+						<path d="M19 12H5M12 19l-7-7 7-7"/>
+					</svg>
+					�napoi
+				</a>
+				<a href="../builder/saved-builds.html" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; background: rgba(155, 89, 182, 0.1); border: 1px solid #9b59b6; border-radius: 8px; color: #9b59b6; text-decoration: none; font-size: 0.95rem; transition: all 0.3s ease;">
+					?? Configura?iile Mele
+					<span id="savedCount" style="background: #9b59b6; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; min-width: 20px; text-align: center;">0</span>
+				</a>
+			</div>
+			
+			<!-- AI Assistant Header -->
+			<div class="ai-header">
+				<div class="ai-avatar">
+					<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+						<circle cx="50" cy="50" r="45" fill="#9b59b6" opacity="0.2"/>
+						<circle cx="50" cy="50" r="35" fill="none" stroke="#9b59b6" stroke-width="2"/>
+						<circle cx="40" cy="45" r="3" fill="#9b59b6"/>
+						<circle cx="60" cy="45" r="3" fill="#9b59b6"/>
+						<path d="M 35 60 Q 50 70 65 60" stroke="#9b59b6" stroke-width="2" fill="none"/>
+					</svg>
+				</div>
+				<h1>?? AI PC Builder Assistant</h1>
+				<p>Buna! Sunt asistentul tau AI. �?i voi pune c�teva �ntrebari pentru a-?i recomanda configura?ia PC perfecta.</p>
+			</div>
+
+			<!-- Chat Container -->
+			<div class="chat-container" id="chatContainer">
+				<!-- Messages will be added here dynamically -->
+			</div>
+
+			<!-- Input Area -->
+			<div class="input-area" id="inputArea">
+				<!-- Dynamic input will be shown here -->
+			</div>
+
+			<!-- Result Container (hidden initially) -->
+			<div class="result-container" id="resultContainer" style="display: none;">
+				<h2>? Configura?ia ta recomandata</h2>
+				<div class="config-summary" id="configSummary"></div>
+				<div class="config-details" id="configDetails"></div>
+				<div class="config-actions">
+					<button class="btn-primary" onclick="saveConfiguration()">?? Salveaza Configura?ia</button>
+					<button class="btn-secondary" onclick="restartBuilder()">?? �ncearca Alta Configura?ie</button>
+				</div>
+			</div>
+		</div>
+	</main>
+
+	<footer class="site-footer">
+		<div class="footer-content">
+			<div class="container">
+				<section class="footer-section footer-newsletter">
+					<h3>Subscribe to Our Newsletter</h3>
+					<p>Get the latest tech updates, exclusive deals, and build recommendations delivered to your inbox.</p>
+					<form class="newsletter-form" id="newsletter-form">
+						<input type="email" placeholder="Enter your email" required aria-label="Email subscription">
+						<button type="submit" class="cta">Subscribe</button>
+					</form>
+				</section>
+
+				<div class="footer-grid">
+					<div class="footer-section">
+						<h4>Products</h4>
+						<ul class="footer-links">
+							<li><a href="../builder/pcbuilder.html">PC Builder</a></li>
+							<li><a href="../store/store.html">Store</a></li>
+							<li><a href="../pages/services.html">Services</a></li>
+							<li><a href="#">Components</a></li>
+							<li><a href="#">Gaming Rigs</a></li>
+						</ul>
+					</div>
+
+					<div class="footer-section">
+						<h4>Company</h4>
+						<ul class="footer-links">
+							<li><a href="../pages/about.html">About Us</a></li>
+							<li><a href="#">Blog</a></li>
+							<li><a href="#">Careers</a></li>
+							<li><a href="#">Press</a></li>
+							<li><a href="#">Events</a></li>
+						</ul>
+					</div>
+
+					<div class="footer-section">
+						<h4>Support</h4>
+						<ul class="footer-links">
+							<li><a href="../pages/contact.html">Contact Us</a></li>
+							<li><a href="#">Help Center</a></li>
+							<li><a href="#">Shipping Info</a></li>
+							<li><a href="#">Warranty</a></li>
+							<li><a href="#">Returns</a></li>
+						</ul>
+					</div>
+
+					<div class="footer-section">
+						<h4>Follow Us</h4>
+						<div class="social-links">
+							<a href="https://www.facebook.com/" target="_blank" title="Facebook" aria-label="Facebook">
+								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+							</a>
+							<a href="https://x.com/" target="_blank" title="Twitter" aria-label="Twitter">
+								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M23.953 4.57a10 10 0 002.856-3.215 10 10 0 01-2.836.756 4.958 4.958 0 002.165-2.724c-.951.564-2.005.974-3.127 1.195a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417a9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/></svg>
+							</a>
+							<a href="https://www.instagram.com/" target="_blank" title="Instagram" aria-label="Instagram">
+								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><rect x="2" y="2" width="20" height="20" rx="5" ry="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 11.37A4 4 0 1112.63 8A4 4 0 0116 11.37z" fill="currentColor"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor"/></svg>
+							</a>
+							<a href="https://www.linkedin.com/" target="_blank" title="LinkedIn" aria-label="LinkedIn">
+								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/></svg>
+							</a>
+							<a href="https://www.youtube.com/" target="_blank" title="YouTube" aria-label="YouTube">
+								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+							</a>
+						</div>
+					</div>
+				</div>
+
+				<div class="footer-bottom">
+					<div class="footer-bottom-left">
+						<p>&copy; <span id="year"></span> PcLab. All rights reserved.</p>
+					</div>
+					<div class="footer-bottom-right">
+						<a href="#">Privacy Policy</a>
+						<a href="#">Terms of Service</a>
+						<a href="#">Cookie Settings</a>
+					</div>
+				</div>
+			</div>
+		</div>
+	</footer>
+
+	<!-- Load AI config first (optional - fallback key in pcbuilder-ai.js) -->
+	<script src="../js/ai-config.js?v=5"></script>
+	<script src="../js/script.js"></script>
+	<script src="../js/footer.js"></script>
+	<script src="../js/scroll-animations.js"></script>
+	<script src="../js/pcbuilder-ai.js?v=10"></script>
+	
+	<script>
+		// Enhanced Save Configuration Function with LocalStorage
+		function saveConfiguration() {
+			try {
+				// Get the current configuration from the page
+				const configSummary = document.getElementById('configSummary');
+				const configDetails = document.getElementById('configDetails');
+				
+				if (!configSummary || !configDetails) {
+					showNotification('Nu exista configura?ie de salvat!', 'error');
+					return;
+				}
+				
+				// Check if there's actually content
+				if (!configSummary.innerHTML.trim() && !configDetails.innerHTML.trim()) {
+					showNotification('Configura?ia este goala! Completeaza mai �nt�i configura?ia.', 'error');
+					return;
+				}
+				
+				// Create configuration object
+				const configuration = {
+					id: Date.now(),
+					timestamp: new Date().toISOString(),
+					summary: configSummary.innerHTML,
+					details: configDetails.innerHTML,
+					// Try to extract data if available from global variables
+					data: window.currentConfiguration || null
+				};
+				
+				// Get existing configurations from localStorage
+				let savedConfigs = [];
+				const stored = localStorage.getItem('pcBuilderConfigurations');
+				if (stored) {
+					try {
+						savedConfigs = JSON.parse(stored);
+						if (!Array.isArray(savedConfigs)) {
+							savedConfigs = [];
+						}
+					} catch (e) {
+						console.error('Error parsing saved configurations:', e);
+						savedConfigs = [];
+					}
+				}
+				
+				// Add new configuration
+				savedConfigs.push(configuration);
+				
+				// Save back to localStorage
+				localStorage.setItem('pcBuilderConfigurations', JSON.stringify(savedConfigs));
+				
+				// Verify save
+				const verification = localStorage.getItem('pcBuilderConfigurations');
+				if (verification) {
+					console.log('? Saved successfully. Total builds:', JSON.parse(verification).length);
+				}
+				
+				// Update counter
+				updateSavedCount();
+				
+				// Show success notification
+				showNotification(`? Configura?ia a fost salvata cu succes! Total salvate: ${savedConfigs.length}`, 'success');
+				
+				console.log('Configuration saved:', configuration);
+				console.log('All saved configs:', savedConfigs);
+			} catch (error) {
+				console.error('Error saving configuration:', error);
+				showNotification('Eroare la salvarea configura?iei: ' + error.message, 'error');
+			}
+		}
+		
+		// Update saved configurations counter
+		function updateSavedCount() {
+			const savedCount = document.getElementById('savedCount');
+			if (savedCount) {
+				const stored = localStorage.getItem('pcBuilderConfigurations');
+				const count = stored ? JSON.parse(stored).length : 0;
+				savedCount.textContent = count;
+			}
+		}
+		
+		// Show notification
+		function showNotification(message, type = 'success') {
+			// Remove existing notifications
+			const existing = document.querySelector('.pc-notification');
+			if (existing) {
+				existing.remove();
+			}
+			
+			const notification = document.createElement('div');
+			notification.className = `pc-notification pc-notification-${type}`;
+			notification.innerHTML = `
+				<div style="display: flex; align-items: center; gap: 12px;">
+					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
+						${type === 'success' 
+							? '<polyline points="20 6 9 17 4 12"></polyline>' 
+							: '<circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line>'}
+					</svg>
+					<span>${message}</span>
+				</div>
+			`;
+			
+			document.body.appendChild(notification);
+			
+			// Auto remove after 4 seconds
+			setTimeout(() => {
+				notification.style.animation = 'slideOut 0.3s ease forwards';
+				setTimeout(() => notification.remove(), 300);
+			}, 4000);
+		}
+		
+		// Initialize on page load
+		document.addEventListener('DOMContentLoaded', function() {
+			updateSavedCount();
+			console.log('PC Builder AI - Save functionality loaded');
+		});
+		
+		// Add CSS for notifications
+		const style = document.createElement('style');
+		style.textContent = `
+			.pc-notification {
+				position: fixed;
+				top: 20px;
+				right: 20px;
+				padding: 16px 24px;
+				background: white;
+				border-radius: 12px;
+				box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+				z-index: 10000;
+				animation: slideIn 0.3s ease;
+				max-width: 400px;
+			}
+			
+			.pc-notification-success {
+				border-left: 4px solid #38a169;
+				color: #22543d;
+			}
+			
+			.pc-notification-error {
+				border-left: 4px solid #e53e3e;
+				color: #742a2a;
+			}
+			
+			.pc-notification svg {
+				flex-shrink: 0;
+			}
+			
+			.pc-notification-success svg {
+				color: #38a169;
+			}
+			
+			.pc-notification-error svg {
+				color: #e53e3e;
+			}
+			
+			@keyframes slideIn {
+				from {
+					transform: translateX(400px);
+					opacity: 0;
+				}
+				to {
+					transform: translateX(0);
+					opacity: 1;
+				}
+			}
+			
+			@keyframes slideOut {
+				from {
+					transform: translateX(0);
+					opacity: 1;
+				}
+				to {
+					transform: translateX(400px);
+					opacity: 0;
+				}
+			}
+		`;
+		document.head.appendChild(style);
+	</script>
+</body>
+</html>
+

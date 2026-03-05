@@ -1,0 +1,40 @@
+<!--
+╔═══════════════════════════════════════════════════════════════════════╗
+║                         INDEX.HTML - ENTRY POINT                       ║
+║                         PcLab PC Building Platform                     ║
+╠═══════════════════════════════════════════════════════════════════════╣
+║                                                                        ║
+║  PURPOSE:                                                             ║
+║  Root entry point for the PcLab website. Automatically redirects     ║
+║  all visitors to the main landing page (MainPage.html).              ║
+║                                                                        ║
+║  FUNCTIONALITY:                                                       ║
+║  - Instant meta redirect (0 second delay) to pages/MainPage.html    ║
+║  - Provides fallback link for browsers with meta refresh disabled    ║
+║  - Ensures consistent entry through the proper landing page          ║
+║                                                                        ║
+║  WORKFLOW:                                                            ║
+║  1. User navigates to root domain (e.g., localhost/Site22.02.2026)  ║
+║  2. Meta refresh tag immediately redirects to pages/MainPage.html    ║
+║  3. If redirect fails, user can click the manual fallback link       ║
+║                                                                        ║
+║  DESIGN DECISION:                                                     ║
+║  Using an index.html redirect rather than server-level redirect      ║
+║  ensures compatibility with all hosting environments including       ║
+║  Apache, Nginx, and static hosting platforms.                        ║
+║                                                                        ║
+╚═══════════════════════════════════════════════════════════════════════╝
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- Meta refresh: Automatically redirect after 0 seconds -->
+    <meta http-equiv="refresh" content="0; url=pages/MainPage.html">
+    <title>Redirecting...</title>
+</head>
+<body>
+    <!-- Fallback link for browsers that don't support meta refresh -->
+    <p>Redirecting to <a href="pages/MainPage.html">PcLab</a>...</p>
+</body>
+</html>

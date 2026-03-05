@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Plata Securizata - PcLab Store</title>
+
+	<!-- Stripe.js - trebuie sa fie primul script incarcat -->
+	<script src="https://js.stripe.com/v3/"></script>
+
+	<link rel="stylesheet" href="../css/global-theme.css">
+	<link rel="stylesheet" href="../css/styles.css">
+	<link rel="stylesheet" href="../css/user-menu.css">
+
+	<style>
+		* { margin:0; padding:0; box-sizing:border-box; }
+
+		body {
+			font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+			min-height: 100vh;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			padding: 20px;
+			padding-top: 80px;
+		}
+
+		/* == Container == */
+		.payment-container {
+			background: white;
+			border-radius: 20px;
+			padding: 40px;
+			max-width: 500px;
+			width: 100%;
+			box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+		}
+
+		/* == Header == */
+		.payment-header { text-align: center; margin-bottom: 30px; }
+		.payment-logo   { font-size: 3rem; margin-bottom: 15px; }
+		.payment-title  { font-size: 1.8rem; color: #2d3748; font-weight: 800; margin-bottom: 10px; }
+		.payment-subtitle { color: #718096; font-size: 0.95rem; }
+
+		/* == Order Summary == */
+		.order-summary { background: #f7fafc; padding: 20px; border-radius: 12px; margin-bottom: 30px; }
+		.order-summary-title { font-weight: 700; color: #2d3748; margin-bottom: 15px; font-size: 1.1rem; }
+		.order-row { display: flex; justify-content: space-between; margin-bottom: 10px; color: #718096; }
+		.order-row.total {
+			margin-top: 15px;
+			padding-top: 15px;
+			border-top: 2px solid #e2e8f0;
+			font-size: 1.3rem;
+			font-weight: 800;
+			color: #2d3748;
+		}
+
+		/* == Stripe Element == */
+		#payment-element { margin-bottom: 24px; }
+
+		/* == Pay Button == */
+		.btn-pay {
+			width: 100%;
+			padding: 18px;
+			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+			color: white;
+			border: none;
+			border-radius: 12px;
+			font-size: 1.2rem;
+			font-weight: 800;
+			cursor: pointer;
+			transition: all 0.3s ease;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: 10px;
+		}
+		.btn-pay:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(102,126,234,0.4); }
+		.btn-pay:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+
+		/* == Spinner == */
+		.spinner {
+			display: none;
+			width: 20px; height: 20px;
+			border: 3px solid rgba(255,255,255,0.4);
+			border-top-color: white;
+			border-radius: 50%;
+			animation: spin 0.7s linear infinite;
+		}
+		.spinner.visible { display: block; }
+		@keyframes spin { to { transform: rotate(360deg); } }
+
+		/* == Messages == */
+		#payment-message {
+			display: none;
+			padding: 12px 16px;
+			border-radius: 8px;
+			margin-bottom: 16px;
+			font-size: 0.9rem;
+			font-weight: 500;
+		}
+		#payment-message.error { background: #fff5f5; color: #c53030; border: 1px solid #feb2b2; }
+		#payment-message.info  { background: #ebf8ff; color: #2b6cb0; border: 1px solid #bee3f8; }
+
+		/* == Loading overlay == */
+		#loading-overlay {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 12px;
+			padding: 20px 0;
+			color: #718096;
+			font-size: 0.95rem;
+		}
+		#loading-overlay .big-spinner {
+			width: 36px; height: 36px;
+			border: 4px solid #e2e8f0;
+			border-top-color: #667eea;
+			border-radius: 50%;
+			animation: spin 0.8s linear infinite;
+		}
+
+		/* == Footer elements == */
+		.secure-badge { text-align: center; margin-top: 20px; color: #718096; font-size: 0.85rem; }
+		.card-brands  { display: flex; justify-content: center; gap: 15px; margin-top: 20px; opacity: 0.6; font-size: 0.85rem; font-weight: 700; }
+		.back-link    { display: block; text-align: center; margin-top: 18px; color: #667eea; font-size: 0.9rem; text-decoration: none; }
+		.back-link:hover { text-decoration: underline; }
+
+		/* == Fixed navbar above gradient == */
+		.site-header { position: fixed; top: 0; left: 0; width: 100%; z-index: 100; }
+	</style>
+</head>
+<body class="mainpage">
+
+	<!-- ===== NAVBAR ===== -->
+	<header class="site-header">
+		<div class="container header-inner">
+			<a class="logo" href="../pages/MainPage.html">PcLab</a>
+			<button class="menu-toggle" aria-label="Toggle navigation">
+				<span class="hamburger"></span>
+			</button>
+			<nav class="nav-links" aria-label="Primary">
+				<a href="../pages/MainPage.html">Home</a>
+				<a href="../pages/about.html">About</a>
+				<a href="../pages/services.html">Services</a>
+				<a href="../store/store.html">Store</a>
+				<a href="../pages/careers.html">Careers</a>
+				<a href="../pages/contact.html">Contact</a>
+			</nav>
+			<div class="auth-links" aria-label="Account">
+				<a class="auth auth-signup" href="../auth/signup.html">
+					<span class="auth-text">Sign Up</span>
+				</a>
+				<a class="auth auth-login" href="../auth/login.html" aria-label="Log in">
+					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+						 fill="none" stroke="currentColor" stroke-width="1.8"
+						 stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
+						<path d="M20 21v-2a4 4 0 0 0-3-3.87"/>
+						<path d="M4 21v-2a4 4 0 0 1 3-3.87"/>
+						<circle cx="12" cy="7" r="4"/>
+					</svg>
+				</a>
+			</div>
+		</div>
+	</header>
+
+	<!-- ===== PAYMENT CARD ===== -->
+	<div class="payment-container">
+
+		<div class="payment-header">
+			<div class="payment-logo">&#x1F4B3;</div>
+			<h1 class="payment-title">Secure Payment</h1>
+			<p class="payment-subtitle">Powered by Stripe &ndash; SSL Encrypted</p>
+		</div>
+
+		<!-- Order summary -->
+		<div class="order-summary">
+			<div class="order-summary-title">Order Summary</div>
+			<div class="order-row">
+				<span>Order ID:</span>
+				<span id="order-id">-</span>
+			</div>
+			<div class="order-row total">
+				<span>Total Amount:</span>
+				<span id="total-amount">0 RON</span>
+			</div>
+		</div>
+
+		<!-- Error / info banner -->
+		<div id="payment-message"></div>
+
+		<!-- Stripe Payment Form -->
+		<form id="payment-form">
+
+			<!-- Spinner shown while fetching clientSecret from server -->
+			<div id="loading-overlay">
+				<div class="big-spinner"></div>
+				<span>Initializing secure payment...</span>
+			</div>
+
+			<!-- Stripe injects the full payment UI here -->
+			<div id="payment-element"></div>
+
+			<!-- Shown only after Stripe element is ready -->
+			<button type="submit" class="btn-pay" id="submit-btn" style="display:none;">
+				<div class="spinner" id="btn-spinner"></div>
+				<span id="button-text">Pay Now</span>
+			</button>
+		</form>
+
+		<div class="secure-badge">SSL Encrypted &ndash; Your data is safe with Stripe</div>
+
+		<div class="card-brands">
+			<span style="color:#1a1f71;">VISA</span>
+			<span style="color:#eb001b;">Mastercard</span>
+			<span style="color:#016fd0;">AMEX</span>
+			<span style="color:#00457c;">PayPal</span>
+		</div>
+
+		<a href="../store/store-checkout.html" class="back-link">&larr; Back to Checkout</a>
+	</div>
+
+	<!-- ===== STRIPE INTEGRATION ===== -->
+	<script>
+	// ---------------------------------------------------------------
+	// IMPORTANT - Replace this with YOUR NEW regenerated Publishable key
+	// Get it from: dashboard.stripe.com/test/apikeys  (Roll the key!)
+	// This key is SAFE to use in frontend JavaScript.
+	// ---------------------------------------------------------------
+	var STRIPE_PUBLISHABLE_KEY = 'pk_test_REPLACE_WITH_YOUR_NEW_PUBLISHABLE_KEY';
+
+	// ---------------------------------------------------------------
+	// 1. Load pending order set by store-checkout.html
+	// ---------------------------------------------------------------
+	var orderData = JSON.parse(localStorage.getItem('pendingOrder') || '{}');
+
+	if (!orderData.orderId) {
+		showMessage('No active order found. Redirecting...', 'info');
+		setTimeout(function() { window.location.href = '../store/store.html'; }, 2500);
+	}
+
+	document.getElementById('order-id').textContent    = orderData.orderId  || '-';
+	document.getElementById('total-amount').textContent = (orderData.total || 0) + ' RON';
+
+	// ---------------------------------------------------------------
+	// 2. Initialise Stripe
+	// ---------------------------------------------------------------
+	var stripe   = Stripe(STRIPE_PUBLISHABLE_KEY);
+	var elements;
+
+	initialize();
+
+	// ---------------------------------------------------------------
+	// 3. Create PaymentIntent on server, mount Payment Element
+	// ---------------------------------------------------------------
+	async function initialize() {
+		try {
+			var res  = await fetch('../api/create-payment-intent.php', {
+				method:  'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body:    JSON.stringify({
+					amount:  orderData.total  || 0,
+					orderId: orderData.orderId || ''
+				})
+			});
+			var data = await res.json();
+
+			if (data.error) { showMessage(data.error, 'error'); return; }
+
+			elements = stripe.elements({ clientSecret: data.clientSecret });
+
+			var paymentElement = elements.create('payment', {
+				layout: 'tabs',
+				defaultValues: {
+					billingDetails: {
+						name:  ((orderData.customer || {}).firstName || '') + ' ' +
+							   ((orderData.customer || {}).lastName  || ''),
+						email: (orderData.customer || {}).email || '',
+						phone: (orderData.customer || {}).phone || ''
+					}
+				}
+			});
+
+			paymentElement.mount('#payment-element');
+
+			paymentElement.on('ready', function() {
+				document.getElementById('loading-overlay').style.display = 'none';
+				document.getElementById('submit-btn').style.display      = 'flex';
+			});
+
+		} catch (err) {
+			showMessage('Could not connect to payment server: ' + err.message, 'error');
+		}
+	}
+
+	// ---------------------------------------------------------------
+	// 4. Handle form submission
+	// ---------------------------------------------------------------
+	document.getElementById('payment-form').addEventListener('submit', async function(e) {
+		e.preventDefault();
+		setLoading(true);
+
+		// Save order to localStorage BEFORE Stripe redirects —
+		// order-success.html reads orderId from URL and looks it up here.
+		var orders = JSON.parse(localStorage.getItem('storeOrders') || '[]');
+		orderData.paymentStatus = 'Paid';
+		orderData.status        = 'processing';
+
+		if (!orders.find(function(o) { return o.orderId === orderData.orderId; })) {
+			orders.push(orderData);
+			localStorage.setItem('storeOrders', JSON.stringify(orders));
+		}
+
+		// Also save to allOrders (used by order-history.html)
+		var hist = JSON.parse(localStorage.getItem('pendingOrderHistory') || 'null');
+		if (hist) {
+			hist.status = 'processing';
+			var all = JSON.parse(localStorage.getItem('allOrders') || '[]');
+			if (!all.find(function(o) { return o.orderId === hist.orderId; })) {
+				all.push(hist);
+				localStorage.setItem('allOrders', JSON.stringify(all));
+			}
+			localStorage.removeItem('pendingOrderHistory');
+		}
+
+		// Clear cart after saving order
+		localStorage.removeItem('cart');
+		localStorage.removeItem('storeCheckoutData');
+		localStorage.removeItem('pendingOrder');
+
+		// Build return URL dynamically (works on any localhost path)
+		var base      = window.location.href.replace('payment-gateway.html', '');
+		var returnUrl = base + 'order-success.html?orderId=' + encodeURIComponent(orderData.orderId);
+
+		var result = await stripe.confirmPayment({
+			elements: elements,
+			confirmParams: {
+				return_url:    returnUrl,
+				receipt_email: (orderData.customer || {}).email || undefined
+			}
+		});
+
+		// Reaching here means Stripe did NOT redirect — an error occurred
+		if (result.error) {
+			var err = result.error;
+			if (err.type === 'card_error' || err.type === 'validation_error') {
+				showMessage(err.message, 'error');
+			} else {
+				showMessage('An unexpected error occurred. Please try again.', 'error');
+			}
+			setLoading(false);
+		}
+	});
+
+	// ---------------------------------------------------------------
+	// Helpers
+	// ---------------------------------------------------------------
+	function setLoading(on) {
+		document.getElementById('submit-btn').disabled      = on;
+		document.getElementById('btn-spinner').className    = on ? 'spinner visible' : 'spinner';
+		document.getElementById('button-text').textContent  = on ? 'Processing...' : 'Pay Now';
+	}
+
+	function showMessage(text, type) {
+		type = type || 'error';
+		var el = document.getElementById('payment-message');
+		el.textContent   = text;
+		el.className     = type;
+		el.style.display = 'block';
+		if (type !== 'info') {
+			setTimeout(function() { el.style.display = 'none'; }, 8000);
+		}
+	}
+	</script>
+
+</body>
+</html>

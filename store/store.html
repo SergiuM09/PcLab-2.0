@@ -1,0 +1,1247 @@
+<!--
+╔════════════════════════════════════════════════════════════════════════╗
+║                   STORE.HTML - PRODUCT CATALOG PAGE                    ║
+║                         PcLab PC Building Platform                     ║
+╠════════════════════════════════════════════════════════════════════════╣
+║                                                                         ║
+║  PURPOSE:                                                              ║
+║  Main e-commerce product listing page displaying computer components   ║
+║  and gaming hardware. Features real-time filtering, search,            ║
+║  add-to-cart functionality, and wishlist management.                   ║
+║                                                                         ║
+║  KEY FEATURES:                                                         ║
+║  • Category Filtering - Filter by CPU, GPU, RAM, Storage, Motherboard ║
+║  • Live Search - Real-time product search across names and specs      ║
+║  • Product Grid - Responsive card layout with hover effects           ║
+║  • Add to Cart/Wishlist - Inline product actions with visual feedback ║
+║  • Floating Indicators - Cart and wishlist with live item counts      ║
+║  • Product Loading - API integration with localStorage fallback       ║
+║  • User Authentication - Personalized wishlist and cart per user      ║
+║                                                                         ║
+║  USER WORKFLOW:                                                        ║
+║  1. User lands on store page, products load from API/localStorage     ║
+║  2. Browse products using category buttons or search bar              ║
+║  3. Click product card to view details (→ product.html)               ║
+║  4. Add items to cart or wishlist directly from cards                 ║
+║  5. View cart/wishlist counts in floating indicators                  ║
+║  6. Navigate to cart/wishlist via floating buttons                    ║
+║                                                                         ║
+║  DATA FLOW:                                                            ║
+║  1. Page loads → loadProductsFromDatabase() called                    ║
+║  2. Fetch from ../api/get-products.php (MySQL backend)                ║
+║  3. Fallback to localStorage 'allProducts' if API fails               ║
+║  4. Products normalized with ensureProductIds()                       ║
+║  5. Category normalized (cpu, gpu, ram, storage, motherboard)         ║
+║  6. Products rendered as cards in responsive grid                     ║
+║  7. Cart and wishlist state synced with API/localStorage              ║
+║                                                                         ║
+║  STATE MANAGEMENT:                                                     ║
+║  • products[] - Array of all products                                 ║
+║  • cart[] - User's cart items (via CartAPI)                           ║
+║  • wishlistIds - Set of product IDs in wishlist                       ║
+║  • currentCategory - Active filter ('all', 'cpu', 'gpu', etc.)        ║
+║                                                                         ║
+║  API INTEGRATION:                                                      ║
+║  • ../api/get-products.php - Fetch all products from database         ║
+║  • CartAPI (api-bridge.js) - Cart operations (add, remove, get)       ║
+║  • WishlistAPI (api-bridge.js) - Wishlist operations                  ║
+║                                                                         ║
+║  DESIGN DECISIONS:                                                     ║
+║  - Auto-fit grid ensures responsive layout without media queries      ║
+║  - Card hover effects provide tactile feedback                        ║
+║  - Floating indicators keep cart/wishlist accessible on scroll        ║
+║  - Category normalization handles API inconsistencies                 ║
+║  - LocalStorage fallback ensures offline/demo functionality           ║
+║  - Visual feedback on add-to-cart (button text change + color)        ║
+║                                                                         ║
+║  RESPONSIVE BREAKPOINTS:                                               ║
+║  • Desktop (1400px+): 4-5 product cards per row                       ║
+║  • Tablet (768px-1400px): 2-3 cards per row                          ║
+║  • Mobile (<768px): 1 card per row, adjusted indicators              ║
+║                                                                         ║
+║  JAVASCRIPT FUNCTIONS:                                                 ║
+║  • loadProductsFromDatabase() - Fetch products from API               ║
+║  • displayProducts(filter, search) - Render filtered product grid    ║
+║  • addToCart(productId) - Add product to cart with animation          ║
+║  • toggleWishlist(productId) - Add/remove from wishlist               ║
+║  • normalizeCategory(cat) - Standardize category names                ║
+║  • ensureProductIds(products) - Generate/normalize product IDs        ║
+║  • checkAuth() - Update UI based on login status                      ║
+║                                                                         ║
+║  DEPENDENCIES:                                                         ║
+║  • ../css/global-theme.css - Base styles and variables                ║
+║  • ../css/styles.css - Common component styles                        ║
+║  • ../css/nav-personality.css - Navigation enhancements               ║
+║  • ../css/user-menu.css - User dropdown menu                          ║
+║  • ../js/api-bridge.js - CartAPI, WishlistAPI                         ║
+║  • ../js/footer.js - Footer year update                               ║
+║  • ../js/avatar-logout.js - User authentication state                 ║
+║                                                                         ║
+║  RELATED PAGES:                                                        ║
+║  • product.html - Individual product details                          ║
+║  • cart.html - Shopping cart page                                     ║
+║  • wishlist.html - Saved items page                                   ║
+║  • checkout.html - Order placement                                    ║
+║                                                                         ║
+╚════════════════════════════════════════════════════════════════════════╝
+-->
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>PcLab Store — PC Components</title>
+	<link rel="stylesheet" href="../css/global-theme.css">
+	<link rel="stylesheet" href="../css/styles.css">
+	<link rel="stylesheet" href="../css/nav-personality.css">
+	<link rel="stylesheet" href="../css/hero.css">
+
+<!-- Store-specific overrides to match MainPage navbar dimensions -->
+<style>
+	/* reduce padding/margins so pills are narrower like MainPage */
+	.site-header .nav-links a {
+		padding: 6px 10px !important;
+		margin-right: 8px !important;
+		font-size: 14px !important;
+		border-radius: 999px !important;
+		line-height: 1 !important;
+	}
+	.site-header .nav-links a.active {
+		transform: translateY(0) scale(1) !important;
+		padding: 6px 12px !important;
+	}
+	/* ensure auth pill stays aligned */
+	.site-header .auth-links { display:flex; align-items:center; }
+	.site-header .auth-links a { margin-left: 10px; }
+</style>
+	<link rel="stylesheet" href="../css/footer-compact.css">
+	<link rel="stylesheet" href="../css/user-menu.css">
+	<style>
+		.store-hero {
+			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+			padding: 60px 20px 40px;
+			color: white;
+			text-align: center;
+		}
+		.store-hero h1 {
+			font-size: 2.5rem;
+			margin-bottom: 10px;
+		}
+		.store-hero p {
+			font-size: 1.1rem;
+			opacity: 0.9;
+		}
+		.store-container {
+			max-width: 1400px;
+			margin: 40px auto;
+			padding: 0 20px;
+		}
+		.categories-nav {
+			display: flex;
+			gap: 15px;
+			margin-bottom: 30px;
+			overflow-x: auto;
+			padding-bottom: 10px;
+		}
+		.category-btn {
+			padding: 12px 24px;
+			border: 2px solid #e2e8f0;
+			background: white;
+			border-radius: 25px;
+			cursor: pointer;
+			transition: all 0.3s ease;
+			font-weight: 600;
+			white-space: nowrap;
+			color: #4a5568;
+		}
+		.category-btn.active {
+			background: #667eea;
+			color: white;
+			border-color: #667eea;
+		}
+		.category-btn:hover {
+			border-color: #667eea;
+			transform: translateY(-2px);
+		}
+		.products-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+			gap: 30px;
+			margin-top: 30px;
+		}
+		.product-card {
+			background: white;
+			border-radius: 16px;
+			overflow: hidden;
+			box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+			transition: all 0.3s ease;
+			cursor: pointer;
+			display: flex;
+			flex-direction: column;
+		}
+		.product-card:hover {
+			transform: translateY(-8px);
+			box-shadow: 0 8px 30px rgba(102, 126, 234, 0.2);
+		}
+		.product-image {
+			width: 100%;
+			height: 250px;
+			object-fit: contain;
+			background: #f8f9fa;
+			padding: 20px;
+		}
+		.product-info {
+			padding: 20px;
+			flex: 1;
+			display: flex;
+			flex-direction: column;
+		}
+		.product-badge {
+			display: inline-block;
+			padding: 5px 12px;
+			background: #10b981;
+			color: white;
+			border-radius: 20px;
+			font-size: 0.75rem;
+			font-weight: 700;
+			margin-bottom: 10px;
+			width: fit-content;
+		}
+		.product-badge.stock {
+			background: #10b981;
+		}
+		.product-badge.limited {
+			background: #f59e0b;
+		}
+		.product-badge.promo {
+			background: #ef4444;
+		}
+		.product-name {
+			font-size: 1.1rem;
+			font-weight: 700;
+			color: #2d3748;
+			margin-bottom: 10px;
+			line-height: 1.4;
+			min-height: 50px;
+		}
+		.product-specs {
+			color: #718096;
+			font-size: 0.9rem;
+			margin-bottom: 15px;
+			line-height: 1.6;
+			flex: 1;
+		}
+		.product-rating {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			margin-bottom: 15px;
+		}
+		.stars {
+			color: #fbbf24;
+			font-size: 1rem;
+		}
+		.rating-count {
+			color: #718096;
+			font-size: 0.85rem;
+		}
+		.product-price-section {
+			border-top: 2px solid #f1f5f9;
+			padding-top: 15px;
+			margin-top: auto;
+		}
+		.old-price {
+			color: #94a3b8;
+			text-decoration: line-through;
+			font-size: 0.95rem;
+			margin-bottom: 5px;
+		}
+		.product-price {
+			font-size: 1.8rem;
+			font-weight: 800;
+			color: #667eea;
+			margin-bottom: 15px;
+		}
+		.product-actions {
+			display: flex;
+			gap: 10px;
+		}
+		.btn-wishlist {
+			padding: 12px 15px;
+			background: white;
+			color: #fbbf24;
+			border: 2px solid #fbbf24;
+			border-radius: 10px;
+			cursor: pointer;
+			transition: all 0.3s ease;
+			font-size: 1.2rem;
+		}
+		.btn-wishlist:hover {
+			background: #fef3c7;
+			transform: scale(1.05);
+		}
+		.btn-wishlist.in-wishlist {
+			background: #fbbf24;
+			color: white;
+		}
+		.btn-add-cart {
+			flex: 1;
+			padding: 12px 20px;
+			background: #667eea;
+			color: white;
+			border: none;
+			border-radius: 10px;
+			font-weight: 700;
+			cursor: pointer;
+			transition: all 0.3s ease;
+			font-size: 0.95rem;
+		}
+		.btn-add-cart:hover {
+			background: #5568d3;
+			transform: scale(1.05);
+		}
+		.btn-view {
+			padding: 12px 20px;
+			background: white;
+			color: #667eea;
+			border: 2px solid #667eea;
+			border-radius: 10px;
+			font-weight: 700;
+			cursor: pointer;
+			transition: all 0.3s ease;
+		}
+		.btn-view:hover {
+			background: #667eea;
+			color: white;
+		}
+		.cart-indicator {
+			position: fixed;
+			top: 80px;
+			right: 20px;
+			background: white;
+			padding: 15px 20px;
+			border-radius: 50px;
+			box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+			cursor: pointer;
+			transition: all 0.3s ease;
+			z-index: 1000;
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+		.cart-indicator:hover {
+			transform: scale(1.05);
+			box-shadow: 0 6px 25px rgba(102, 126, 234, 0.3);
+		}
+		.wishlist-indicator {
+			position: fixed;
+			top: 80px;
+			right: 140px;
+			background: white;
+			padding: 15px 20px;
+			border-radius: 50px;
+			box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+			cursor: pointer;
+			transition: all 0.3s ease;
+			z-index: 1000;
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+		.wishlist-indicator:hover {
+			transform: scale(1.05);
+			box-shadow: 0 6px 25px rgba(251, 191, 36, 0.3);
+		}
+		.cart-count, .wishlist-count {
+			background: #ef4444;
+			color: white;
+			border-radius: 50%;
+			width: 24px;
+			height: 24px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 0.8rem;
+			font-weight: 700;
+		}
+		.cart-icon, .wishlist-icon {
+			font-size: 1.5rem;
+		}
+		.cart-icon {
+			font-size: 1.5rem;
+		}
+		.search-bar {
+			max-width: 600px;
+			margin: 0 auto 30px;
+			position: relative;
+		}
+		.search-bar input {
+			width: 100%;
+			padding: 15px 50px 15px 20px;
+			border: 2px solid #e2e8f0;
+			border-radius: 50px;
+			font-size: 1rem;
+			transition: all 0.3s ease;
+		}
+		.search-bar input:focus {
+			outline: none;
+			border-color: #667eea;
+			box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+		}
+		.search-icon {
+			position: absolute;
+			right: 20px;
+			top: 50%;
+			transform: translateY(-50%);
+			font-size: 1.3rem;
+			color: #94a3b8;
+		}
+		@media (max-width: 768px) {
+			.store-hero h1 { font-size: 1.8rem; }
+			.products-grid { grid-template-columns: 1fr; }
+			.cart-indicator { top: 70px; right: 10px; padding: 10px 15px; }
+		}
+		
+		/* User Menu Styles */
+		.user-menu-container {
+			position: relative;
+		}
+		
+		.user-menu-trigger {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			padding: 8px 16px;
+			background: rgba(255, 255, 255, 0.1);
+			border: 1px solid rgba(255, 255, 255, 0.2);
+			border-radius: 25px;
+			cursor: pointer;
+			transition: all 0.3s ease;
+			color: white;
+			font-weight: 600;
+			font-size: 0.9rem;
+		}
+		
+		.user-menu-trigger:hover {
+			background: rgba(255, 255, 255, 0.2);
+			border-color: rgba(255, 255, 255, 0.3);
+		}
+		
+		.user-menu-trigger .icon-user {
+			color: white;
+		}
+		
+		.user-email {
+			max-width: 150px;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+			color: white;
+		}
+		
+		.user-menu-dropdown {
+			position: absolute;
+			top: calc(100% + 10px);
+			right: 0;
+			background: white;
+			border-radius: 15px;
+			box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+			min-width: 280px;
+			opacity: 0;
+			visibility: hidden;
+			transform: translateY(-10px);
+			transition: all 0.3s ease;
+			z-index: 1000;
+		}
+		
+		.user-menu-dropdown.active {
+			opacity: 1;
+			visibility: visible;
+			transform: translateY(0);
+		}
+		
+		.user-menu-header {
+			display: flex;
+			align-items: center;
+			gap: 15px;
+			padding: 20px;
+			border-bottom: 2px solid #f1f5f9;
+		}
+		
+		.user-avatar {
+			width: 50px;
+			height: 50px;
+			border-radius: 50%;
+			background: linear-gradient(135deg, #667eea, #764ba2);
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			color: white;
+			font-weight: 700;
+			font-size: 1.3rem;
+		}
+		
+		.user-info {
+			flex: 1;
+		}
+		
+		.user-name {
+			font-weight: 700;
+			color: #2d3748;
+			margin-bottom: 5px;
+		}
+		
+		.user-role-badge {
+			display: inline-block;
+			padding: 4px 10px;
+			background: #dbeafe;
+			color: #1e40af;
+			border-radius: 12px;
+			font-size: 0.75rem;
+			font-weight: 700;
+			text-transform: uppercase;
+		}
+		
+		.user-menu-items {
+			padding: 10px 0;
+		}
+		
+		.user-menu-item {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			padding: 12px 20px;
+			color: #2d3748;
+			text-decoration: none;
+			transition: all 0.3s ease;
+		}
+		
+		.user-menu-item:hover {
+			background: #f8f9fa;
+			color: #667eea;
+		}
+		
+		.user-menu-item .menu-icon {
+			font-size: 1.2rem;
+			width: 24px;
+			text-align: center;
+		}
+		
+		.user-menu-footer {
+			padding: 10px;
+			border-top: 2px solid #f1f5f9;
+		}
+		
+		.btn-logout {
+			width: 100%;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: 10px;
+			padding: 12px 20px;
+			background: #fee2e2;
+			color: #991b1b;
+			border: none;
+			border-radius: 10px;
+			font-weight: 700;
+			cursor: pointer;
+			transition: all 0.3s ease;
+		}
+		
+		.btn-logout:hover {
+			background: #fecaca;
+		}
+		
+		.btn-logout .menu-icon {
+			font-size: 1.2rem;
+		}
+		
+		@media (max-width: 768px) {
+			.user-email {
+				display: none;
+			}
+			.user-menu-dropdown {
+				right: -10px;
+				min-width: 250px;
+			}
+		}
+	</style>
+	<!-- Enhanced store product card styles (overrides) -->
+	<style>
+		.products-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)) !important; gap: 22px !important; }
+		.product-card { position: relative; min-height: 360px; border-radius: 14px !important; box-shadow: 0 10px 30px rgba(15,23,42,0.06) !important; transition: transform .18s ease, box-shadow .18s ease !important; }
+		.product-card:hover { transform: translateY(-8px) scale(1.01) !important; box-shadow: 0 18px 50px rgba(15,23,42,0.12) !important; }
+		.product-image { height: 220px !important; padding: 18px 22px !important; display:flex; align-items:center; justify-content:center; background: linear-gradient(180deg,#fbfdff 0%,#f7fafc 100%) !important; }
+		.product-badge { position: absolute !important; top: 12px !important; left: 12px !important; padding: 6px 12px !important; border-radius: 999px !important; font-weight:800 !important; box-shadow: 0 6px 18px rgba(15,23,42,0.06) !important; }
+		.product-name { font-size: 1.15rem !important; font-weight: 800 !important; color: #111827 !important; margin-bottom: 8px !important; min-height: 48px !important; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+		.product-specs { color: #6b7280 !important; margin-bottom: 12px !important; }
+		.product-price { font-size: 1.6rem !important; font-weight: 900 !important; color: #4f46e5 !important; margin-bottom: 8px !important; }
+		.btn-add-cart { box-shadow: 0 8px 20px rgba(79,70,229,0.10) !important; }
+		.btn-view { border-color: #eef2ff !important; color: #4f46e5 !important; }
+		@media (max-width: 768px) { .products-grid { grid-template-columns: 1fr !important; } .product-image { height: 180px !important; } }
+	</style>
+</head>
+<body class="mainpage">
+	<header class="site-header">
+		<div class="container header-inner">
+			<a class="logo" href="../pages/MainPage.html">PcLab</a>
+			<button class="menu-toggle" aria-label="Toggle navigation">
+				<span class="hamburger"></span>
+			</button>
+		<nav class="nav-links" aria-label="Primary">
+			<a href="../pages/MainPage.html">Home</a>
+				<a href="../pages/about.html">About</a>
+				<a href="../builder/pcbuilder.html">PC Builder</a>
+				<a href="../pages/assistant.html">27/7 assistant</a>
+			<a href="../admin/admin-dashboard.html" class="admin-only" style="display:none;">⚙️ Admin</a>
+			<a href="../pages/careers.html">Careers</a>
+			<a href="../pages/contact.html">Contact</a>
+		</nav>
+			<div class="auth-links" aria-label="Account">
+				<a class="auth auth-signup" href="../auth/signup.html"><span class="auth-text">Sign Up</span></a>
+				<a class="auth auth-login" href="../auth/login.html" aria-label="Log in">
+					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon-user" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
+						<path d="M20 21v-2a4 4 0 0 0-3-3.87"/>
+						<path d="M4 21v-2a4 4 0 0 1 3-3.87"/>
+						<circle cx="12" cy="7" r="4"/>
+					</svg>
+				</a>
+			</div>
+		</div>
+	</header>
+
+	<div class="cart-indicator" onclick="window.location.href='../store/cart.html'">
+		<span class="cart-icon">🛒</span>
+		<span class="cart-count" id="cart-count">0</span>
+	</div>
+
+	<div class="wishlist-indicator" onclick="window.location.href='../store/wishlist.html'">
+		<span class="wishlist-icon">⭐</span>
+		<span class="wishlist-count" id="wishlist-count">0</span>
+	</div>
+
+	<main>
+
+
+		<div class="store-container">
+			<div class="search-bar">
+				<input type="text" id="search-input" placeholder="Search products... (e.g.: processor, graphics card, RAM)">
+				<span class="search-icon">🔍</span>
+			</div>
+
+			<div class="categories-nav">
+				<button class="category-btn active" data-category="all">All Products</button>
+				<button class="category-btn" data-category="cpu">Processors</button>
+				<button class="category-btn" data-category="gpu">Graphics Cards</button>
+				<button class="category-btn" data-category="ram">RAM Memory</button>
+				<button class="category-btn" data-category="storage">Storage</button>
+				<button class="category-btn" data-category="motherboard">Motherboards</button>
+			</div>
+
+			<div class="products-grid" id="products-grid">
+				<!-- Products will be loaded here -->
+			</div>
+		</div>
+	</main>
+
+	<footer class="site-footer">
+		<div class="footer-content">
+			<div class="container">
+				<div class="footer-bottom">
+					<div class="footer-bottom-left">
+						<p>&copy; <span id="year"></span> PcLab Store</p>
+					</div>
+				</div>
+			</div>
+		</div>
+	</footer>
+
+	<script src="../js/footer.js"></script>
+	<script src="../js/avatar-logout.js?v=20251215"></script>
+	<script src="../js/api-bridge.js"></script>
+	<script>
+		let currentCategory = 'all';
+		let cart = [];
+		let wishlistIds = new Set();
+		let products = []; // Will be loaded from API
+
+		// Seed cart + wishlist from API/localStorage on page load
+		(async () => {
+			try { cart = await CartAPI.get(); } catch(e) { cart = []; }
+			try {
+				const wl = await WishlistAPI.get();
+				wishlistIds = new Set(wl.map(i => String(i.id ?? i)));
+			} catch(e) { wishlistIds = new Set(); }
+			updateCartCount();
+			updateWishlistCount();
+		})();
+
+		// Check authentication and update UI
+		function checkAuth() {
+			const userEmail = localStorage.getItem('userEmail');
+			const userRole  = localStorage.getItem('userRole');
+			const lastUser  = localStorage.getItem('lastLoggedUser');
+
+			console.log('checkAuth called - userEmail:', userEmail, 'userRole:', userRole);
+			
+			if (userEmail) {
+				const authLinks = document.querySelector('.auth-links');
+				if (authLinks) {
+					const userData = JSON.parse(localStorage.getItem('userData') || '{}');
+					const userName = (userData && userData.name) ? userData.name : userEmail.split('@')[0];
+					const firstLetter = (userName && userName.length) ? userName.charAt(0).toUpperCase() : userEmail.charAt(0).toUpperCase();
+					authLinks.innerHTML = `
+  <div class="user-menu-container">
+    <button class="user-menu-trigger" type="button" onclick="toggleUserMenu()" aria-haspopup="true" aria-expanded="false">
+      <div class="user-avatar-circle">${firstLetter}</div>
+      <span class="user-label">${userName}</span>
+    </button>
+
+    <div class="user-menu-dropdown" id="user-menu">
+      <div class="user-menu-header">
+        <div class="user-avatar">${firstLetter}</div>
+        <div class="user-info">
+          <div class="user-name">${userName}</div>
+          <div class="user-role-badge">${userRole || 'user'}</div>
+        </div>
+      </div>
+
+      <div class="user-menu-items">
+        <a href="account.html" class="user-menu-item">
+          <span class="menu-icon">⚙️</span>
+          <span>Account settings</span>
+        </a>
+
+        <a href="../store/wishlist.html" class="user-menu-item">
+          <span class="menu-icon">⭐</span>
+          <span>Wishlist</span>
+        </a>
+
+        <a href="../store/cart.html" class="user-menu-item">
+          <span class="menu-icon">🛒</span>
+          <span>Cart</span>
+        </a>
+
+        <button type="button" class="user-menu-item" onclick="logout()" style="width:100%; background:transparent; border:0; text-align:left; cursor:pointer;">
+          <span class="menu-icon">🚪</span>
+          <span>Logout</span>
+        </button>
+      </div>
+    </div>
+  </div>
+`;
+
+				}
+
+				document.querySelectorAll('.user-only').forEach(el => el.style.display = '');
+				if (userRole === 'admin') {
+					document.querySelectorAll('.admin-only').forEach(el => el.style.display = '');
+				}
+			}
+		}
+
+		function toggleUserMenu() {
+			const menu = document.getElementById('user-menu');
+			if (menu) {
+				menu.classList.toggle('active');
+			}
+		}
+
+		function logout() {
+			if (window.logout) { try { window.logout(); return; } catch(e){ console.error(e); } }
+			localStorage.removeItem('userEmail');
+			localStorage.removeItem('userRole');
+			window.location.reload();
+		}
+
+		// Close user menu when clicking outside
+		document.addEventListener('click', function(e) {
+			const userMenuContainer = document.querySelector('.user-menu-container');
+			const userMenu = document.getElementById('user-menu');
+			if (userMenuContainer && userMenu && !userMenuContainer.contains(e.target)) {
+				userMenu.classList.remove('active');
+			}
+		});
+
+		// Update cart count
+		function updateCartCount() {
+			const count = cart.reduce((sum, item) => sum + (item.quantity || 1), 0);
+			const el = document.getElementById('cart-count');
+			if (el) el.textContent = count;
+		}
+
+		// Display products
+		function displayProducts(filter = 'all', searchTerm = '') {
+			console.log('displayProducts called', { filter, searchTerm, productsCount: (products||[]).length });
+			const grid = document.getElementById('products-grid');
+			let filtered = products;
+
+			if (filter !== 'all') {
+				filtered = products.filter(p => p.category === filter);
+			}
+
+			// Ensure each product has an `id` and normalized `category`
+			function normalizeCategory(cat){
+				if(!cat) return '';
+				cat = cat.toString().toLowerCase();
+				if(cat.includes('cpu') || cat.includes('processor')) return 'cpu';
+				if(cat.includes('gpu') || cat.includes('graphics') || cat.includes('video')) return 'gpu';
+				if(cat.includes('ram') || cat.includes('memory')) return 'ram';
+				if(cat.includes('storage') || cat.includes('ssd') || cat.includes('hdd')) return 'storage';
+				return cat;
+			}
+
+			function ensureProductIds(list){
+				if(!Array.isArray(list)) return list;
+
+				function inferCategoryFromSpecs(specs){
+					if(!specs) return '';
+					for(const s of specs){
+						const t = (s||'').toString().toLowerCase();
+						if(t.includes('ghz') || t.includes('core') || t.includes('threads') || t.includes('processor')) return 'cpu';
+						if(t.includes('gddr') || t.includes('rtx') || t.includes('radeon') || t.includes('graphics') || t.includes('gpu')) return 'gpu';
+						if(t.match(/\b\d+gb\b/) && (t.includes('ddr') || t.includes('mhz') || t.includes('memory') || t.includes('ram'))) return 'ram';
+						if(t.includes('nvme') || t.includes('ssd') || t.includes('hdd') || t.includes('storage')) return 'storage';
+					}
+					return '';
+				}
+
+				for(let i=0;i<list.length;i++){
+					let p = list[i];
+					if(!p) continue;
+
+					// handle array categories
+					let rawCat = p.category || p.type || p.cat || '';
+					if(Array.isArray(rawCat)){
+						for(const c of rawCat){
+							const nc = normalizeCategory(c||'');
+							if(nc) { p.category = nc; break; }
+						}
+					} else {
+						p.category = normalizeCategory(rawCat);
+					}
+
+					// infer from specs if still empty
+					if(!p.category || p.category === ''){
+						p.category = inferCategoryFromSpecs(p.specs || []);
+					}
+
+					// infer from name
+					if(!p.category || p.category === ''){
+						const name = (p.name||'').toString().toLowerCase();
+						if(name.includes('ryzen') || name.includes('intel') || name.includes('processor') || name.includes('cpu')) p.category = 'cpu';
+						if(name.includes('geforce') || name.includes('radeon') || name.includes('gtx') || name.includes('rtx') || name.includes('gpu')) p.category = 'gpu';
+						if(name.includes('ram') || name.match(/\b\d+gb\b/)) p.category = 'ram';
+						if(name.includes('ssd') || name.includes('nvme') || name.includes('hdd')) p.category = 'storage';
+					}
+
+					// ensure id
+					if(!p.id){
+						const base = p.category || 'prod';
+						const slug = (p.name||base).toString().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'');
+						p.id = `${base}-${slug || i}-${String(Math.random()).slice(2,6)}`;
+					}
+				}
+				return list;
+			}
+
+			if (searchTerm) {
+				filtered = filtered.filter(p => 
+					p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+					p.specs.some(s => s.toLowerCase().includes(searchTerm.toLowerCase()))
+				);
+			}
+
+			grid.innerHTML = filtered.map(product => {
+				if(!product || !product.category) console.warn('product missing category', product);
+			const badgeText = product.badge === 'stock' ? 'In Stock' : 
+							  product.badge === 'limited' ? 'Limited Stock' : 
+							  'SALE';				return `
+					<div class="product-card" onclick="viewProduct('${product.id}')">
+						<img src="${product.image}" alt="${product.name}" class="product-image">
+						<div class="product-info">
+							<span class="product-badge ${product.badge}">${badgeText}</span>
+							<h3 class="product-name">${product.name}</h3>
+							<div class="product-specs">
+								${product.specs.slice(0, 3).map(spec => `• ${spec}`).join('<br>')}
+							</div>
+							<div class="product-rating">
+								<span class="stars">${'⭐'.repeat(Math.floor(product.rating))}</span>
+								<span class="rating-count">${product.rating} (${product.reviewCount} reviews)</span>
+							</div>
+							<div class="product-price-section">
+								${product.oldPrice ? `<div class="old-price">${product.oldPrice} RON</div>` : ''}
+								<div class="product-price">${product.price} RON</div>
+							<div class="product-actions">
+								<button class="btn-wishlist ${isInWishlist(product.id) ? 'in-wishlist' : ''}" onclick="event.stopPropagation(); toggleWishlist('${product.id}')" title="Add to favorites">
+									⭐
+								</button>
+								<button class="btn-add-cart" onclick="event.stopPropagation(); addToCart('${product.id}')">
+									Add to Cart
+								</button>
+								<button class="btn-view" onclick="viewProduct('${product.id}')">
+									Details
+								</button>
+								</div>
+							</div>
+						</div>
+					</div>
+				`;
+			}).join('');
+
+			if (filtered.length === 0) {
+				grid.innerHTML = `
+					<div style="grid-column: 1/-1; text-align: center; padding: 60px 20px; color: #94a3b8;">
+						<div style="font-size: 3rem; margin-bottom: 20px;">😕</div>
+						<h3>No products found</h3>
+						<p>Try a different search term or category</p>
+					</div>
+				`;
+			}
+		}
+
+		// Add to cart
+		async function addToCart(productId) {
+			const product = products.find(p => String(p.id) === String(productId));
+			if (!product) return;
+			try {
+				cart = await CartAPI.add(productId, 1);
+				// re-enrich if lean
+				if (cart.length && !cart[0]?.name) cart = await CartAPI.get();
+				updateCartCount();
+				// Visual feedback
+				const btn = event.target;
+				const originalText = btn.textContent;
+				btn.textContent = '✓ Added!';
+				btn.style.background = '#10b981';
+				setTimeout(() => { btn.textContent = originalText; btn.style.background = '#667eea'; }, 1500);
+			} catch(e) { console.error('addToCart error', e); }
+		}
+
+		// View product details
+		function viewProduct(productId) {
+			window.location.href = `../store/product.html?id=${productId}`;
+		}
+
+		// Wishlist functions
+		function isInWishlist(productId) {
+			return wishlistIds.has(String(productId));
+		}
+
+		async function toggleWishlist(productId) {
+			try {
+				if (wishlistIds.has(String(productId))) {
+					await WishlistAPI.remove(productId);
+					wishlistIds.delete(String(productId));
+				} else {
+					await WishlistAPI.add(productId);
+					wishlistIds.add(String(productId));
+				}
+				updateWishlistCount();
+				displayProducts(currentCategory, document.getElementById('search-input').value);
+			} catch(e) { console.error('toggleWishlist error', e); }
+		}
+
+		// Update wishlist count
+		function updateWishlistCount() {
+			const el = document.getElementById('wishlist-count');
+			if (el) el.textContent = wishlistIds.size;
+		}
+
+	// Helpers: normalize category and ensure product ids (global scope)
+	function normalizeCategory(cat){
+		if(!cat) return '';
+		cat = cat.toString().toLowerCase();
+		if(cat.includes('cpu') || cat.includes('processor')) return 'cpu';
+		if(cat.includes('gpu') || cat.includes('graphics') || cat.includes('video')) return 'gpu';
+		if(cat.includes('ram') || cat.includes('memory')) return 'ram';
+		if(cat.includes('storage') || cat.includes('ssd') || cat.includes('hdd')) return 'storage';
+		if(cat.includes('motherboard') || cat.includes('mobo') || cat.includes('mb')) return 'motherboard';
+		return cat;
+	}
+
+	function ensureProductIds(list){
+		if(!Array.isArray(list)) return list;
+
+		function inferCategoryFromSpecs(specs){
+			if(!specs) return '';
+			for(const s of specs){
+				const t = (s||'').toString().toLowerCase();
+				if(t.includes('ghz') || t.includes('core') || t.includes('threads') || t.includes('processor')) return 'cpu';
+				if(t.includes('gddr') || t.includes('rtx') || t.includes('radeon') || t.includes('graphics') || t.includes('gpu')) return 'gpu';
+				if(t.match(/\b\d+gb\b/) && (t.includes('ddr') || t.includes('mhz') || t.includes('memory') || t.includes('ram'))) return 'ram';
+				if(t.includes('nvme') || t.includes('ssd') || t.includes('hdd') || t.includes('storage')) return 'storage';
+				if(t.includes('socket') || t.includes('atx') || t.includes('micro-atx') || t.includes('mobo') || t.includes('motherboard')) return 'motherboard';
+			}
+			return '';
+		}
+
+		for(let i=0;i<list.length;i++){
+			let p = list[i];
+			if(!p) continue;
+
+			// handle array categories
+			let rawCat = p.category || p.type || p.cat || '';
+			if(Array.isArray(rawCat)){
+				for(const c of rawCat){
+					const nc = normalizeCategory(c||'');
+					if(nc) { p.category = nc; break; }
+				}
+			} else {
+				p.category = normalizeCategory(rawCat);
+			}
+
+			// infer from specs if still empty
+			if(!p.category || p.category === ''){
+				p.category = inferCategoryFromSpecs(p.specs || []);
+			}
+
+			// infer from name
+			if(!p.category || p.category === ''){
+				const name = (p.name||'').toString().toLowerCase();
+				if(name.includes('ryzen') || name.includes('intel') || name.includes('processor') || name.includes('cpu')) p.category = 'cpu';
+				if(name.includes('geforce') || name.includes('radeon') || name.includes('gtx') || name.includes('rtx') || name.includes('gpu')) p.category = 'gpu';
+				if(name.includes('ram') || name.match(/\b\d+gb\b/)) p.category = 'ram';
+				if(name.includes('ssd') || name.includes('nvme') || name.includes('hdd')) p.category = 'storage';
+				if(name.includes('motherboard') || name.includes('mobo') || name.includes('asus') && name.includes('rog') || name.includes('b550') || name.includes('z690')) p.category = 'motherboard';
+			}
+
+			// ensure id
+			if(!p.id){
+				const base = p.category || 'prod';
+				const slug = (p.name||base).toString().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'');
+				p.id = `${base}-${slug || i}-${String(Math.random()).slice(2,6)}`;
+			}
+		}
+		return list;
+	}
+
+		// Category filter
+		document.querySelectorAll('.category-btn').forEach(btn => {
+			btn.addEventListener('click', function() {
+				document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+				this.classList.add('active');
+				currentCategory = this.dataset.category;
+				displayProducts(currentCategory, document.getElementById('search-input').value);
+			});
+		});
+
+		// Initialize when DOM is ready
+		function initializePage() {
+			// Check authentication status and update UI
+			checkAuth();
+			
+			// Update counters
+			updateCartCount();
+			updateWishlistCount();
+
+			// Try to load products from localStorage `allProducts` first (developer/designer flow)
+			try{
+				const stored = localStorage.getItem('allProducts');
+				if(stored){
+					products = ensureProductIds(JSON.parse(stored));
+					console.log('Loaded products from localStorage.allProducts', products.length);
+					displayProducts(currentCategory, document.getElementById('search-input') ? document.getElementById('search-input').value : '');
+				} else {
+					// Load from API if no local copy
+					loadProductsFromDatabase();
+				}
+			}catch(e){
+				console.error('load from localStorage failed', e);
+				loadProductsFromDatabase();
+			}
+			
+			// Search functionality
+			const searchInput = document.getElementById('search-input');
+			if (searchInput) {
+				searchInput.addEventListener('input', function(e) {
+					displayProducts(currentCategory, e.target.value);
+				});
+			}
+		}
+
+		// Run initialization
+		if (document.readyState === 'loading') {
+			document.addEventListener('DOMContentLoaded', initializePage);
+		} else {
+			// DOM already loaded
+			initializePage();
+		}
+		
+		// Load products from MySQL database
+		async function loadProductsFromDatabase() {
+			try {
+				const response = await fetch('../api/get-products.php');
+				const data = await response.json();
+				
+				if (data.error) {
+					console.error('Error loading products:', data.error);
+					return;
+				}
+				
+				products = data || [];
+				products = ensureProductIds(products);
+				// Persist canonical list for development/testing
+				try{ localStorage.setItem('allProducts', JSON.stringify(products)); }catch(e){}
+                    if (!products || products.length === 0) {
+                    	console.warn('API returned no products — using local fallback');
+                    	products = [
+						{ id: 'cpu-5600x', name: 'Ryzen 5 5600X', category: 'cpu', specs: ['6 cores','3.7 GHz'], rating: 4.6, reviewCount: 120, price: 799, image: 'images/RYZENCPU.png', badge: 'stock' },
+						{ id: 'gpu-3070', name: 'GeForce RTX 3070', category: 'gpu', specs: ['8GB GDDR6','Ray Tracing'], rating: 4.7, reviewCount: 85, price: 2499, image: 'images/RTX.png', badge: 'limited' },
+						{ id: 'ram-corsair-16', name: 'Corsair Vengeance 16GB', category: 'ram', specs: ['16GB (2x8)','3200MHz'], rating: 4.5, reviewCount: 60, price: 299, image: 'images/RAM.png', badge: 'stock' },
+						{ id: 'storage-970evo', name: 'Samsung 970 EVO 1TB', category: 'storage', specs: ['1TB NVMe','3500MB/s'], rating: 4.8, reviewCount: 200, price: 599, image: 'images/SSDM2.png', badge: 'stock' },
+						{ id: 'mb-b550f', name: 'ASUS ROG Strix B550-F Gaming', category: 'motherboard', specs: ['AM4','ATX','PCIe 4.0'], rating: 4.6, reviewCount: 48, price: 899, image: 'images/MOBO.png', badge: 'stock' },
+						{ id: '1', name: 'Intel Core i9-13900K', category: 'processors', price: 2899.99, oldPrice: 3199.99, image: 'images/intel-i9-13900k.jpg', badge: 'Sale', rating: 4.8, reviewCount: 156, specs: ['24-Core Processor','5.8 GHz Max Turbo'] },
+						{ id: '2', name: 'AMD Ryzen 7 7800X3D', category: 'processors', price: 2199.99, image: 'images/RYZENCPU.png', badge: 'Gaming', rating: 4.9, reviewCount: 203, specs: ['8-Core Gaming Processor','3D V-Cache'] },
+						{ id: '3', name: 'Intel Core i5-13600K', category: 'processors', price: 1499.99, oldPrice: 1699.99, image: 'images/intel-i5-13600k.jpg', badge: 'Popular', rating: 4.7, reviewCount: 189, specs: ['14-Core Processor','Great Price/Performance'] },
+						{ id: '4', name: 'AMD Ryzen 5 7600X', category: 'processors', price: 1099.99, image: 'images/RYZENCPU.png', badge: 'Value', rating: 4.6, reviewCount: 145, specs: ['6-Core Processor','Excellent for Gaming'] },
+						{ id: '5', name: 'Intel Core i7-13700K', category: 'processors', price: 1999.99, oldPrice: 2299.99, image: 'images/intel-i7-13700k.jpg', badge: 'Sale', rating: 4.8, reviewCount: 167, specs: ['16-Core Processor','All-Around Performance'] },
+						{ id: '6', name: 'AMD Radeon RX 7900 XTX', category: 'graphics-cards', price: 4799.99, image: 'images/RTX.png', badge: 'New', rating: 4.7, reviewCount: 134, specs: ['24GB GDDR6','4K Gaming Beast'] },
+						{ id: '7', name: 'NVIDIA RTX 4070 Ti', category: 'graphics-cards', price: 3999.99, oldPrice: 4299.99, image: 'images/RTX.png', badge: 'Sale', rating: 4.8, reviewCount: 198, specs: ['12GB GDDR6X','DLSS 3 Support'] },
+						{ id: '8', name: 'AMD Radeon RX 7800 XT', category: 'graphics-cards', price: 2699.99, image: 'images/RTX.png', badge: 'Popular', rating: 4.7, reviewCount: 176, specs: ['16GB GDDR6','1440p Champion'] },
+						{ id: '9', name: 'NVIDIA RTX 4060 Ti', category: 'graphics-cards', price: 2199.99, oldPrice: 2399.99, image: 'images/RTX.png', badge: 'Value', rating: 4.5, reviewCount: 211, specs: ['8GB GDDR6','1080p/1440p Gaming'] },
+						{ id: '10', name: 'AMD Radeon RX 7600', category: 'graphics-cards', price: 1499.99, image: 'images/RTX.png', badge: 'Budget', rating: 4.6, reviewCount: 158, specs: ['8GB GDDR6','Entry-Level 1080p'] },
+						{ id: '11', name: 'ASUS ROG Strix Z790-E Gaming', category: 'motherboards', price: 2299.99, image: 'images/MOBO.png', badge: 'Premium', rating: 4.9, reviewCount: 142, specs: ['Intel Z790','DDR5','PCIe 5.0'] },
+						{ id: '12', name: 'MSI MAG B650 Tomahawk WiFi', category: 'motherboards', price: 1099.99, oldPrice: 1299.99, image: 'images/MOBO.png', badge: 'Sale', rating: 4.7, reviewCount: 187, specs: ['AMD B650','DDR5','Great Value'] },
+						{ id: '13', name: 'Gigabyte B760 AORUS Elite AX', category: 'motherboards', price: 899.99, image: 'images/MOBO.png', badge: 'Popular', rating: 4.6, reviewCount: 156, specs: ['Intel B760','WiFi','Solid Build'] },
+						{ id: '14', name: 'ASRock X670E Taichi', category: 'motherboards', price: 2599.99, image: 'images/MOBO.png', badge: 'Enthusiast', rating: 4.8, reviewCount: 98, specs: ['AMD X670E','Flagship Features'] },
+						{ id: '15', name: 'ASUS TUF Gaming B760M-Plus WiFi', category: 'motherboards', price: 749.99, oldPrice: 849.99, image: 'images/MOBO.png', badge: 'Compact', rating: 4.7, reviewCount: 173, specs: ['Micro-ATX','WiFi','TUF Quality'] },
+						{ id: '16', name: 'G.SKILL Trident Z5 RGB 32GB DDR5-6400', category: 'memory', price: 799.99, image: 'images/RAM.png', badge: 'Performance', rating: 4.8, reviewCount: 167, specs: ['32GB (2x16GB)','DDR5-6400'] },
+						{ id: '17', name: 'Corsair Vengeance DDR5 64GB 5600MHz', category: 'memory', price: 1299.99, oldPrice: 1499.99, image: 'images/RAM.png', badge: 'Sale', rating: 4.7, reviewCount: 143, specs: ['64GB (2x32GB)','DDR5-5600'] },
+						{ id: '18', name: 'Kingston FURY Beast 16GB DDR5-5200', category: 'memory', price: 399.99, image: 'images/RAM.png', badge: 'Budget', rating: 4.6, reviewCount: 201, specs: ['16GB (2x8GB)','DDR5-5200'] },
+						{ id: '19', name: 'Crucial DDR5 48GB 5600MHz', category: 'memory', price: 949.99, image: 'images/RAM.png', badge: 'Value', rating: 4.5, reviewCount: 124, specs: ['48GB (2x24GB)','DDR5-5600'] },
+						{ id: '20', name: 'TeamGroup T-Force Delta RGB 32GB DDR5-6000', category: 'memory', price: 599.99, image: 'images/RAM.png', badge: 'Performance', rating: 4.6, reviewCount: 120, specs: ['32GB (2x16GB)','DDR5-6000'] }
+					];
+						products = ensureProductIds(products);
+						try{ localStorage.setItem('allProducts', JSON.stringify(products)); }catch(e){}
+				}
+				displayProducts(currentCategory, document.getElementById('search-input') ? document.getElementById('search-input').value : '');
+			} catch (error) {
+				console.error('Failed to load products:', error);
+				// Fallback on network/error
+				products = [
+					{ id: 'cpu-5600x', name: 'Ryzen 5 5600X', category: 'cpu', specs: ['6 cores','3.7 GHz'], rating: 4.6, reviewCount: 120, price: 799, image: 'images/RYZENCPU.png', badge: 'stock' },
+					{ id: 'gpu-3070', name: 'GeForce RTX 3070', category: 'gpu', specs: ['8GB GDDR6','Ray Tracing'], rating: 4.7, reviewCount: 85, price: 2499, image: 'images/RTX.png', badge: 'limited' },
+					{ id: 'ram-corsair-16', name: 'Corsair Vengeance 16GB', category: 'ram', specs: ['16GB (2x8)','3200MHz'], rating: 4.5, reviewCount: 60, price: 299, image: 'images/RAM.png', badge: 'stock' },
+					{ id: 'storage-970evo', name: 'Samsung 970 EVO 1TB', category: 'storage', specs: ['1TB NVMe','3500MB/s'], rating: 4.8, reviewCount: 200, price: 599, image: 'images/SSDM2.png', badge: 'stock' },
+					{ id: 'mb-b550f', name: 'ASUS ROG Strix B550-F Gaming', category: 'motherboard', specs: ['AM4','ATX','PCIe 4.0'], rating: 4.6, reviewCount: 48, price: 899, image: 'images/MOBO.png', badge: 'stock' },
+					{ id: '1', name: 'Intel Core i9-13900K', category: 'processors', price: 2899.99, oldPrice: 3199.99, image: 'images/intel-i9-13900k.jpg', badge: 'Sale', rating: 4.8, reviewCount: 156, specs: ['24-Core Processor','5.8 GHz Max Turbo'] },
+					{ id: '2', name: 'AMD Ryzen 7 7800X3D', category: 'processors', price: 2199.99, image: 'images/RYZENCPU.png', badge: 'Gaming', rating: 4.9, reviewCount: 203, specs: ['8-Core Gaming Processor','3D V-Cache'] },
+					{ id: '3', name: 'Intel Core i5-13600K', category: 'processors', price: 1499.99, oldPrice: 1699.99, image: 'images/intel-i5-13600k.jpg', badge: 'Popular', rating: 4.7, reviewCount: 189, specs: ['14-Core Processor','Great Price/Performance'] },
+					{ id: '4', name: 'AMD Ryzen 5 7600X', category: 'processors', price: 1099.99, image: 'images/RYZENCPU.png', badge: 'Value', rating: 4.6, reviewCount: 145, specs: ['6-Core Processor','Excellent for Gaming'] },
+					{ id: '5', name: 'Intel Core i7-13700K', category: 'processors', price: 1999.99, oldPrice: 2299.99, image: 'images/intel-i7-13700k.jpg', badge: 'Sale', rating: 4.8, reviewCount: 167, specs: ['16-Core Processor','All-Around Performance'] },
+						{ id: '6', name: 'AMD Radeon RX 7900 XTX', category: 'graphics-cards', price: 4799.99, image: 'images/RTX.png', badge: 'New', rating: 4.7, reviewCount: 134, specs: ['24GB GDDR6','4K Gaming Beast'] },
+						{ id: '7', name: 'NVIDIA RTX 4070 Ti', category: 'graphics-cards', price: 3999.99, oldPrice: 4299.99, image: 'images/RTX.png', badge: 'Sale', rating: 4.8, reviewCount: 198, specs: ['12GB GDDR6X','DLSS 3 Support'] },
+						{ id: '8', name: 'AMD Radeon RX 7800 XT', category: 'graphics-cards', price: 2699.99, image: 'images/RTX.png', badge: 'Popular', rating: 4.7, reviewCount: 176, specs: ['16GB GDDR6','1440p Champion'] },
+						{ id: '9', name: 'NVIDIA RTX 4060 Ti', category: 'graphics-cards', price: 2199.99, oldPrice: 2399.99, image: 'images/RTX.png', badge: 'Value', rating: 4.5, reviewCount: 211, specs: ['8GB GDDR6','1080p/1440p Gaming'] },
+						{ id: '10', name: 'AMD Radeon RX 7600', category: 'graphics-cards', price: 1499.99, image: 'images/RTX.png', badge: 'Budget', rating: 4.6, reviewCount: 158, specs: ['8GB GDDR6','Entry-Level 1080p'] },
+						{ id: '11', name: 'ASUS ROG Strix Z790-E Gaming', category: 'motherboards', price: 2299.99, image: 'images/MOBO.png', badge: 'Premium', rating: 4.9, reviewCount: 142, specs: ['Intel Z790','DDR5','PCIe 5.0'] },
+						{ id: '12', name: 'MSI MAG B650 Tomahawk WiFi', category: 'motherboards', price: 1099.99, oldPrice: 1299.99, image: 'images/MOBO.png', badge: 'Sale', rating: 4.7, reviewCount: 187, specs: ['AMD B650','DDR5','Great Value'] },
+						{ id: '13', name: 'Gigabyte B760 AORUS Elite AX', category: 'motherboards', price: 899.99, image: 'images/MOBO.png', badge: 'Popular', rating: 4.6, reviewCount: 156, specs: ['Intel B760','WiFi','Solid Build'] },
+						{ id: '14', name: 'ASRock X670E Taichi', category: 'motherboards', price: 2599.99, image: 'images/MOBO.png', badge: 'Enthusiast', rating: 4.8, reviewCount: 98, specs: ['AMD X670E','Flagship Features'] },
+						{ id: '15', name: 'ASUS TUF Gaming B760M-Plus WiFi', category: 'motherboards', price: 749.99, oldPrice: 849.99, image: 'images/MOBO.png', badge: 'Compact', rating: 4.7, reviewCount: 173, specs: ['Micro-ATX','WiFi','TUF Quality'] },
+					{ id: '16', name: 'G.SKILL Trident Z5 RGB 32GB DDR5-6400', category: 'memory', price: 799.99, image: 'images/RAM.png', badge: 'Performance', rating: 4.8, reviewCount: 167, specs: ['32GB (2x16GB)','DDR5-6400'] },
+					{ id: '17', name: 'Corsair Vengeance DDR5 64GB 5600MHz', category: 'memory', price: 1299.99, oldPrice: 1499.99, image: 'images/RAM.png', badge: 'Sale', rating: 4.7, reviewCount: 143, specs: ['64GB (2x32GB)','DDR5-5600'] },
+					{ id: '18', name: 'Kingston FURY Beast 16GB DDR5-5200', category: 'memory', price: 399.99, image: 'images/RAM.png', badge: 'Budget', rating: 4.6, reviewCount: 201, specs: ['16GB (2x8GB)','DDR5-5200'] },
+					{ id: '19', name: 'Crucial DDR5 48GB 5600MHz', category: 'memory', price: 949.99, image: 'images/RAM.png', badge: 'Value', rating: 4.5, reviewCount: 124, specs: ['48GB (2x24GB)','DDR5-5600'] },
+					{ id: '20', name: 'TeamGroup T-Force Delta RGB 32GB DDR5-6000', category: 'memory', price: 599.99, image: 'images/RAM.png', badge: 'Performance', rating: 4.6, reviewCount: 120, specs: ['32GB (2x16GB)','DDR5-6000'] }
+				];
+				products = ensureProductIds(products);
+				displayProducts(currentCategory, document.getElementById('search-input') ? document.getElementById('search-input').value : '');
+			}
+		}
+	</script>
+
+<footer class="site-footer">
+	<div class="footer-content">
+		<div class="container">
+			<!-- Newsletter Subscription -->
+			<section class="footer-section footer-newsletter">
+				<h3>Subscribe to Our Newsletter</h3>
+				<p>Get the latest tech updates, exclusive deals, and build recommendations delivered to your inbox.</p>
+				<form class="newsletter-form" id="newsletter-form">
+					<input type="email" placeholder="Enter your email" required aria-label="Email subscription">
+					<button type="submit" class="cta">Subscribe</button>
+				</form>
+			</section>
+
+			<!-- Main Footer Grid -->
+			<div class="footer-grid">
+				<!-- Quick Links -->
+				<div class="footer-section">
+					<h4>Products</h4>
+					<ul class="footer-links">
+						<li><a href="../builder/pcbuilder.html">PC Builder</a></li>
+						<li><a href="../store/store.html">Store</a></li>
+						<li><a href="../pages/assistant.html">27/7 assistant</a></li>
+						<li><a href="#">Components</a></li>
+						<li><a href="#">Gaming Rigs</a></li>
+					</ul>
+				</div>
+
+				<!-- Company Info -->
+				<div class="footer-section">
+					<h4>Company</h4>
+					<ul class="footer-links">
+						<li><a href="../pages/about.html">About Us</a></li>
+						<li><a href="#">Blog</a></li>
+						<li><a href="#">Careers</a></li>
+						<li><a href="#">Press</a></li>
+						<li><a href="#">Events</a></li>
+					</ul>
+				</div>
+
+				<!-- Support -->
+				<div class="footer-section">
+					<h4>Support</h4>
+					<ul class="footer-links">
+						<li><a href="../pages/contact.html">Contact Us</a></li>
+						<li><a href="#">Help Center</a></li>
+						<li><a href="#">Shipping Info</a></li>
+						<li><a href="#">Warranty</a></li>
+						<li><a href="#">Returns</a></li>
+					</ul>
+				</div>
+
+				<!-- Follow Us -->
+				<div class="footer-section">
+					<h4>Follow Us</h4>
+					<div class="social-links">
+						<a href="#" title="Facebook" aria-label="Facebook">
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+						</a>
+						<a href="#" title="Twitter" aria-label="Twitter">
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M23.953 4.57a10 10 0 002.856-3.215 10 10 0 01-2.836.756 4.958 4.958 0 002.165-2.724c-.951.564-2.005.974-3.127 1.195a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417a9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/></svg>
+						</a>
+						<a href="#" title="Instagram" aria-label="Instagram">
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><rect x="2" y="2" width="20" height="20" rx="5" ry="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 11.37A4 4 0 1112.63 8A4 4 0 0116 11.37z" fill="currentColor"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor"/></svg>
+						</a>
+						<a href="#" title="LinkedIn" aria-label="LinkedIn">
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/></svg>
+						</a>
+						<a href="#" title="YouTube" aria-label="YouTube">
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+						</a>
+					</div>
+				</div>
+			</div>
+
+			<!-- Bottom Footer -->
+			<div class="footer-bottom">
+				<div class="footer-bottom-left">
+					<p>&copy; <span id="year"></span> PcLab. All rights reserved.</p>
+				</div>
+				<div class="footer-bottom-right">
+					<a href="#">Privacy Policy</a>
+					<a href="#">Terms of Service</a>
+					<a href="#">Cookie Settings</a>
+				</div>
+			</div>
+		</div>
+	</div>
+</footer>
+
+<script src="../js/scroll-animations.js"></script>
+</body>
+</html>
+

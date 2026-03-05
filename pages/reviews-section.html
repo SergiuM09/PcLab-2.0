@@ -1,0 +1,121 @@
+<!--
+╔════════════════════════════════════════════════════════════════════════╗
+║          REVIEWS-SECTION.HTML - CUSTOMER REVIEWS COMPONENT          ║
+║                    PcLab PC Building Platform                         ║
+╠════════════════════════════════════════════════════════════════════════╣
+║  PURPOSE: Reusable customer reviews section/component showing         ║
+║  testimonials and providing review submission form. Designed to be    ║
+║  included in various pages (MainPage, product pages, etc.).           ║
+║                                                                         ║
+║  FEATURES:                                                             ║
+║  • Sample review cards with star ratings                              ║
+║  • Verified purchase badges                                           ║
+║  • Review submission form (name, rating, review text)                 ║
+║  • Grid layout for responsive review display                          ║
+║                                                                         ║
+║  SAMPLE REVIEWS:                                                       ║
+║  - "Fast and reliable delivery" - John D. (5.0 stars)                ║
+║  - "Outstanding PC build quality" - Sarah M. (5.0 stars)             ║
+║  - "Repair service is incredibly fast" - Mike T. (4.5 stars)         ║
+║  - "Best gaming performance upgrade" - Alex K. (5.0 stars)           ║
+║                                                                         ║
+║  FORM: Allows users to submit their own reviews with star rating     ║
+║  selection (1-5 stars) and text feedback.                             ║
+║                                                                         ║
+║  USAGE: Can be embedded as a standalone section or included in       ║
+║  other pages via iframe/include. Builds social proof and trust.       ║
+║                                                                         ║
+╚════════════════════════════════════════════════════════════════════════╝
+-->
+<!-- Reviews Section -->
+<section class="reviews container">
+	<h2>Customer Reviews</h2>
+	<p class="muted">Real feedback from verified customers about delivery speed, PC build quality, and repair service.</p>
+
+	<!-- Sample Reviews -->
+	<div class="reviews-list">
+		<article class="review-card">
+			<div class="review-header">
+				<div class="review-info">
+					<h4>Fast and reliable delivery</h4>
+					<p class="review-author">John D. - Verified Purchase</p>
+				</div>
+				<div class="review-stars">????? 5.0</div>
+			</div>
+			<p class="review-text">Ordered a custom PC build on Monday, received it by Wednesday. Packaging was excellent, PC runs like a dream. Highly recommend PcLab!</p>
+		</article>
+
+		<article class="review-card">
+			<div class="review-header">
+				<div class="review-info">
+					<h4>Outstanding PC build quality</h4>
+					<p class="review-author">Sarah M. - Verified Purchase</p>
+				</div>
+				<div class="review-stars">????? 5.0</div>
+			</div>
+			<p class="review-text">The white AIO build I ordered is absolutely stunning. Cable management is perfect, temperatures are stable, and it looks incredible on my desk.</p>
+		</article>
+
+		<article class="review-card">
+			<div class="review-header">
+				<div class="review-info">
+					<h4>Repair service is incredibly fast</h4>
+					<p class="review-author">Mike T. - Verified Purchase</p>
+				</div>
+				<div class="review-stars">????? 4.5</div>
+			</div>
+			<p class="review-text">Brought my laptop in on Friday morning, was fixed and ready for pickup by Saturday. Technician explained everything. Great service!</p>
+		</article>
+
+		<article class="review-card">
+			<div class="review-header">
+				<div class="review-info">
+					<h4>Best gaming performance upgrade</h4>
+					<p class="review-author">Alex K. - Verified Purchase</p>
+				</div>
+				<div class="review-stars">????? 5.0</div>
+			</div>
+			<p class="review-text">Got the Ultimate Gaming Rig. FPS improvement is insane. Streams smoothly on Twitch now. Best investment ever made.</p>
+		</article>
+	</div>
+
+	<!-- Review Form -->
+	<div class="review-form-container">
+		<h3>Share Your Experience</h3>
+		<form id="review-form" class="review-form">
+			<div class="form-group">
+				<label for="reviewer-name">Your Name</label>
+				<input type="text" id="reviewer-name" name="name" required>
+			</div>
+
+			<div class="form-group">
+				<label for="review-rating">Rating</label>
+				<div class="star-input">
+					<input type="radio" id="star5" name="rating" value="5">
+					<label for="star5" class="star-label">????? 5</label>
+
+					<input type="radio" id="star4" name="rating" value="4">
+					<label for="star4" class="star-label">????? 4</label>
+
+					<input type="radio" id="star3" name="rating" value="3">
+					<label for="star3" class="star-label">????? 3</label>
+
+					<input type="radio" id="star2" name="rating" value="2">
+					<label for="star2" class="star-label">????? 2</label>
+
+					<input type="radio" id="star1" name="rating" value="1">
+					<label for="star1" class="star-label">????? 1</label>
+				</div>
+			</div>
+
+			<div class="form-group">
+				<label for="review-text">Your Review</label>
+				<textarea id="review-text" name="text" rows="4" placeholder="Tell us about your experience..." required></textarea>
+			</div>
+
+			<button type="submit" class="cta">Submit Review</button>
+		</form>
+	</div>
+</section>
+
+

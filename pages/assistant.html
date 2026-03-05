@@ -1,0 +1,865 @@
+<!--
+╔════════════════════════════════════════════════════════════════════════╗
+║            ASSISTANT.HTML - AI CHATBOT ASSISTANT PAGE                ║
+║                    PcLab PC Building Platform                         ║
+╠════════════════════════════════════════════════════════════════════════╣
+║  PURPOSE: AI-powered chatbot for real-time tech support, component    ║
+║  recommendations, and PC building assistance. Construction-themed     ║
+║  design with yellow/black color scheme.                               ║
+║                                                                         ║
+║  KEY FEATURES:                                                         ║
+║  • Category-based problem navigation (Hardware, Software, Assembly,   ║
+║    Performance, Troubleshooting, General)                             ║
+║  • Interactive problem cards with hover effects                       ║
+║  • Chat interface with AI responses                                   ║
+║  • Contact form for detailed inquiries                                ║
+║  • Construction theme with hazard stripes and warning aesthetics      ║
+║                                                                         ║
+║  DESIGN THEME:                                                         ║
+║  - Construction site aesthetic (black #ffcc00 yellow)                ║
+║  - Diagonal stripe patterns for backgrounds                           ║
+║  - Angular/industrial card designs                                    ║
+║  - Warning icon style indicators                                      ║
+║  - Hazard tape style borders                                          ║
+║                                                                         ║
+║  PROBLEM CATEGORIES:                                                   ║
+║  1. 🗥️ Hardware Issues - Component problems                          ║
+║  2. 💻 Software Setup - OS and driver installation                    ║
+║  3. 🔧 PC Assembly - Building and installation help                   ║
+║  4. ⚡ Performance - Optimization and benchmarking                      ║
+║  5. 🛰️ Troubleshooting - Diagnosing and fixing issues                 ║
+║  6. 💬 General Questions - Product info and recommendations          ║
+║                                                                         ║
+║  INTERACTION FLOW:                                                     ║
+║  1. User selects problem category                                     ║
+║  2. Chat interface opens with context-aware greeting                  ║
+║  3. User describes issue or question                                  ║
+║  4. AI provides instant response with solutions                       ║
+║  5. User can escalate to contact form for complex issues             ║
+║                                                                         ║
+║  TECH STACK: Likely uses Gemini AI API or similar chatbot backend   ║
+║  for natural language processing and response generation.             ║
+║                                                                         ║
+╚════════════════════════════════════════════════════════════════════════╝
+-->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Tech Assistant — PcLab</title>
+  <link rel="stylesheet" href="../css/styles.css">
+<link rel="stylesheet" href="../css/hero.css">
+<link rel="stylesheet" href="../css/footer.css">
+<style>
+  /* Assistant Page Specific Styles - Construction/Industrial Theme */
+  
+  /* Force construction-themed gray background - NO WHITE */
+  html {
+    background: #2a2a2a !important;
+    min-height: 100%;
+  }
+  
+  body {
+    background: #2a2a2a !important;
+  }
+  
+  main {
+    background: #2a2a2a !important;
+  }
+  
+  /* Diagonal Stripe Pattern */
+  .assistant-hero {
+    background: 
+      repeating-linear-gradient(
+        45deg,
+        #1a1a1a 0px,
+        #1a1a1a 40px,
+        #ffcc00 40px,
+        #ffcc00 80px
+      );
+    padding: 4rem 1rem;
+    text-align: center;
+    color: #000;
+    border-radius: 0;
+    margin: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .assistant-hero::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 204, 0, 0.15);
+    pointer-events: none;
+  }
+  
+  .assistant-hero .hero-content {
+    position: relative;
+    z-index: 2;
+    background: rgba(0, 0, 0, 0.85);
+    padding: 3rem 2rem;
+    border-radius: 0;
+    border-left: 8px solid #ffcc00;
+    border-right: 8px solid #ffcc00;
+    max-width: 900px;
+    margin: 0 auto;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 30px), calc(100% - 30px) 100%, 0 100%);
+  }
+  
+  .assistant-hero h1 {
+    font-size: 2.5rem;
+    margin: 0 0 1rem;
+    color: #ffcc00;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+  }
+  
+  .assistant-hero p {
+    font-size: 1.2rem;
+    color: #fff;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  
+  .assistant-hero .warning-icon {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 1.5rem;
+    background: #ffcc00;
+    border-radius: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: rotate(45deg);
+    border: 4px solid #000;
+    box-shadow: 0 4px 15px rgba(255, 204, 0, 0.4);
+  }
+  
+  .assistant-hero .warning-icon svg {
+    transform: rotate(-45deg);
+  }
+  
+  /* Problem Categories with Angular Design */
+  .problem-categories {
+    padding: 3rem 0 4rem 0;
+    background: #3a3a3a;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .problem-categories::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 40px;
+    background: 
+      repeating-linear-gradient(
+        90deg,
+        #ffcc00 0px,
+        #ffcc00 20px,
+        #1a1a1a 20px,
+        #1a1a1a 40px
+      );
+  }
+  
+  .problem-categories::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 40px;
+    background: 
+      repeating-linear-gradient(
+        90deg,
+        #ffcc00 0px,
+        #ffcc00 20px,
+        #1a1a1a 20px,
+        #1a1a1a 40px
+      );
+  }
+  
+  .problem-categories h2 {
+    text-align: center;
+    font-size: 2rem;
+    margin-bottom: 2rem;
+    color: #ffcc00;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    font-weight: 900;
+    position: relative;
+    padding-top: 2rem;
+  }
+  
+  .problem-categories h2::after {
+    content: '';
+    position: absolute;
+    bottom: -15px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100px;
+    height: 4px;
+    background: #ffcc00;
+  }
+  
+  .categories-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.2rem;
+    margin-top: 1.5rem;
+    position: relative;
+    z-index: 1;
+  }
+  
+  .category-card {
+    background: #000;
+    border-radius: 0;
+    padding: 0;
+    border: 3px solid #ffcc00;
+    box-shadow: 5px 5px 0 rgba(255, 204, 0, 0.3);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .category-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 6px;
+    background: 
+      repeating-linear-gradient(
+        90deg,
+        #ffcc00 0px,
+        #ffcc00 15px,
+        #1a1a1a 15px,
+        #1a1a1a 30px
+      );
+  }
+  
+  .category-card:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 8px 8px 0 rgba(255, 204, 0, 0.5);
+    border-color: #ffd700;
+  }
+  
+  .category-card h3 {
+    margin: 0;
+    padding: 1rem 1.2rem;
+    color: #ffcc00;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: #1a1a1a;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 700;
+    border-bottom: 2px solid #ffcc00;
+  }
+  
+  .category-icon {
+    font-size: 1.4rem;
+    filter: drop-shadow(0 0 8px rgba(255, 204, 0, 0.6));
+  }
+  
+  .category-card ul {
+    list-style: none;
+    padding: 1rem 1.2rem 1rem 1.2rem;
+    margin: 0;
+    background: #000;
+  }
+  
+  .category-card li {
+    padding: 0.5rem 0;
+    margin: 0;
+    font-size: 0.88rem;
+    transition: all 0.2s ease;
+  }
+  
+  .category-card li a {
+    color: #fff;
+    text-decoration: none;
+    display: block;
+    transition: all 0.2s ease;
+  }
+  
+  .category-card li a:hover {
+    color: #ffcc00;
+    padding-left: 10px;
+  }
+  
+  .category-card li::before {
+    content: "▸";
+    color: #ffcc00;
+    font-weight: bold;
+    margin-right: 0.6rem;
+    font-size: 1rem;
+  }
+  
+  /* FAQ Section with Industrial Design */
+  .faq-section {
+    padding: 3rem 0;
+    background: #2a2a2a;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .faq-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: #ffcc00;
+  }
+  
+  .faq-section h2 {
+    text-align: center;
+    font-size: 2.2rem;
+    margin-bottom: 3rem;
+    color: #ffcc00;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    font-weight: 900;
+    position: relative;
+  }
+  
+  .faq-section h2::after {
+    content: '?';
+    position: absolute;
+    top: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 3rem;
+    color: #ffcc00;
+    opacity: 0.3;
+  }
+  
+  .faq-container {
+    max-width: 900px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+  
+  .faq-item {
+    margin-bottom: 1.5rem;
+    border: 3px solid #1a1a1a;
+    border-radius: 0;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    background: #333;
+    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.3);
+  }
+  
+  .faq-item:hover {
+    box-shadow: 6px 6px 0 rgba(255, 204, 0, 0.3);
+  }
+  
+  .faq-item.active {
+    border-color: #ffcc00;
+  }
+  
+  .faq-question {
+    background: #000;
+    padding: 1.5rem;
+    cursor: pointer;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #ffcc00;
+    text-transform: uppercase;
+    font-size: 0.95rem;
+    letter-spacing: 0.5px;
+    position: relative;
+  }
+  
+  .faq-question::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    background: #ffcc00;
+  }
+  
+  .faq-question:hover {
+    background: #1a1a1a;
+  }
+  
+  .faq-toggle {
+    font-size: 2rem;
+    color: #ffcc00;
+    transition: transform 0.3s ease;
+    font-weight: 300;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #ffcc00;
+    flex-shrink: 0;
+  }
+  
+  .faq-item.active .faq-toggle {
+    transform: rotate(45deg);
+  }
+  
+  .faq-answer {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+    background: #2a2a2a;
+  }
+  
+  .faq-item.active .faq-answer {
+    max-height: 600px;
+  }
+  
+  .faq-answer-content {
+    padding: 1.5rem;
+    color: #e0e0e0;
+    line-height: 1.8;
+    border-top: 2px solid #ffcc00;
+    background: #1a1a1a;
+  }
+  
+  /* Call to Action with Angular Design */
+  .cta-section {
+    background: #000;
+    padding: 4rem 1rem;
+    text-align: center;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .cta-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 8px;
+    background: 
+      repeating-linear-gradient(
+        45deg,
+        #ffcc00 0px,
+        #ffcc00 20px,
+        #000 20px,
+        #000 40px
+      );
+  }
+  
+  .cta-section::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 8px;
+    background: 
+      repeating-linear-gradient(
+        45deg,
+        #ffcc00 0px,
+        #ffcc00 20px,
+        #000 20px,
+        #000 40px
+      );
+  }
+  
+  .cta-section h2 {
+    margin: 0 0 1rem;
+    color: #ffcc00;
+    font-size: 2.5rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-weight: 900;
+  }
+  
+  .cta-section p {
+    margin: 0 0 2.5rem;
+    font-size: 1.2rem;
+    color: #fff;
+  }
+  
+  .cta-button {
+    display: inline-block;
+    background: #ffcc00;
+    color: #000;
+    padding: 1.2rem 3rem;
+    border-radius: 0;
+    text-decoration: none;
+    font-weight: 900;
+    font-size: 1.2rem;
+    transition: all 0.3s ease;
+    border: 4px solid #ffcc00;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    position: relative;
+    clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+    box-shadow: 0 6px 20px rgba(255, 204, 0, 0.4);
+  }
+  
+  .cta-button:hover {
+    background: #000;
+    color: #ffcc00;
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(255, 204, 0, 0.6);
+  }
+  
+  @media (max-width: 800px) {
+    .assistant-hero h1 {
+      font-size: 1.8rem;
+    }
+    
+    .assistant-hero .hero-content {
+      padding: 2rem 1rem;
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%);
+    }
+    
+    .categories-grid {
+      grid-template-columns: 1fr;
+    }
+    
+    .assistant-hero p {
+      font-size: 1rem;
+    }
+    
+    .problem-categories h2,
+    .faq-section h2 {
+      font-size: 1.6rem;
+    }
+    
+    .category-card {
+      box-shadow: 3px 3px 0 rgba(255, 204, 0, 0.3);
+    }
+  }
+</style>
+  </head>
+<body>
+<div id="nav-placeholder"></div>
+
+<main>
+<!-- Hero Section -->
+<section class="assistant-hero">
+<div class="container">
+<div class="hero-content">
+<div class="warning-icon">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="32" height="32">
+<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+<line x1="12" y1="9" x2="12" y2="13"/>
+<line x1="12" y1="17" x2="12.01" y2="17"/>
+</svg>
+</div>
+<h1>Tech Support Assistant</h1>
+<p>Having trouble with your PC or laptop? Browse our comprehensive troubleshooting guide for common issues and step-by-step solutions.</p>
+</div>
+</div>
+</section>
+
+<!-- Problem Categories -->
+<section class="problem-categories">
+<div class="container">
+<h2>Common PC Problems & Solutions</h2>
+<div class="categories-grid">
+        <!-- Hardware Issues -->
+        <div class="category-card">
+          <h3><span class="category-icon">🔧</span> Hardware Issues</h3>
+          <ul>
+            <li><a href="#hardware-faq">PC won't turn on or boot</a></li>
+            <li><a href="#hardware-faq">Power supply issues</a></li>
+            <li><a href="#hardware-faq">No display on monitor</a></li>
+            <li><a href="#hardware-faq">Overheating and loud fans</a></li>
+          </ul>
+        </div>        <!-- Assembly Problems -->
+        <div class="category-card">
+          <h3><span class="category-icon">🔨</span> Assembly & Installation</h3>
+          <ul>
+            <li><a href="#assembly-faq">RAM not at rated speed</a></li>
+            <li><a href="#assembly-faq">SSD not showing in Windows</a></li>
+            <li><a href="#assembly-faq">Won't boot past BIOS</a></li>
+            <li><a href="#assembly-faq">GPU installation issues</a></li>
+          </ul>
+        </div>        <!-- Performance Issues -->
+        <div class="category-card">
+          <h3><span class="category-icon">⚡</span> Performance Problems</h3>
+          <ul>
+            <li><a href="#performance-faq">PC running very slow</a></li>
+            <li><a href="#performance-faq">Random restarts</a></li>
+            <li><a href="#performance-faq">System freezing/crashing</a></li>
+            <li><a href="#performance-faq">Low FPS in games</a></li>
+          </ul>
+        </div>        <!-- Software & OS Issues -->
+        <div class="category-card">
+          <h3><span class="category-icon">💻</span> Software & OS</h3>
+          <ul>
+            <li><a href="#software-faq">Blue Screen of Death</a></li>
+            <li><a href="#software-faq">Windows update fails</a></li>
+            <li><a href="#software-faq">Driver problems</a></li>
+            <li><a href="#software-faq">Activation issues</a></li>
+          </ul>
+        </div>        <!-- Network & Connectivity -->
+        <div class="category-card">
+          <h3><span class="category-icon">🌐</span> Network Issues</h3>
+          <ul>
+            <li><a href="#network-faq">No WiFi connection</a></li>
+            <li><a href="#network-faq">Slow internet speeds</a></li>
+            <li><a href="#network-faq">Ethernet not working</a></li>
+            <li><a href="#network-faq">DNS errors</a></li>
+          </ul>
+        </div><!-- Graphics & Display -->
+<div class="category-card">
+<h3><span class="category-icon">🎮</span> Graphics Card</h3>
+<ul>
+<li><a href="#graphics-faq">GPU failing symptoms</a></li>
+<li><a href="#graphics-faq">Screen artifacts</a></li>
+<li><a href="#graphics-faq">Driver crashes</a></li>
+<li><a href="#graphics-faq">GPU overheating</a></li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+
+<!-- FAQ Section -->
+<section class="faq-section">
+<div class="container">
+<h2>Frequently Asked Questions</h2>
+<div class="faq-container">
+
+<!-- Hardware Issues FAQ -->
+<div class="faq-item" id="hardware-faq">
+<div class="faq-question">
+<span>🔧 Hardware Issues - Troubleshooting Guide</span>
+<span class="faq-toggle">+</span>
+</div>
+<div class="faq-answer">
+<div class="faq-answer-content">
+<strong>PC won't turn on or boot:</strong> Verify power cable is plugged in and PSU switch is ON. Check motherboard LED lights. Unplug and replug 24-pin and 8-pin CPU power connectors. Remove all RAM and try one stick at a time. Disconnect peripherals, keeping only CPU, RAM, and GPU. Listen for beep codes. Test PSU with paperclip test or try a known working PSU.<br><br>
+
+<strong>Power supply failing signs:</strong> Random shutdowns under load, PC won't turn on consistently, electrical burning smell, coil whine, peripherals not getting power, voltage fluctuations. Use multimeter to test 12V, 5V, and 3.3V rails. If voltages vary more than 5%, replace PSU immediately.<br><br>
+
+<strong>No display on monitor:</strong> Check monitor power and input source. Verify cables (HDMI/DP) are secure. If using GPU, plug monitor into GPU, not motherboard. Try different cable and port. Remove and reseat GPU. Test with integrated graphics. Reseat all RAM sticks. Clear CMOS. Check motherboard POST lights.<br><br>
+
+<strong>Overheating and loud fans:</strong> Clean all dust from fans, heatsinks, vents with compressed air. Reapply CPU thermal paste (every 2-3 years). Verify CPU cooler mounting with good contact. Replace dead fans. Improve case airflow and cable management. Set fan curves in BIOS. Monitor temps: CPU under 80°C, GPU under 85°C under load. Upgrade cooler if needed.
+</div>
+</div>
+</div>
+
+<!-- Assembly & Installation FAQ -->
+<div class="faq-item" id="assembly-faq">
+<div class="faq-question">
+<span>🔨 Assembly & Installation - Common Problems</span>
+<span class="faq-toggle">+</span>
+</div>
+<div class="faq-answer">
+<div class="faq-answer-content">
+<strong>RAM not at rated speed:</strong> RAM runs at default JEDEC speeds (2133MHz-2666MHz) until you enable XMP/DOCP. Enter BIOS (Del or F2), find memory/overclocking settings, enable XMP (Intel) or DOCP/EOCP (AMD). Save and exit. Verify speed in Task Manager > Performance > Memory.<br><br>
+
+<strong>SSD not showing in Windows:</strong> New drives need initialization. Open Disk Management (diskmgmt.msc), find unallocated drive, right-click and initialize (choose GPT), create new volume, assign drive letter. If not in Disk Management, check BIOS detection, verify SATA/NVMe connections, try different port/cable.<br><br>
+
+<strong>Won't boot past BIOS:</strong> Check boot priority in BIOS - OS drive should be first. Verify all SATA and power cables connected properly. Boot with minimal hardware (CPU, one RAM stick, GPU). Reset CMOS (remove motherboard battery 5 minutes). If failing, boot drive may be corrupted - use Windows installation media to repair.<br><br>
+
+<strong>GPU installation:</strong> Power off, unplug PC. Remove case slot covers. Insert GPU into top PCIe x16 slot until it clicks. Secure with screws. Connect ALL required PCIe power cables (6-pin, 8-pin). Install latest drivers from NVIDIA/AMD. Plug monitor into GPU ports, not motherboard. If no display, reseat GPU and verify power cables fully inserted.
+</div>
+</div>
+</div>
+
+<!-- Performance Problems FAQ -->
+<div class="faq-item" id="performance-faq">
+<div class="faq-question">
+<span>⚡ Performance Problems - Solutions</span>
+<span class="faq-toggle">+</span>
+</div>
+<div class="faq-answer">
+<div class="faq-answer-content">
+<strong>PC running very slow:</strong> Use Task Manager to identify resource hogs. Disable unnecessary startup programs. Scan for malware (Windows Defender/Malwarebytes). Clean temp files with Disk Cleanup. Update Windows and drivers. Check drive health with CrystalDiskInfo. Upgrade to SSD if using HDD, add more RAM if under 8GB, or clean install Windows.<br><br>
+
+<strong>Random restarts:</strong> Caused by overheating, faulty RAM, PSU issues, or driver conflicts. Monitor temperatures with HWMonitor. Clean dust from cooling. Test RAM with Windows Memory Diagnostic or MemTest86. Update all drivers (graphics, chipset). Test with different PSU. Check Event Viewer for error codes.<br><br>
+
+<strong>System freezing/crashing:</strong> Test RAM with MemTest86 - faulty RAM is common cause. Update all drivers especially chipset and graphics. Check Event Viewer for errors. Monitor temperatures. Disable overclocking. Run SFC: "sfc /scannow" in CMD as admin. Check disk health. Update BIOS. Scan for malware. Clean install Windows as last resort.<br><br>
+
+<strong>Low FPS in games:</strong> Update GPU drivers. Ensure monitor plugged into GPU, not motherboard. Close background apps. Check GPU thermal throttling - improve cooling. Set Windows to High Performance power plan. In GPU control panel, set Maximum Performance mode. Disable V-Sync or enable G-Sync/FreeSync. Lower graphics settings. Verify RAM running at XMP speed.
+</div>
+</div>
+</div>
+
+<!-- Software & OS FAQ -->
+<div class="faq-item" id="software-faq">
+<div class="faq-question">
+<span>💻 Software & Operating System - Fixes</span>
+<span class="faq-toggle">+</span>
+</div>
+<div class="faq-answer">
+<div class="faq-answer-content">
+<strong>Blue Screen of Death (BSOD):</strong> Note error code displayed. Common causes: faulty RAM (test with MemTest86), outdated/corrupted drivers (especially GPU), overclocking instability, failing hard drive, Windows corruption. Use BlueScreenView to analyze dump files. Run "sfc /scannow" and "DISM /Online /Cleanup-Image /RestoreHealth" in CMD as admin to repair system files.<br><br>
+
+<strong>Windows update failures:</strong> Run Windows Update Troubleshooter. Clear update cache: stop Windows Update service, delete C:\Windows\SoftwareDistribution contents, restart service. Run "DISM /Online /Cleanup-Image /RestoreHealth" then "sfc /scannow". Free up 10-20GB disk space. Disable antivirus temporarily. Check error codes in Event Viewer. Manually download from Microsoft Update Catalog or use Media Creation Tool.<br><br>
+
+<strong>Driver problems:</strong> Use DDU (Display Driver Uninstaller) in Safe Mode to remove old drivers, then reinstall fresh. Download from manufacturer website, not Windows Update. Run installer as Administrator. Disable Secure Boot if driver won't install. Update chipset drivers first. For GPU: use GeForce Experience (NVIDIA) or AMD Software. Roll back driver if new version causes issues.<br><br>
+
+<strong>Activation issues:</strong> Run Activation Troubleshooter (Settings > Activation). Ensure internet connection. If hardware changed, use "I changed hardware" option and link Microsoft account. Verify product key matches Windows edition. Sign in with same Microsoft account. Run "slmgr /rearm" in CMD as admin. Contact Microsoft Support if legitimate key fails.
+</div>
+</div>
+</div>
+
+<!-- Network Issues FAQ -->
+<div class="faq-item" id="network-faq">
+<div class="faq-question">
+<span>🌐 Network & Connectivity - Troubleshooting</span>
+<span class="faq-toggle">+</span>
+</div>
+<div class="faq-answer">
+<div class="faq-answer-content">
+<strong>No WiFi connection:</strong> Restart router and PC. Forget network and reconnect. Update WiFi drivers from Device Manager. Run Network Troubleshooter. Reset network: "netsh winsock reset" and "netsh int ip reset" in CMD as admin, restart. Disable antivirus/firewall to test. Check BIOS WiFi settings. Try different WiFi bands (2.4GHz vs 5GHz). Update router firmware.<br><br>
+
+<strong>Slow internet speeds:</strong> Test at speedtest.net. Use ethernet instead of WiFi. Check background apps using bandwidth (Windows Update, cloud sync). Scan for malware. Update network drivers. Change DNS to 1.1.1.1 or 8.8.8.8. Disable bandwidth limiting in Group Policy. Check router QoS settings. Contact ISP if speeds much lower than plan.<br><br>
+
+<strong>Ethernet not working:</strong> Try different cable. Check cable in router LAN port (not WAN). Look for link lights on port. Update ethernet drivers. Disable and re-enable adapter. Run "ipconfig /release" then "ipconfig /renew". Check for disabled adapter in BIOS. Test cable with another device. Try different router port. Set to DHCP/Automatic (not static IP).<br><br>
+
+<strong>DNS errors:</strong> Flush DNS: "ipconfig /flushdns" in CMD. Change DNS to Cloudflare (1.1.1.1) or Google (8.8.8.8) in adapter properties. Reset: "netsh winsock reset" and "netsh int ip reset", restart. Disable IPv6 to test. Clear browser cache. Disable proxy. Update network drivers. Check router DNS. Restart router/modem (unplug 30 seconds). Run Network Reset in Settings.
+</div>
+</div>
+</div>
+
+<!-- Graphics Card FAQ -->
+<div class="faq-item" id="graphics-faq">
+<div class="faq-question">
+<span>🎮 Graphics Card - Common Issues</span>
+<span class="faq-toggle">+</span>
+</div>
+<div class="faq-answer">
+<div class="faq-answer-content">
+<strong>GPU failing symptoms:</strong> Artifacts/glitches on screen, driver crashes, games crashing, performance degradation, fans at max speed, PC won't boot with GPU but works with integrated graphics. Test with different monitors/cables. Update drivers (use DDU for clean install). Monitor temps - over 85°C indicates thermal issues. Stress test with FurMark or 3DMark.<br><br>
+
+<strong>Screen artifacts:</strong> Visual glitches, colored dots, screen tearing, or distorted graphics indicate GPU problems. First, update or reinstall GPU drivers using DDU. Check GPU temperatures - overheating causes artifacts. Reseat GPU in PCIe slot. Test with different cable and monitor. Reduce overclocking if applied. If artifacts persist, GPU memory may be failing - RMA or replace card.<br><br>
+
+<strong>Driver crashes:</strong> "Display driver stopped responding" errors are common. Use DDU to completely remove drivers in Safe Mode, then install latest version. Disable hardware acceleration in browsers/apps. Lower GPU overclocking or revert to stock. Check PSU has enough power for GPU. Monitor temperatures. Update Windows and chipset drivers. Roll back to older stable driver version if new one crashes.<br><br>
+
+<strong>GPU overheating:</strong> Clean dust from GPU fans and heatsink with compressed air. Replace thermal paste if card is 3+ years old. Improve case airflow (add fans). Set custom fan curve in MSI Afterburner (more aggressive). Undervolt GPU to reduce heat. Check if fans spin properly. Ensure GPU has proper clearance, not blocked. Reapply thermal pads if necessary. Normal temps: under 75-85°C under load.
+</div>
+</div>
+</div>
+
+</div>
+</div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+<div class="container">
+<h2>Still Can't Fix Your Problem?</h2>
+<p>Our expert technicians are here to help! Schedule a professional diagnosis and repair service.</p>
+<a href="/Site09.01.26/assembly.html" class="cta-button">Book a Technician</a>
+</div>
+</section>
+</main>
+
+<div id="footer-placeholder"></div>
+
+<script>
+// FAQ Accordion Functionality
+document.addEventListener('DOMContentLoaded', function() {
+  const faqItems = document.querySelectorAll('.faq-item');
+  
+  faqItems.forEach(item => {
+    const question = item.querySelector('.faq-question');
+    
+    question.addEventListener('click', () => {
+      // Close other open items
+      faqItems.forEach(otherItem => {
+        if (otherItem !== item && otherItem.classList.contains('active')) {
+          otherItem.classList.remove('active');
+        }
+      });
+      
+      // Toggle current item
+      item.classList.toggle('active');
+    });
+  });
+  
+  // Optional: Category card click-to-highlight functionality
+  const categoryCards = document.querySelectorAll('.category-card');
+  
+  categoryCards.forEach(card => {
+    card.addEventListener('click', function(e) {
+      // Don't trigger if clicking on a link
+      if (e.target.tagName !== 'A') {
+        this.style.borderLeftColor = '#ffd700';
+        setTimeout(() => {
+          this.style.borderLeftColor = '#ffcc00';
+        }, 300);
+      }
+    });
+  });
+  
+  // Smooth scroll to FAQ when clicking category links
+  const categoryLinks = document.querySelectorAll('.category-card a');
+  
+  categoryLinks.forEach(link => {
+    link.addEventListener('click', function(e) {
+      e.preventDefault();
+      const targetId = this.getAttribute('href').substring(1);
+      const targetElement = document.getElementById(targetId);
+      
+      if (targetElement) {
+        // Close all FAQ items first
+        faqItems.forEach(item => item.classList.remove('active'));
+        
+        // Open the target FAQ item
+        targetElement.classList.add('active');
+        
+        // Smooth scroll to the element
+        targetElement.scrollIntoView({ 
+          behavior: 'smooth', 
+          block: 'center' 
+        });
+        
+        // Add highlight effect
+        targetElement.style.borderColor = '#ffd700';
+        setTimeout(() => {
+          targetElement.style.borderColor = '#ffcc00';
+        }, 1000);
+      }
+    });
+  });
+  
+  // Check if page loaded with hash in URL
+  if (window.location.hash) {
+    const targetId = window.location.hash.substring(1);
+    const targetElement = document.getElementById(targetId);
+    
+    if (targetElement && targetElement.classList.contains('faq-item')) {
+      setTimeout(() => {
+        targetElement.classList.add('active');
+        targetElement.scrollIntoView({ 
+          behavior: 'smooth', 
+          block: 'center' 
+        });
+      }, 100);
+    }
+  }
+});
+</script>
+
+<script src="../js/components.js"></script>
+</body>
+</html>
+

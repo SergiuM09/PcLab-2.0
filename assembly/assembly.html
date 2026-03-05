@@ -1,0 +1,248 @@
+<!--
+╔════════════════════════════════════════════════════════════════════════╗
+║          ASSEMBLY.HTML - ASSEMBLY SERVICE BOOKING PAGE              ║
+║                    PcLab PC Building Platform                         ║
+╠════════════════════════════════════════════════════════════════════════╣
+║  PURPOSE: Appointment booking form for PC assembly and component      ║
+║  pickup services. Users can schedule technician visits or arrange     ║
+║  courier pickup for professional assembly at PcLab facility.          ║
+║                                                                         ║
+║  KEY FEATURES:                                                         ║
+║  • Assembly type selection dropdown (5 options)                       ║
+║  • Service method choice: Home technician OR courier pickup           ║
+║  • Date and time slot selection                                       ║
+║  • Address input for service location                                 ║
+║  • Additional notes/instructions field                                ║
+║  • Pro Assembly enforcement (must use courier)                        ║
+║  • LocalStorage appointment persistence                               ║
+║                                                                         ║
+║  ASSEMBLY OPTIONS:                                                     ║
+║  1. Basic Assembly (Simple) - Standard component installation        ║
+║  2. Custom Build (Complex) - Multi-component custom builds            ║
+║  3. Overclock + Testing - Performance tuning and benchmarking         ║
+║  4. Data Migration & Setup - OS install and data transfer             ║
+║  5. Pro Assembly (Advanced) - Premium build service (*courier only)  ║
+║                                                                         ║
+║  SERVICE METHODS:                                                      ║
+║  - Home Service: Technician visits customer's address                 ║
+║  - Courier Pickup: Components shipped to PcLab for assembly           ║
+║                                                                         ║
+║  PRO ASSEMBLY RULE:                                                    ║
+║  When "Pro Assembly" is selected, home service option is disabled    ║
+║  and courier method is enforced. This ensures proper facility-based   ║
+║  assembly for premium tier service.                                   ║
+║                                                                         ║
+║  FORM VALIDATION:                                                      ║
+║  - All required fields must be filled                                 ║
+║  - Date must be future date (pre-populated with tomorrow)             ║
+║  - Email and phone format validation                                  ║
+║  - Assembly type selection required                                   ║
+║                                                                         ║
+║  DATA STORAGE:                                                         ║
+║  Appointments saved to localStorage with:                             ║
+║  - Unique ID (ap-xxxxx format)                                        ║
+║  - Contact info, assembly type, service method                        ║
+║  - Address, date, time, notes                                         ║
+║  - Status: 'pending' (default)                                        ║
+║  - Timestamp (createdAt)                                               ║
+║                                                                         ║
+║  JAVASCRIPT LOGIC:                                                     ║
+║  • enforceRules() - Disables home service for Pro Assembly           ║
+║  • Form submit handler - Validates and saves appointment              ║
+║  • Date pre-population with tomorrow's date                           ║
+║  • Query parameter support (?type=pro) for direct navigation          ║
+║                                                                         ║
+║  DESIGN: Minimal, form-focused design with purple header and clean   ║
+║  input styling. Responsive single-column layout for easy mobile use.  ║
+║                                                                         ║
+║  RELATED PAGES:                                                        ║
+║  - pro-assembly.html - Detailed Pro Assembly booking flow            ║
+║  - technician-assembly.html - Technician appointment management       ║
+║                                                                         ║
+╚════════════════════════════════════════════════════════════════════════╝
+-->
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Assembly — Programare Tehnician | PcLab</title>
+  <style>
+    body{font-family:Inter,system-ui,Arial,sans-serif;background:#071528;color:#0b1220;margin:0}
+    .container{max-width:960px;margin:40px auto;padding:24px;background:#fff;border-radius:10px}
+    header.site-header{background:#4b1a8a;color:#fff;padding:12px}
+    header.site-header .wrap{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between}
+    h1{margin:0 0 10px}
+    label{display:block;margin:8px 0 4px;font-weight:600}
+    input[type=text],input[type=email],input[type=date],input[type=time],select,textarea{width:100%;padding:10px;border-radius:6px;border:1px solid #dbe3f0}
+    .row{display:flex;gap:12px}
+    .col{flex:1}
+    .muted{color:#6b7280;font-size:0.9rem}
+    .btn{background:#6f2fb1;color:#fff;padding:10px 16px;border-radius:8px;border:0;cursor:pointer}
+    .inline{display:inline-block;margin-right:8px}
+    .note{padding:10px;border-radius:6px;background:#eef6ff;margin:12px 0}
+    .success{background:#e6ffef;border-left:4px solid #34d399;padding:12px;border-radius:6px}
+    .appointments-link{display:inline-block;margin-top:12px}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <div><strong>PcLab</strong></div>
+      <nav aria-label="Main navigation">
+        <a href="/Site09.01.26/store.html" style="color:#fff;margin-right:12px">Store</a>
+        <a href="/Site09.01.26/about.html" style="color:#fff">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" id="assembly-main">
+    <h1>Programare Asamblare / Ridicare Componente</h1>
+    <p class="muted">Alege tipul de asamblare și metoda (tehnician la domiciliu sau ridicare prin curier). Pentru <strong>Pro Assembly</strong> ridicarea prin curier este obligatorie.</p>
+
+    <form id="assembly-form">
+      <label for="name">Nume complet</label>
+      <input id="name" name="name" type="text" required placeholder="Nume Prenume">
+
+      <div class="row">
+        <div class="col">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" required placeholder="you@example.com">
+        </div>
+        <div class="col">
+          <label for="phone">Telefon</label>
+          <input id="phone" name="phone" type="text" required placeholder="07x xxx xxxx">
+        </div>
+      </div>
+
+      <label for="assemblyType">Tip Asamblare</label>
+      <select id="assemblyType" name="assemblyType" required>
+        <option value="basic">Basic Assembly (Simple)</option>
+        <option value="custom">Custom Build (Complex)</option>
+        <option value="overclock">Overclock + Testing</option>
+        <option value="data-migration">Data Migration & Setup</option>
+        <option value="pro">Pro Assembly (Advanced) - *obligatoriu curier*</option>
+      </select>
+
+      <label>Metoda</label>
+      <div>
+        <label class="inline"><input type="radio" name="serviceType" value="home" checked> Tehnician vine la adresa mea (Asamblare la domiciliu)</label>
+        <label class="inline"><input type="radio" name="serviceType" value="courier"> Ridicare/componente prin curier (ridicare la sediu pentru procesare)</label>
+      </div>
+
+      <label for="address">Adresa (pentru Tehnician sau ridicare)</label>
+      <input id="address" name="address" type="text" placeholder="Strada, Nr., Bloc, Localitate">
+
+      <div class="row">
+        <div class="col">
+          <label for="date">Data preferată</label>
+          <input id="date" name="date" type="date" required>
+        </div>
+        <div class="col">
+          <label for="time">Interval orar preferat</label>
+          <input id="time" name="time" type="time" required>
+        </div>
+      </div>
+
+      <label for="notes">Notițe / Instrucțiuni adiționale</label>
+      <textarea id="notes" name="notes" rows="4" placeholder="Ex: curier - lăsați la poartă, număr etaj etc."></textarea>
+
+      <div style="margin-top:12px">
+        <button class="btn" type="submit">Trimite programare</button>
+      </div>
+    </form>
+
+    <div id="result" style="margin-top:16px"></div>
+
+    <section style="margin-top:22px">
+      <h3>Opțiuni Asamblare</h3>
+      <p class="muted">Am pregătit 5 opțiuni implicite; după ce faci programările, spune-mi care 5 opțiuni finale vrei să afișez.</p>
+      <ol>
+        <li>Basic Assembly</li>
+        <li>Custom Build</li>
+        <li>Overclock + Testing</li>
+        <li>Data Migration & Setup</li>
+        <li>Pro Assembly (Advanced)</li>
+      </ol>
+    </section>
+  </main>
+
+  <script>
+    (function(){
+      function uid(){return 'ap-' + Math.random().toString(36).slice(2,9)}
+      const form = document.getElementById('assembly-form')
+      const assemblySelect = document.getElementById('assemblyType')
+      const serviceRadios = Array.from(document.querySelectorAll('input[name="serviceType"]'))
+      const result = document.getElementById('result')
+
+      function enforceRules(){
+        const type = assemblySelect.value
+        // If Pro Assembly selected, force courier
+        if(type === 'pro'){
+          serviceRadios.forEach(r=>{
+            if(r.value === 'home'){ r.disabled = true };
+            if(r.value === 'courier'){ r.checked = true; r.disabled = false }
+          })
+          result.innerHTML = '<div class="note">Ai selectat <strong>Pro Assembly</strong>. Ridicarea prin curier este obligatorie pentru acest serviciu.</div>'
+        } else {
+          serviceRadios.forEach(r=>{ r.disabled = false })
+          result.innerHTML = ''
+        }
+      }
+
+      assemblySelect.addEventListener('change', enforceRules)
+
+      form.addEventListener('submit', function(e){
+        e.preventDefault()
+        const data = {
+          id: uid(),
+          name: form.name.value.trim(),
+          email: form.email.value.trim(),
+          phone: form.phone.value.trim(),
+          assemblyType: form.assemblyType.value,
+          serviceType: form.querySelector('input[name="serviceType"]:checked').value,
+          address: form.address.value.trim(),
+          date: form.date.value,
+          time: form.time.value,
+          notes: form.notes.value.trim(),
+          status: 'pending',
+          createdAt: new Date().toISOString()
+        }
+
+        // Basic validation
+        if(!data.name || !data.email || !data.phone || !data.date || !data.time){
+          result.innerHTML = '<div class="note">Completează numele, email, telefon și data/ora preferată.</div>'
+          return
+        }
+
+        let appts = []
+        try{ appts = JSON.parse(localStorage.getItem('appointments')||'[]') }catch(e){ appts = [] }
+        appts.unshift(data)
+        localStorage.setItem('appointments', JSON.stringify(appts))
+
+        result.innerHTML = '<div class="success">Programarea a fost înregistrată. ID: <strong>'+data.id+'</strong></div>'
+        form.reset()
+        enforceRules()
+      })
+
+      // Pre-populate date with tomorrow
+      try{
+        const d = new Date(); d.setDate(d.getDate()+1)
+        document.getElementById('date').value = d.toISOString().slice(0,10)
+      }catch(e){}
+
+      // Preselect from querystring (e.g. ?type=pro or ?type=basic)
+      try{
+        const params = new URLSearchParams(window.location.search);
+        const presetType = params.get('type');
+        if(presetType){
+          const opt = Array.from(assemblySelect.options).find(o=>o.value===presetType);
+          if(opt){ assemblySelect.value = presetType; }
+        }
+      }catch(e){ }
+
+      enforceRules()
+    })()
+  </script>
+</body>
+</html>

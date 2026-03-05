@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>PcLab — Learn & DIY</title>
+
+	<!-- Global CSS -->
+	<link rel="stylesheet" href="../css/global-theme.css">
+	<link rel="stylesheet" href="../css/styles.css">
+	<link rel="stylesheet" href="../css/hero.css">
+
+	<style>
+		/* =================== ALL YOUR ORIGINAL CSS (UNTOUCHED) =================== */
+
+		.component-section {
+			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+			padding: 60px 20px;
+			color: white;
+			text-align: center;
+		}
+		.component-section h1 {
+			font-size: 2.5rem;
+			margin-bottom: 10px;
+		}
+		.component-section p {
+			font-size: 1.1rem;
+			opacity: 0.95;
+		}
+		.components-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+			gap: 25px;
+			margin: 50px auto;
+			max-width: 1200px;
+			padding: 0 20px;
+		}
+		.component-card {
+			background: white;
+			border-radius: 12px;
+			padding: 30px;
+			box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+			transition: transform 0.3s ease, box-shadow 0.3s ease;
+		}
+		.component-card:hover {
+			transform: translateY(-5px);
+			box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+		}
+		.component-card h3 {
+			color: #667eea;
+			font-size: 1.5rem;
+			margin-bottom: 15px;
+		}
+		.component-card p {
+			color: #2d3748;
+			line-height: 1.7;
+		}
+		.assembly-section {
+			background: #f8f9fa;
+			padding: 60px 20px;
+			text-align: center;
+		}
+		.assembly-section h2 {
+			font-size: 2rem;
+			color: #2d3748;
+			margin-bottom: 30px;
+		}
+		.assembly-steps {
+			max-width: 900px;
+			margin: 0 auto;
+			text-align: left;
+		}
+		.step {
+			background: white;
+			border-left: 4px solid #667eea;
+			padding: 20px 25px;
+			margin-bottom: 20px;
+			border-radius: 8px;
+			box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+		}
+		.step h4 {
+			color: #667eea;
+			font-size: 1.2rem;
+			margin-bottom: 10px;
+		}
+		.step p {
+			color: #4a5568;
+			line-height: 1.6;
+		}
+		.video-section {
+			padding: 50px 20px;
+			text-align: center;
+		}
+		.video-section h2 {
+			font-size: 2rem;
+			color: #2d3748;
+			margin-bottom: 20px;
+		}
+		.video-container {
+			max-width: 800px;
+			margin: 30px auto;
+			border-radius: 12px;
+			overflow: hidden;
+			box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+		}
+		.video-container iframe {
+			width: 100%;
+			height: 450px;
+			border: none;
+		}
+		.premium-service {
+			background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+			padding: 60px 20px;
+			color: white;
+			text-align: center;
+		}
+		.premium-service h2 {
+			font-size: 2.2rem;
+			margin-bottom: 20px;
+		}
+		.premium-box {
+			background: rgba(255,255,255,0.1);
+			backdrop-filter: blur(10px);
+			border: 2px solid rgba(255,255,255,0.2);
+			border-radius: 15px;
+			padding: 40px;
+			max-width: 600px;
+			margin: 30px auto;
+		}
+		.premium-box h3 {
+			font-size: 1.8rem;
+			margin-bottom: 20px;
+		}
+		.premium-box ul {
+			list-style: none;
+			padding: 0;
+			margin: 25px 0;
+			text-align: left;
+		}
+		.premium-box ul li {
+			padding: 12px 0;
+			border-bottom: 1px solid rgba(255,255,255,0.15);
+			font-size: 1.05rem;
+		}
+		.premium-box ul li:before {
+			content: "✓";
+			color: #4ade80;
+			font-weight: bold;
+			margin-right: 10px;
+		}
+		.price-tag {
+			font-size: 2.5rem;
+			font-weight: bold;
+			margin: 20px 0;
+			color: #fbbf24;
+		}
+		.voucher-info {
+			background: rgba(251, 191, 36, 0.2);
+			padding: 15px;
+			border-radius: 8px;
+			margin: 20px 0;
+			font-size: 1.1rem;
+		}
+		.cta-book {
+			background: white;
+			color: #764ba2;
+			padding: 15px 40px;
+			border-radius: 50px;
+			font-size: 1.1rem;
+			font-weight: 600;
+			border: none;
+			cursor: pointer;
+			transition: transform 0.3s ease, box-shadow 0.3s ease;
+			text-decoration: none;
+			display: inline-block;
+			margin-top: 20px;
+		}
+		.cta-book:hover {
+			transform: translateY(-3px);
+			box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+		}
+		@media (max-width: 768px) {
+			.component-section h1 { font-size: 2rem; }
+			.video-container iframe { height: 300px; }
+			.premium-box { padding: 25px; }
+		}
+	</style>
+</head>
+
+<body class="mainpage">
+
+<!-- ========== NAVBAR PLACEHOLDER ========== -->
+<div id="nav-placeholder"></div>
+
+
+<main>
+
+	<!-- ================= HERO SECTION ================= -->
+	<section class="component-section">
+		<h1>📚 Learn & DIY</h1>
+		<p>Everything you need to know about PC components and assembly</p>
+	</section>
+
+	<!-- ================= PC COMPONENT CARDS ================= -->
+	<section class="container" style="padding: 50px 20px;">
+		<h2 style="text-align:center; font-size: 2rem; color: #2d3748; margin-bottom: 40px;">Understanding PC Components</h2>
+
+		<div class="components-grid">
+
+			<!-- CPU -->
+			<div class="component-card">
+				<h3>🖥️ CPU (Processor)</h3>
+				<p>The brain of your computer...</p>
+			</div>
+
+			<!-- GPU -->
+			<div class="component-card">
+				<h3>🎮 GPU (Graphics Card)</h3>
+				<p>Handles all visual processing...</p>
+			</div>
+
+			<!-- RAM -->
+			<div class="component-card">
+				<h3>🧠 RAM (Memory)</h3>
+				<p>Your computer's short-term memory...</p>
+			</div>
+
+			<!-- Motherboard -->
+			<div class="component-card">
+				<h3>🔲 Motherboard</h3>
+				<p>The backbone that connects all components...</p>
+			</div>
+
+			<!-- Storage -->
+			<div class="component-card">
+				<h3>💾 Storage (SSD/HDD)</h3>
+				<p>Where all your files live...</p>
+			</div>
+
+			<!-- PSU -->
+			<div class="component-card">
+				<h3>⚡ PSU (Power Supply)</h3>
+				<p>Converts electricity...</p>
+			</div>
+
+			<!-- Cooler -->
+			<div class="component-card">
+				<h3>🌡️ CPU Cooler</h3>
+				<p>Keeps your processor from overheating...</p>
+			</div>
+
+			<!-- Case -->
+			<div class="component-card">
+				<h3>📦 PC Case</h3>
+				<p>The housing that holds everything together...</p>
+			</div>
+
+		</div>
+	</section>
+
+	<!-- ================= ASSEMBLY GUIDE ================= -->
+	<section class="assembly-section">
+		<h2>🔧 How to Assemble Your PC</h2>
+
+		<div class="assembly-steps">
+			<div class="step"><h4>Step 1: Prepare Your Workspace</h4><p>Clear a large, clean surface...</p></div>
+			<div class="step"><h4>Step 2: Install CPU & Cooler</h4><p>Open the CPU socket...</p></div>
+			<div class="step"><h4>Step 3: Install RAM</h4><p>Open the RAM slot clips...</p></div>
+			<div class="step"><h4>Step 4: Mount Motherboard</h4><p>Install the I/O shield...</p></div>
+			<div class="step"><h4>Step 5: Install Power Supply</h4><p>Mount the PSU...</p></div>
+			<div class="step"><h4>Step 6: Install Storage</h4><p>Mount SSDs or hard drives...</p></div>
+			<div class="step"><h4>Step 7: Install GPU</h4><p>Remove PCIe slot covers...</p></div>
+			<div class="step"><h4>Step 8: Connect Cables</h4><p>Connect PSU, panel headers...</p></div>
+			<div class="step"><h4>Step 9: Cable Management</h4><p>Route cables neatly...</p></div>
+			<div class="step"><h4>Step 10: First Boot</h4><p>Power on system...</p></div>
+		</div>
+	</section>
+
+	<!-- ================= VIDEO SECTION ================= -->
+	<section class="video-section">
+		<h2>📹 Video Assembly Tutorial</h2>
+		<p style="color: #4a5568; margin-bottom: 30px;">Watch this comprehensive step-by-step guide</p>
+
+		<div class="video-container">
+			<iframe src="https://www.youtube.com/embed/f0jxiZpfW5A" allowfullscreen></iframe>
+		</div>
+	</section>
+
+	<!-- ================= PREMIUM SERVICE ================= -->
+	<section class="premium-service">
+
+		<h2>🛠️ Professional Assembly Services</h2>
+
+		<p style="font-size: 1.1rem; margin-bottom: 40px;">Choose the perfect assembly service</p>
+
+		<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:30px;max-width:1200px;margin:0 auto 40px;">
+			<div class="premium-box">
+				<h3>🛒 Buy & Build</h3>
+				<p>Purchase components...</p>
+				<div style="background:rgba(255,255,255,0.1);padding:15px;border-radius:8px;margin:20px 0;">
+					<div>⚡ Standard: <strong>120 RON</strong></div>
+					<div>✨ Premium: <strong>170 RON</strong></div>
+					<div>💎 Gold: <strong>200 RON</strong></div>
+				</div>
+
+				<a href="/Site09.01.26/assembly.html?type=basic" class="cta-book">Start Building</a>
+			</div>
+
+			<div class="premium-box">
+				<h3>🔧 Pro Assembly</h3>
+				<p>Already have components?</p>
+				<ul>
+					<li>Flexible scheduling</li>
+					<li>Expert technicians</li>
+					<li>Quality guarantee</li>
+					<li>Same features as Buy & Build</li>
+				</ul>
+				<a href="/Site09.01.26/assembly.html?type=pro" class="cta-book">Book Pro Assembly</a>
+			</div>
+		</div>
+	</section>
+
+</main>
+
+<!-- ========== FOOTER PLACEHOLDER ========== -->
+<div id="footer-placeholder"></div>
+
+<!-- ========== BOOKING LOGIC ========== -->
+<script>
+	function bookAssembly() {
+		const isLoggedIn = sessionStorage.getItem('userLoggedIn');
+
+		if (!isLoggedIn) {
+			alert('You must be logged in to book assembly service. Redirecting...');
+			window.location.href = '../auth/login.html?redirect=learn-diy-booking';
+			return;
+		}
+		window.location.href = '../assembly/book-assembly.html';
+	}
+</script>
+
+<!-- ========== INCLUDE NAVBAR & FOOTER SCRIPT ========== -->
+<script src="../js/components.js"></script>
+
+</body>
+</html>

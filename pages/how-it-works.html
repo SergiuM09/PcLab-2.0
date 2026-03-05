@@ -1,0 +1,533 @@
+<!--
+╔════════════════════════════════════════════════════════════════════════╗
+║           HOW-IT-WORKS.HTML - PROCESS EXPLANATION PAGE             ║
+║                    PcLab PC Building Platform                         ║
+╠════════════════════════════════════════════════════════════════════════╣
+║  PURPOSE: Step-by-step explanation of the PC building process through ║
+║  PcLab, from initial consultation to final delivery.                  ║
+║                                                                         ║
+║  USER FLOW STEPS:                                                     ║
+║  1. Choose Your Components - Select parts via PC Builder             ║
+║  2. Get Expert Recommendations - AI & human consultation              ║
+║  3. Review & Customize - Finalize configuration                       ║
+║  4. Professional Assembly - Technician builds system                  ║
+║  5. Testing & Quality Check - Stress testing & benchmarks            ║
+║  6. Delivery & Support - Shipping with ongoing assistance             ║
+║                                                                         ║
+║  VISUAL DESIGN:                                                        ║
+║  - Alternating left/right layout for step cards                       ║
+║  - Numbered circular badges for each step                             ║
+║  - Scroll-triggered reveal animations                                 ║
+║  - Timeline visualization with connected dots                         ║
+║  - Icon illustrations for each step                                   ║
+║                                                                         ║
+║  FEATURES: Features lists under each step explain specific benefits  ║
+║  and included services.                                               ║
+║                                                                         ║
+╚════════════════════════════════════════════════════════════════════════╝
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>How It Works - PcLab</title>
+	<link rel="stylesheet" href="../css/global-theme.css">
+	<link rel="stylesheet" href="../css/styles.css">
+	<style>
+		.how-it-works-hero {
+			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+			padding: 100px 20px 80px;
+			text-align: center;
+			color: white;
+		}
+
+		.how-it-works-hero h1 {
+			font-size: 3rem;
+			margin-bottom: 20px;
+			animation: fadeInUp 0.8s ease-out;
+		}
+
+		.how-it-works-hero p {
+			font-size: 1.3rem;
+			max-width: 700px;
+			margin: 0 auto;
+			opacity: 0.95;
+			animation: fadeInUp 0.8s ease-out 0.2s both;
+		}
+
+		.steps-container {
+			max-width: 1200px;
+			margin: 80px auto;
+			padding: 0 20px;
+		}
+
+		.step {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 60px;
+			align-items: center;
+			margin-bottom: 100px;
+			opacity: 0;
+			transform: translateY(30px);
+			transition: all 0.6s ease-out;
+		}
+
+		.step.visible {
+			opacity: 1;
+			transform: translateY(0);
+		}
+
+		.step:nth-child(even) {
+			direction: rtl;
+		}
+
+		.step:nth-child(even) > * {
+			direction: ltr;
+		}
+
+		.step-number {
+			width: 80px;
+			height: 80px;
+			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+			border-radius: 50%;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 2rem;
+			font-weight: 700;
+			color: white;
+			margin-bottom: 20px;
+			box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+		}
+
+		.step-content h2 {
+			font-size: 2rem;
+			margin-bottom: 15px;
+			color: #667eea;
+		}
+
+		.step-content p {
+			font-size: 1.1rem;
+			line-height: 1.8;
+			color: #666;
+			margin-bottom: 20px;
+		}
+
+		.step-features {
+			list-style: none;
+			padding: 0;
+		}
+
+		.step-features li {
+			padding: 10px 0;
+			padding-left: 30px;
+			position: relative;
+			color: #555;
+		}
+
+		.step-features li:before {
+			content: "✓";
+			position: absolute;
+			left: 0;
+			color: #667eea;
+			font-weight: bold;
+			font-size: 1.2rem;
+		}
+
+		.step-visual {
+			background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+			border-radius: 16px;
+			padding: 40px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			min-height: 300px;
+			border: 2px solid rgba(102, 126, 234, 0.2);
+			transition: transform 0.3s ease;
+		}
+
+		.step-visual:hover {
+			transform: scale(1.05);
+		}
+
+		.step-icon {
+			font-size: 8rem;
+			opacity: 0.8;
+		}
+
+		.timeline {
+			background: linear-gradient(135deg, #1a0033, #2d1b4e);
+			padding: 80px 20px;
+			margin: 80px 0;
+		}
+
+		.timeline-container {
+			max-width: 1000px;
+			margin: 0 auto;
+		}
+
+		.timeline h2 {
+			text-align: center;
+			color: #9b59b6;
+			font-size: 2.5rem;
+			margin-bottom: 60px;
+		}
+
+		.timeline-steps {
+			display: flex;
+			justify-content: space-between;
+			position: relative;
+			padding: 40px 0;
+		}
+
+		.timeline-steps:before {
+			content: '';
+			position: absolute;
+			top: 50%;
+			left: 0;
+			right: 0;
+			height: 3px;
+			background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+			transform: translateY(-50%);
+			z-index: 0;
+		}
+
+		.timeline-step {
+			flex: 1;
+			text-align: center;
+			position: relative;
+			z-index: 1;
+		}
+
+		.timeline-dot {
+			width: 60px;
+			height: 60px;
+			background: white;
+			border: 4px solid #667eea;
+			border-radius: 50%;
+			margin: 0 auto 20px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-weight: bold;
+			font-size: 1.3rem;
+			color: #667eea;
+			box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+		}
+
+		.timeline-step h3 {
+			color: #af7ac5;
+			margin-bottom: 10px;
+			font-size: 1.1rem;
+		}
+
+		.timeline-step p {
+			color: #b19cd9;
+			font-size: 0.9rem;
+		}
+
+		.cta-section {
+			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+			padding: 80px 20px;
+			text-align: center;
+			color: white;
+		}
+
+		.cta-section h2 {
+			font-size: 2.5rem;
+			margin-bottom: 20px;
+		}
+
+		.cta-section p {
+			font-size: 1.2rem;
+			margin-bottom: 40px;
+			opacity: 0.95;
+		}
+
+		.cta-buttons {
+			display: flex;
+			gap: 20px;
+			justify-content: center;
+			flex-wrap: wrap;
+		}
+
+		.btn {
+			padding: 15px 40px;
+			border-radius: 8px;
+			font-size: 1.1rem;
+			font-weight: 600;
+			text-decoration: none;
+			transition: all 0.3s ease;
+			display: inline-block;
+		}
+
+		.btn-primary {
+			background: white;
+			color: #667eea;
+		}
+
+		.btn-primary:hover {
+			transform: translateY(-3px);
+			box-shadow: 0 10px 30px rgba(255, 255, 255, 0.3);
+		}
+
+		.btn-secondary {
+			background: transparent;
+			color: white;
+			border: 2px solid white;
+		}
+
+		.btn-secondary:hover {
+			background: white;
+			color: #667eea;
+		}
+
+		@keyframes fadeInUp {
+			from {
+				opacity: 0;
+				transform: translateY(30px);
+			}
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+
+		@media (max-width: 768px) {
+			.how-it-works-hero h1 {
+				font-size: 2rem;
+			}
+
+			.how-it-works-hero p {
+				font-size: 1rem;
+			}
+
+			.step {
+				grid-template-columns: 1fr;
+				gap: 30px;
+				margin-bottom: 60px;
+			}
+
+			.step:nth-child(even) {
+				direction: ltr;
+			}
+
+			.step-content h2 {
+				font-size: 1.5rem;
+			}
+
+			.step-icon {
+				font-size: 5rem;
+			}
+
+			.timeline-steps {
+				flex-direction: column;
+				gap: 40px;
+			}
+
+			.timeline-steps:before {
+				width: 3px;
+				height: 100%;
+				left: 30px;
+				top: 0;
+			}
+
+			.timeline-step {
+				text-align: left;
+				padding-left: 80px;
+			}
+
+			.timeline-dot {
+				position: absolute;
+				left: 0;
+				margin: 0;
+			}
+
+			.cta-section h2 {
+				font-size: 1.8rem;
+			}
+
+			.cta-buttons {
+				flex-direction: column;
+				align-items: center;
+			}
+
+			.btn {
+				width: 100%;
+				max-width: 300px;
+			}
+		}
+	</style>
+</head>
+<body>
+<div id="nav-placeholder"></div>
+
+	<main>
+		<!-- Hero Section -->
+		<section class="how-it-works-hero">
+			<div style="max-width: 1200px; margin: 0 auto; position: relative;">
+				<a href="../pages/MainPage.html" style="position: absolute; top: -60px; left: 20px; display: inline-flex; align-items: center; gap: 8px; color: white; text-decoration: none; font-size: 1rem; padding: 10px 20px; background: rgba(255,255,255,0.1); border-radius: 8px; backdrop-filter: blur(10px); transition: all 0.3s ease;" onmouseover="this.style.background='rgba(255,255,255,0.2)'" onmouseout="this.style.background='rgba(255,255,255,0.1)'">
+					<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+						<path d="M19 12H5M12 19l-7-7 7-7"/>
+					</svg>
+					Back to Home
+				</a>
+				<h1>How It Works</h1>
+				<p>Your journey to the perfect PC build starts here. Follow our simple, streamlined process to get a custom-built computer tailored to your needs.</p>
+			</div>
+		</section>
+
+		<!-- Steps Section -->
+		<section class="steps-container">
+			<div class="step">
+				<div class="step-content">
+					<div class="step-number">1</div>
+					<h2>Tell Us Your Needs</h2>
+					<p>Start by sharing what you'll use your PC for - gaming, content creation, work, or everyday tasks. Our AI-powered system analyzes your requirements to understand your unique needs.</p>
+					<ul class="step-features">
+						<li>Select your primary use case</li>
+						<li>Set your budget range</li>
+						<li>Choose performance preferences</li>
+						<li>Specify any special requirements</li>
+					</ul>
+				</div>
+				<div class="step-visual">
+					<div class="step-icon">🎯</div>
+				</div>
+			</div>
+
+			<div class="step">
+				<div class="step-content">
+					<div class="step-number">2</div>
+					<h2>AI-Powered Recommendations</h2>
+					<p>Our advanced AI chatbot analyzes thousands of component combinations to suggest the perfect build for your needs and budget. Get instant, expert-level recommendations.</p>
+					<ul class="step-features">
+						<li>Smart component matching</li>
+						<li>Compatibility verification</li>
+						<li>Performance optimization</li>
+						<li>Budget-conscious suggestions</li>
+					</ul>
+				</div>
+				<div class="step-visual">
+					<div class="step-icon">🤖</div>
+				</div>
+			</div>
+
+			<div class="step">
+				<div class="step-content">
+					<div class="step-number">3</div>
+					<h2>Customize Your Build</h2>
+					<p>Review our recommendations and make any adjustments. Swap components, upgrade parts, or fine-tune your configuration with our interactive PC Builder tool.</p>
+					<ul class="step-features">
+						<li>Interactive component selection</li>
+						<li>Real-time price updates</li>
+						<li>Performance comparisons</li>
+						<li>Save multiple configurations</li>
+					</ul>
+				</div>
+				<div class="step-visual">
+					<div class="step-icon">⚙️</div>
+				</div>
+			</div>
+
+			<div class="step">
+				<div class="step-content">
+					<div class="step-number">4</div>
+					<h2>Expert Assembly</h2>
+					<p>Once you're happy with your configuration, our certified technicians carefully assemble your PC using industry best practices. Every build is tested for optimal performance.</p>
+					<ul class="step-features">
+						<li>Professional cable management</li>
+						<li>Thorough stress testing</li>
+						<li>Quality assurance checks</li>
+						<li>Performance benchmarking</li>
+					</ul>
+				</div>
+				<div class="step-visual">
+					<div class="step-icon">🔧</div>
+				</div>
+			</div>
+
+			<div class="step">
+				<div class="step-content">
+					<div class="step-number">5</div>
+					<h2>Fast Delivery & Support</h2>
+					<p>Your custom PC is carefully packaged and delivered to your door. We provide comprehensive support, warranty coverage, and ongoing assistance to ensure your satisfaction.</p>
+					<ul class="step-features">
+						<li>Secure, insured shipping</li>
+						<li>Setup assistance included</li>
+						<li>2-year comprehensive warranty</li>
+						<li>24/7 technical support</li>
+					</ul>
+				</div>
+				<div class="step-visual">
+					<div class="step-icon">🚀</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- Timeline Section -->
+		<section class="timeline">
+			<div class="timeline-container">
+				<h2>Average Timeline: 7-10 Business Days</h2>
+				<div class="timeline-steps">
+					<div class="timeline-step">
+						<div class="timeline-dot">Day 1</div>
+						<h3>Order & Configuration</h3>
+						<p>Finalize build & process payment</p>
+					</div>
+					<div class="timeline-step">
+						<div class="timeline-dot">1-2d</div>
+						<h3>Parts Sourcing</h3>
+						<p>Acquire & verify components</p>
+					</div>
+					<div class="timeline-step">
+						<div class="timeline-dot">2-3d</div>
+						<h3>Assembly & Testing</h3>
+						<p>Build, stress test & benchmark</p>
+					</div>
+					<div class="timeline-step">
+						<div class="timeline-dot">3-4d</div>
+						<h3>Shipping & Delivery</h3>
+						<p>Secure packaging & courier</p>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- CTA Section -->
+		<section class="cta-section">
+			<h2>Ready to Build Your Dream PC?</h2>
+			<p>Join thousands of satisfied customers who trust PcLab for their custom PC builds</p>
+			<div class="cta-buttons">
+				<a href="../builder/pcbuilder-ai.html" class="btn btn-primary">Start Building Now</a>
+			</div>
+		</section>
+	</main>
+
+<div id="footer-placeholder"></div>
+
+	<script src="../js/scroll-animations.js"></script>
+	<script>
+		// Intersection Observer for scroll animations
+		const observerOptions = {
+			threshold: 0.2,
+			rootMargin: '0px 0px -50px 0px'
+		};
+
+		const observer = new IntersectionObserver((entries) => {
+			entries.forEach(entry => {
+				if (entry.isIntersecting) {
+					entry.target.classList.add('visible');
+				}
+			});
+		}, observerOptions);
+
+		// Observe all steps
+		document.querySelectorAll('.step').forEach(step => {
+			observer.observe(step);
+		});
+	</script>
+<script src="../js/components.js"></script>
+</body>
+</html>

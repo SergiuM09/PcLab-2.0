@@ -1,0 +1,428 @@
+<!--
+╔════════════════════════════════════════════════════════════════════════╗
+║              MAINPAGE.HTML - HOMEPAGE / LANDING PAGE                  ║
+║                    PcLab PC Building Platform                         ║
+╠════════════════════════════════════════════════════════════════════════╣
+║                                                                         ║
+║  PURPOSE:                                                              ║
+║  Primary landing page and entry point for PcLab platform. Showcases  ║
+║  main value propositions, key features, product highlights,          ║
+║  and directs users to major platform sections.                        ║
+║                                                                         ║
+║  KEY SECTIONS:                                                         ║
+║  1. Hero Section - Full viewport introduction with animated           ║
+║     background, brand tagline, and primary CTAs                       ║
+║  2. Split Choices - Three featured paths (PC Builder, Assistant,     ║
+║     Learn & DIY) with visual cards                                     ║
+║  3. Features - Six feature cards explaining platform benefits         ║
+║  4. Latest Tech - Product showcase with images (GPUs, CPUs, builds)  ║
+║  5. Reviews - Customer testimonials and feedback                      ║
+║  6. Footer - Complete navigation and newsletter signup                ║
+║                                                                         ║
+║  HERO SECTION:                                                         ║
+║  - Animated background with floating particles                        ║
+║  - Two-column grid: Text (left) + Visual (right)                     ║
+║  - Primary CTA: "Start Building" → PC Builder                        ║
+║  - Secondary CTA: "Learn More" → How It Works                        ║
+║  - Slide-in animations for content reveal                             ║
+║                                                                         ║
+║  SPLIT CHOICES (3 PRIMARY PATHS):                                      ║
+║  1. 🛠️ PC Builder - Interactive component selection tool            ║
+║  2. 🤖 Assistant - AI-powered help and recommendations                ║
+║  3. 📚 Learn & DIY - Educational content and assembly guides         ║
+║                                                                         ║
+║  FEATURES SECTION:                                                     ║
+║  - Fast & Reliable: Performance and support                           ║
+║  - Always Responsive: Multi-device compatibility                      ║
+║  - Simple & Intuitive: Easy navigation for all users                  ║
+║  - Complete Store: Component catalog with pricing                     ║
+║  - Expert Support: Personalized recommendations                       ║
+║  - Save & Share: Build export and sharing                             ║
+║                                                                         ║
+║  LATEST TECH SHOWCASE:                                                 ║
+║  Featured products with images:                                       ║
+║  - NVIDIA GeForce RTX 4090                                             ║
+║  - AMD Ryzen 9 7950X                                                   ║
+║  - White AIO Performance Build                                         ║
+║  - Ultimate Gaming Rig                                                 ║
+║  Each with specs, meta info, and "View in Store" CTA                 ║
+║                                                                         ║
+║  CUSTOMER REVIEWS:                                                     ║
+║  Four sample reviews with star ratings covering:                     ║
+║  - Delivery speed - PC build quality - Repair service - Performance  ║
+║  Plus review submission form for customers                            ║
+║                                                                         ║
+║  DESIGN FEATURES:                                                      ║
+║  - Dark blue gradient background (.mainpage class override)           ║
+║  - Scroll animations (.reveal class triggers)                         ║
+║  - Responsive grid layouts (auto-fit patterns)                        ║
+║  - Card hover effects for interactivity                               ║
+║  - Golden accent colors for CTAs (#ffc107)                            ║
+║                                                                         ║
+║  USER JOURNEY:                                                         ║
+║  index.html → MainPage.html (auto-redirect) →                       ║
+║  User explores sections → Chooses path:                               ║
+║  - Build PC → ../builder/pcbuilder.html                             ║
+║  - Get Help → ../pages/assistant.html                               ║
+║  - Learn → ../pages/learn-diy.html                                  ║
+║  - Shop → ../store/store.html                                       ║
+║                                                                         ║
+║  JAVASCRIPT FEATURES:                                                  ║
+║  - Scroll animations (scroll-animations.js)                           ║
+║  - Footer year update (footer.js)                                     ║
+║  - Authentication state (auth-state.js, avatar-logout.js)             ║
+║  - Menu toggle for mobile (script.js)                                 ║
+║                                                                         ║
+║  DEPENDENCIES:                                                         ║
+║  • ../css/global-theme.css - Base styles with dark blue override     ║
+║  • ../css/hero.css - Hero section animations                          ║
+║  • ../css/scroll-animations.css - Scroll reveal effects               ║
+║  • ../css/nav-personality.css - Enhanced navigation                   ║
+║                                                                         ║
+╚════════════════════════════════════════════════════════════════════════╝
+-->
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>PcLab — Simple Site</title>
+		<link rel="stylesheet" href="../css/global-theme.css">
+	<link rel="stylesheet" href="../css/styles.css">
+	<link rel="stylesheet" href="../css/hero.css">
+	<link rel="stylesheet" href="../css/scroll-animations.css">
+	</head>
+	<body class="mainpage">
+		<div id="nav-placeholder"></div>
+
+		<main>
+			<section class="hero">
+				<!-- Animated background elements -->
+				<div class="hero-background">
+					<div class="hero-bg-particle particle-1"></div>
+					<div class="hero-bg-particle particle-2"></div>
+					<div class="hero-bg-particle particle-3"></div>
+					<div class="hero-bg-particle particle-4"></div>
+				</div>
+				
+				<!-- Hero content -->
+				<div class="hero-content">
+					<div class="container">
+						<div class="hero-text">
+							<h1 class="hero-title text-important">
+								<span class="hero-word">Welcome to</span>
+								<span class="hero-brand">PcLab</span>
+							</h1>
+							<p class="hero-subtitle">Build Your Dream PC With Professional Tools & Expert Guidance</p>
+							<div class="hero-description">
+								<p>Discover cutting-edge components, powerful building tools, and AI-powered assistance to create the perfect custom PC setup.</p>
+							</div>
+							<div class="hero-cta-group">
+								<a class="cta hero-cta primary" href="../builder/pcbuilder.html">
+									<span>Start Building</span>
+									<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+								</a>
+								<a class="cta hero-cta secondary" href="../pages/how-it-works.html">Learn More</a>
+							</div>
+						</div>
+						<div class="hero-visual">
+							<div class="hero-card pc-showcase">
+								<div class="pc-glow"></div>
+								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 180" class="pc-icon">
+									<rect x="20" y="20" width="160" height="110" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+									<rect x="30" y="30" width="140" height="90" fill="none" stroke="currentColor" stroke-width="1" opacity="0.5"/>
+									<circle cx="100" cy="75" r="20" fill="none" stroke="currentColor" stroke-width="2"/>
+									<path d="M85 140 L115 140 L110 160 L90 160 Z" stroke="currentColor" stroke-width="2" fill="none"/>
+									<circle cx="100" cy="155" r="3" fill="currentColor"/>
+								</svg>
+							</div>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- Split choices: Pc Builder / Assistant / Learn&DIY -->
+			<section class="split-choices container" aria-label="Choose a product" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+				<a class="choice choice-left" href="../builder/pcbuilder.html" aria-label="Pc Builder">
+					<div class="choice-visual">
+						<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg" class="choice-icon">
+							<!-- Laptop body -->
+							<rect x="30" y="20" width="140" height="85" rx="8" fill="none" stroke="#9b59b6" stroke-width="2.5"/>
+							<!-- Laptop screen -->
+							<rect x="40" y="30" width="120" height="65" fill="#9b59b6" opacity="0.22" rx="4"/>
+							<!-- Screen glow -->
+							<circle cx="100" cy="62" r="20" fill="#9b59b6" opacity="0.12"/>
+							<!-- Keyboard -->
+							<rect x="30" y="110" width="140" height="15" rx="3" fill="none" stroke="#9b59b6" stroke-width="2"/>
+							<!-- Keys pattern -->
+							<g opacity="0.55">
+								<rect x="40" y="114" width="4" height="4" fill="#af7ac5"/>
+								<rect x="50" y="114" width="4" height="4" fill="#af7ac5"/>
+								<rect x="60" y="114" width="4" height="4" fill="#af7ac5"/>
+								<rect x="150" y="114" width="4" height="4" fill="#af7ac5"/>
+								<rect x="160" y="114" width="4" height="4" fill="#af7ac5"/>
+							</g>
+							<!-- Stand -->
+							<path d="M 50 110 L 45 130 M 150 110 L 155 130" stroke="#9b59b6" stroke-width="2" stroke-linecap="round"/>
+						</svg>
+					</div>
+					<span class="choice-inner">
+						<h2 class="text-important">🛠️ PcBuilder</h2>
+						<p class="muted">Build and customize your PC with ease</p>
+					</span>
+				</a>
+				<a class="choice choice-right" href="../pages/assistant.html" aria-label="Assistant">
+					<span class="choice-inner">
+						<h2>🤖 Assistant</h2>
+						<p class="muted">AI help and personalized guidance</p>
+					</span>
+				</a>
+				<a class="choice choice-right" href="../pages/learn-diy.html" aria-label="Learn & DIY">
+					<span class="choice-inner">
+						<h2>📚 Learn & DIY</h2>
+						<p class="muted">Learn components & assembly guides</p>
+					</span>
+				</a>
+			</section>
+
+			<section class="features">
+				<div class="container">
+					<h2>Why Choose PcLab?</h2>
+					<div class="cards">
+					<article class="card feature-card">
+						<h3>Fast & Reliable</h3>
+						<p>Lightning-quick performance and 24/7 expert support to get you the best PC.</p>
+					</article>
+					<article class="card feature-card">
+						<h3>Always Responsive</h3>
+						<p>Beautiful experience across all devices — desktop, tablet, and mobile.</p>
+					</article>
+					<article class="card feature-card">
+						<h3>Simple & Intuitive</h3>
+						<p>Easy-to-navigate interface designed for everyone, from gamers to professionals.</p>
+					</article>
+					<article class="card feature-card">
+						<h3>Complete Store</h3>
+						<p>Shop premium components, builds, and accessories with unbeatable prices.</p>
+					</article>
+
+	                    <article class="card feature-card">
+	                        <h3>Expert Support</h3>
+	                        <p>Get personalized recommendations and troubleshooting from experienced builders and technicians.</p>
+	                    </article>
+
+	                    <article class="card feature-card">
+	                        <h3>Save & Share</h3>
+	                        <p>Save your builds, export configurations, and share them with friends or our techs for feedback.</p>
+	                    </article>
+					</div>
+				</div>
+			</section>
+
+			<section class="latest-tech">
+				<div class="container">
+					<h2>Latest Tech</h2>
+					<p class="muted">Explore the newest GPUs, CPUs and curated PC builds — high performance, hand-picked components.</p>
+					<div class="tech-grid">
+					<article class="tech-card">
+						<img class="tech-img" src="../images/RTX4090.png" alt="NVIDIA GeForce RTX 4090">
+						<div class="tech-body">
+							<h3>NVIDIA GeForce RTX 4090</h3>
+							<p class="muted">Top-tier GPU built for 4K gaming and heavy compute. Unrivaled ray tracing and AI performance.</p>
+							<p class="tech-meta">Performance: Extreme · Power-hungry</p>
+							<p><a class="cta small" href="../store/store.html">View in Store</a></p>
+						</div>
+					</article>
+
+					<article class="tech-card">
+						<img class="tech-img" src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=60" alt="Processor">
+						<div class="tech-body">
+							<h3>AMD Ryzen 9 7950X</h3>
+							<p class="muted">Flagship desktop CPU with exceptional multi-core performance for content creation and gaming.</p>
+							<p class="tech-meta">Cores: 16 · Threads: 32</p>
+							<p><a class="cta small" href="../store/store.html">View in Store</a></p>
+						</div>
+					</article>
+
+					<article class="tech-card build-card">
+						<img class="tech-img" src="../images/AIOWhite.png" alt="White PC with AIO">
+						<div class="tech-body">
+							<h3>White AIO Performance Build</h3>
+							<p class="muted">A polished white chassis with premium AIO cooling, optimized for silence and sustained boost clocks.</p>
+							<p class="tech-meta">Ready build · Includes warranty</p>
+							<p><a class="cta small" href="../builder/pcbuilder.html">Customize</a></p>
+						</div>
+					</article>
+
+					<article class="tech-card build-card">
+						<img class="tech-img" src="../images/UltimateRig.jpg" alt="Gaming PC build">
+						<div class="tech-body">
+							<h3>Ultimate Gaming Rig</h3>
+							<p class="muted">Hand-built rig tuned for max FPS at high settings — ideal for competitive play and streaming.</p>
+							<p class="tech-meta">Benchmark: 4K@60+</p>
+							<p><a class="cta small" href="../store/store.html">Buy Now</a></p>
+						</div>
+					</article>
+
+					<!-- Silent high-performance cooler -->
+					<article class="tech-card">
+						<img class="tech-img" src="../images/AIOSilent.png" alt="Silent high-performance CPU cooler">
+						<div class="tech-body">
+							<h3>Silent Pro AIO Cooler</h3>
+							<p class="muted">Ultra-quiet liquid cooling with premium radiator and magnetic fans for sustained boost clocks.</p>
+							<p class="tech-meta">Noise: < 20dB · TDP: 250W+</p>
+							<p><a class="cta small" href="../store/store.html">View in Store</a></p>
+						</div>
+					</article>
+
+					<!-- High-performance peripherals -->
+					<article class="tech-card">
+						<img class="tech-img" src="../images/EliteP.png" alt="High-performance gaming peripherals">
+						<div class="tech-body">
+							<h3>Elite Gaming Peripherals</h3>
+							<p class="muted">Low-latency mechanical keyboard, high-DPI mouse, and HDR 240Hz monitor tuned for esports.</p>
+							<p class="tech-meta">Keyboard: Hot-swap · Mouse: 26K DPI</p>
+							<p><a class="cta small" href="../store/store.html">View in Store</a></p>
+						</div>
+					</article>
+				</div>
+			</div>
+		</section>
+
+		<!-- Reviews Section -->
+		<section class="reviews">
+			<div class="container">
+				<h2>Customer Reviews</h2>
+				<p class="muted">Real feedback from verified customers about delivery speed, PC build quality, and repair service.</p>
+
+				<!-- Sample Reviews -->
+				<div class="reviews-list">
+					<article class="review-card">
+						<div class="review-header">
+							<div class="review-info">
+								<h4>Fast and reliable delivery</h4>
+								<p class="review-author">John D. - Verified Purchase</p>
+							</div>
+							<div class="review-stars">★★★★★ 5.0</div>
+						</div>
+						<p class="review-text">Ordered a custom PC build on Monday, received it by Wednesday. Packaging was excellent, PC runs like a dream. Highly recommend PcLab!</p>
+					</article>
+
+					<article class="review-card">
+						<div class="review-header">
+							<div class="review-info">
+								<h4>Outstanding PC build quality</h4>
+								<p class="review-author">Sarah M. - Verified Purchase</p>
+							</div>
+							<div class="review-stars">★★★★★ 5.0</div>
+						</div>
+						<p class="review-text">The white AIO build I ordered is absolutely stunning. Cable management is perfect, temperatures are stable, and it looks incredible on my desk.</p>
+					</article>
+
+					<article class="review-card">
+						<div class="review-header">
+							<div class="review-info">
+								<h4>Repair service is incredibly fast</h4>
+								<p class="review-author">Mike T. - Verified Purchase</p>
+							</div>
+							<div class="review-stars">★★★★☆ 4.5</div>
+						</div>
+						<p class="review-text">Brought my laptop in on Friday morning, was fixed and ready for pickup by Saturday. Technician explained everything. Great service!</p>
+					</article>
+
+					<article class="review-card">
+						<div class="review-header">
+							<div class="review-info">
+								<h4>Best gaming performance upgrade</h4>
+								<p class="review-author">Alex K. - Verified Purchase</p>
+							</div>
+							<div class="review-stars">★★★★★ 5.0</div>
+						</div>
+						<p class="review-text">Got the Ultimate Gaming Rig. FPS improvement is insane. Streams smoothly on Twitch now. Best investment ever made.</p>
+					</article>
+				</div>
+
+				<!-- Review Form Button -->
+				<div class="review-form-btn-container">
+					<button type="button" class="cta review-form-btn" id="open-review-modal">💬 Write a Review</button>
+				</div>
+
+				<!-- Review Modal (hidden by default) -->
+                        <div id="review-modal" class="review-modal" style="display: none !important; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.85); z-index: 10000; align-items: center; justify-content: center; padding: 20px;">
+                                <div class="review-modal-content" style="max-width: 450px; width: 100%; padding: 20px; background: linear-gradient(135deg, #1a0033, #2d1b4e); border: 2px solid #9b59b6; border-radius: 12px; position: relative; max-height: 90vh; overflow-y: auto;">
+                                        <div class="review-modal-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                                                <h3 style="margin: 0; font-size: 1.3rem; color: #9b59b6;">Share Your Experience</h3>
+                                                <button type="button" class="modal-close" id="close-review-modal" aria-label="Close modal" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #e74c3c; padding: 0; width: 30px; height: 30px;">&times;</button>
+                                        </div>
+                                        <form id="review-form" class="review-form">
+                                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+                                                        <div>
+                                                                <label for="reviewer-name" style="display: block; font-size: 0.85rem; margin-bottom: 3px; color: #b19cd9;">Your Name</label>
+                                                                <input type="text" id="reviewer-name" name="name" required style="width: 100%; padding: 6px 8px; border: 1px solid #9b59b6; border-radius: 4px; background: rgba(155,89,182,0.1); color: white; font-size: 0.9rem;">
+                                                        </div>
+                                                        <div>
+                                                                <label for="review-rating" style="display: block; font-size: 0.85rem; margin-bottom: 3px; color: #b19cd9;">Rating</label>
+																<select id="review-rating" name="rating" required style="width: 100%; padding: 6px 8px; border: 1px solid #9b59b6; border-radius: 4px; background: rgba(155,89,182,0.1); color: black; font-size: 0.9rem;">
+																		<option value="" style="color: black;">Select...</option>
+																		<option value="5" style="color: black;">★★★★★ (5)</option>
+																		<option value="4" style="color: black;">★★★★☆ (4)</option>
+																		<option value="3" style="color: black;">★★★☆☆ (3)</option>
+																		<option value="2" style="color: black;">★★☆☆☆ (2)</option>
+																		<option value="1" style="color: black;">★☆☆☆☆ (1)</option>
+																</select>
+                                                        </div>
+                                                </div>
+                                                <div style="margin-bottom: 10px;">
+                                                        <label for="review-title" style="display: block; font-size: 0.85rem; margin-bottom: 3px; color: #b19cd9;">Review Title</label>
+                                                        <input type="text" id="review-title" name="title" placeholder="e.g., Fast delivery, Great quality" required style="width: 100%; padding: 6px 8px; border: 1px solid #9b59b6; border-radius: 4px; background: rgba(155,89,182,0.1); color: white; font-size: 0.9rem;">
+                                                </div>
+                                                <div style="margin-bottom: 15px;">
+                                                        <label for="review-text" style="display: block; font-size: 0.85rem; margin-bottom: 3px; color: #b19cd9;">Your Review</label>
+                                                        <textarea id="review-text" name="text" rows="3" placeholder="Tell us about your experience..." required style="width: 100%; padding: 6px 8px; border: 1px solid #9b59b6; border-radius: 4px; background: rgba(155,89,182,0.1); color: white; font-size: 0.9rem; resize: vertical;"></textarea>
+                                                </div>
+                                                <button type="submit" class="cta" style="width: 100%; padding: 10px; background: linear-gradient(135deg, #9b59b6, #8e44ad); border: none; color: white; border-radius: 6px; cursor: pointer; font-size: 1rem; font-weight: 600;">Submit Review</button>
+                                        </form>
+                                </div>
+                        </div>
+		</div>
+		</section>
+	</main>
+		<div id="footer-placeholder"></div>
+	<script src="../js/scroll-animations.js"></script>
+	<script>
+		// Review modal
+		document.addEventListener('DOMContentLoaded', function() {
+			const openBtn = document.getElementById('open-review-modal');
+			const closeBtn = document.getElementById('close-review-modal');
+			const modal = document.getElementById('review-modal');
+			if (openBtn && closeBtn && modal) {
+				openBtn.addEventListener('click', function(e) {
+					e.preventDefault();
+					e.stopPropagation();
+					const footer = document.querySelector('.site-footer');
+					if (footer) {
+						window.scrollTo({ top: Math.max(0, footer.offsetTop - 720), behavior: 'smooth' });
+					}
+					setTimeout(function() {
+						modal.style.setProperty('display', 'flex', 'important');
+						document.body.style.overflow = 'hidden';
+					}, 400);
+				});
+				closeBtn.addEventListener('click', function(e) {
+					e.preventDefault();
+					e.stopPropagation();
+					modal.style.setProperty('display', 'none', 'important');
+					document.body.style.overflow = 'auto';
+				});
+				modal.addEventListener('click', function(e) {
+					if (e.target === modal) {
+						modal.style.setProperty('display', 'none', 'important');
+						document.body.style.overflow = 'auto';
+					}
+				});
+			}
+		});
+	</script>
+	<script src="../js/components.js"></script>
+</body>
+</html>

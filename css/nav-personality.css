@@ -1,0 +1,83 @@
+/*
+╔════════════════════════════════════════════════════════════════════════╗
+║            NAV-PERSONALITY.CSS - ENHANCED NAVIGATION STYLES            ║
+║                         PcLab PC Building Platform                     ║
+╠════════════════════════════════════════════════════════════════════════╣
+║                                                                         ║
+║  PURPOSE:                                                              ║
+║  Enhances base navigation (nav.css) with vibrant visual personality,  ║
+║  animated hover effects, and distinctive "pill" button styling.       ║
+║  Adds golden gradient accents and floating hover animations.          ║
+║                                                                         ║
+║  KEY FEATURES:                                                         ║
+║  • Pill-shaped navigation buttons (border-radius: 999px)              ║
+║  • Golden gradient (#ffd166 to #ff9f1c) on hover/active               ║
+║  • Lift-up animation on hover (translateY)                             ║
+║  • Box shadow depth for premium feel                                   ║
+║  • Active state with scale transformation                              ║
+║                                                                         ║
+║  VISUAL HIERARCHY:                                                     ║
+║  - Normal: Subtle gradient with border                                 ║
+║  - Hover: Golden gradient + lift animation + larger shadow             ║
+║  - Active: Golden gradient + slight scale + persistent shadow          ║
+║                                                                         ║
+║  DESIGN DECISIONS:                                                     ║
+║  - Golden color (#ffd166, #ff9f1c) contrasts with purple theme        ║
+║  - Transform-based animations ensure GPU acceleration                  ║
+║  - Pill shape (999px radius) creates modern, friendly aesthetic       ║
+║  - Letter spacing adds breathing room to text                          ║
+║  - Multiple box shadows create realistic depth                         ║
+║                                                                         ║
+║  INTERACTION PATTERN:                                                  ║
+║  1. User hovers over nav link                                          ║
+║  2. Button lifts up (-4px) with golden gradient                        ║
+║  3. Shadow expands to emphasize elevation                              ║
+║  4. Click triggers active state (current page indicator)               ║
+║                                                                         ║
+║  RESPONSIVE DESIGN:                                                    ║
+║  800px breakpoint reduces padding/margins on mobile devices           ║
+║                                                                         ║
+║  DEPENDENCIES: nav.css (base structure)                               ║
+║  OVERRIDES: Enhances nav.css with stronger visual styling             ║
+║                                                                         ║
+╚════════════════════════════════════════════════════════════════════════╝
+*/
+
+/* Navigation pill-shaped buttons with glassmorphism and gradient */
+.nav-links a {
+  display: inline-block;
+  padding: 8px 14px;
+  margin-right: 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(255,234,167,0.04), rgba(255,234,167,0.02));
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease, color 180ms ease;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+  border: 1px solid rgba(255,209,102,0.10);
+}
+
+.nav-links a:hover,
+.nav-links a:focus {
+  transform: translateY(-4px);
+  background: linear-gradient(90deg, #ffd166 0%, #ffb347 100%);
+  box-shadow: 0 12px 28px rgba(255,171,0,0.18);
+  color: #111;
+}
+
+.nav-links a.active {
+  background: linear-gradient(90deg,#ffd166,#ff9f1c);
+  color: #111;
+  box-shadow: 0 10px 24px rgba(255,159,28,0.18);
+  transform: translateY(-2px) scale(1.02);
+}
+
+/* small device adjustments */
+@media (max-width: 800px) {
+  .nav-links a { padding: 8px 10px; margin-right: 6px; }
+}
+
+/* subtle icon spacing if svg inside */
+.nav-links a svg { vertical-align: middle; margin-right: 6px; opacity: 0.95; }

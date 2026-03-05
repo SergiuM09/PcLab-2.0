@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Admin Dashboard — PcLab Store</title>
+	<link rel="stylesheet" href="../css/global-theme.css">
+	<link rel="stylesheet" href="../css/styles.css">
+	<link rel="stylesheet" href="../css/footer-compact.css">
+	<style>
+		body {
+			background: #f8f9fa;
+		}
+		.admin-header {
+			background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+			padding: 25px 0;
+			color: white;
+			box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+		}
+		.admin-header-inner {
+			max-width: 1400px;
+			margin: 0 auto;
+			padding: 0 20px;
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+		}
+		.admin-title {
+			font-size: 1.8rem;
+			font-weight: 800;
+		}
+		.admin-nav {
+			display: flex;
+			gap: 20px;
+		}
+		.admin-nav a {
+			color: white;
+			text-decoration: none;
+			padding: 10px 20px;
+			border-radius: 8px;
+			transition: all 0.3s ease;
+			font-weight: 600;
+		}
+		.admin-nav a:hover {
+			background: rgba(255,255,255,0.1);
+		}
+		.admin-container {
+			max-width: 1400px;
+			margin: 40px auto;
+			padding: 0 20px;
+		}
+		.dashboard-stats {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+			gap: 20px;
+			margin-bottom: 30px;
+		}
+		.stat-card {
+			background: white;
+			padding: 30px;
+			border-radius: 15px;
+			box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+			display: flex;
+			align-items: center;
+			gap: 20px;
+		}
+		.stat-icon {
+			font-size: 3rem;
+			width: 70px;
+			height: 70px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			border-radius: 15px;
+		}
+		.stat-icon.blue { background: #dbeafe; }
+		.stat-icon.green { background: #d1fae5; }
+		.stat-icon.purple { background: #f3e8ff; }
+		.stat-icon.orange { background: #fed7aa; }
+		.stat-info {
+			flex: 1;
+		}
+		.stat-value {
+			font-size: 2rem;
+			font-weight: 800;
+			color: #2d3748;
+		}
+		.stat-label {
+			color: #718096;
+			font-weight: 600;
+			margin-top: 5px;
+		}
+		.content-section {
+			background: white;
+			border-radius: 15px;
+			padding: 30px;
+			box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+			margin-bottom: 30px;
+		}
+		.section-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 25px;
+			padding-bottom: 20px;
+			border-bottom: 2px solid #f1f5f9;
+		}
+		.section-title {
+			font-size: 1.5rem;
+			font-weight: 800;
+			color: #2d3748;
+		}
+		.filter-tabs {
+			display: flex;
+			gap: 10px;
+		}
+		.tab-btn {
+			padding: 8px 16px;
+			border: none;
+			background: #f1f5f9;
+			border-radius: 8px;
+			cursor: pointer;
+			font-weight: 600;
+			transition: all 0.3s ease;
+		}
+		.tab-btn.active {
+			background: #667eea;
+			color: white;
+		}
+		.orders-table {
+			width: 100%;
+			border-collapse: collapse;
+		}
+		.orders-table th {
+			text-align: left;
+			padding: 15px;
+			background: #f8f9fa;
+			font-weight: 700;
+			color: #2d3748;
+			border-bottom: 2px solid #e2e8f0;
+		}
+		.orders-table td {
+			padding: 15px;
+			border-bottom: 1px solid #f1f5f9;
+		}
+		.orders-table tr:hover {
+			background: #f8f9fa;
+		}
+		.order-id-cell {
+			font-weight: 700;
+			color: #667eea;
+		}
+		.customer-info {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+		.customer-avatar {
+			width: 40px;
+			height: 40px;
+			border-radius: 50%;
+			background: linear-gradient(135deg, #667eea, #764ba2);
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			color: white;
+			font-weight: 700;
+		}
+		.customer-details {
+			flex: 1;
+		}
+		.customer-name {
+			font-weight: 700;
+			color: #2d3748;
+		}
+		.customer-email {
+			font-size: 0.85rem;
+			color: #718096;
+		}
+		.status-badge {
+			display: inline-block;
+			padding: 6px 14px;
+			border-radius: 20px;
+			font-weight: 700;
+			font-size: 0.75rem;
+			text-transform: uppercase;
+		}
+		.status-pending { background: #fef3c7; color: #92400e; }
+		.status-processing { background: #dbeafe; color: #1e40af; }
+		.status-shipped { background: #ddd6fe; color: #5b21b6; }
+		.status-delivered { background: #d1fae5; color: #065f46; }
+		.status-cancelled { background: #fee2e2; color: #991b1b; }
+		.actions-cell {
+			display: flex;
+			gap: 8px;
+		}
+		.btn-action {
+			padding: 8px 12px;
+			border: none;
+			border-radius: 6px;
+			cursor: pointer;
+			font-weight: 600;
+			font-size: 0.85rem;
+			transition: all 0.3s ease;
+		}
+		.btn-view {
+			background: #667eea;
+			color: white;
+		}
+		.btn-view:hover {
+			background: #5568d3;
+		}
+		.btn-update {
+			background: #10b981;
+			color: white;
+		}
+		.btn-update:hover {
+			background: #059669;
+		}
+		.modal {
+			display: none;
+			position: fixed;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			background: rgba(0,0,0,0.7);
+			z-index: 1000;
+			align-items: center;
+			justify-content: center;
+		}
+		.modal.active {
+			display: flex;
+		}
+		.modal-content {
+			background: white;
+			border-radius: 20px;
+			padding: 40px;
+			max-width: 600px;
+			width: 90%;
+			max-height: 90vh;
+			overflow-y: auto;
+		}
+		.modal-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 25px;
+			padding-bottom: 20px;
+			border-bottom: 2px solid #f1f5f9;
+		}
+		.modal-title {
+			font-size: 1.5rem;
+			font-weight: 800;
+		}
+		.btn-close {
+			background: none;
+			border: none;
+			font-size: 1.5rem;
+			cursor: pointer;
+			color: #718096;
+		}
+		.form-group {
+			margin-bottom: 20px;
+		}
+		.form-group label {
+			display: block;
+			margin-bottom: 8px;
+			font-weight: 600;
+			color: #2d3748;
+		}
+		.form-group select {
+			width: 100%;
+			padding: 12px;
+			border: 2px solid #e2e8f0;
+			border-radius: 8px;
+			font-size: 1rem;
+		}
+		.btn-save {
+			width: 100%;
+			padding: 15px;
+			background: #667eea;
+			color: white;
+			border: none;
+			border-radius: 10px;
+			font-weight: 700;
+			font-size: 1.1rem;
+			cursor: pointer;
+			transition: all 0.3s ease;
+		}
+		.btn-save:hover {
+			background: #5568d3;
+		}
+		/* ── Section tabs ─────────────────────────────────────────────── */
+		.section-tabs {
+			display: flex;
+			gap: 8px;
+			margin-bottom: 30px;
+		}
+		.section-tab-btn {
+			padding: 12px 28px;
+			border: 2px solid transparent;
+			border-radius: 10px;
+			background: white;
+			color: #4a5568;
+			font-weight: 700;
+			font-size: 1rem;
+			cursor: pointer;
+			box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+			transition: all 0.2s ease;
+		}
+		.section-tab-btn.active {
+			background: #667eea;
+			color: white;
+			border-color: #667eea;
+		}
+		.section-tab-btn:hover:not(.active) {
+			border-color: #667eea;
+			color: #667eea;
+		}
+		/* ── Users panel ──────────────────────────────────────────────── */
+		.user-role-badge {
+			display: inline-block;
+			padding: 4px 12px;
+			border-radius: 20px;
+			font-size: 0.75rem;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.04em;
+		}
+		.role-admin        { background: #fee2e2; color: #991b1b; }
+		.role-technician   { background: #ddd6fe; color: #5b21b6; }
+		.role-customer     { background: #d1fae5; color: #065f46; }
+		.role-select {
+			padding: 6px 10px;
+			border: 2px solid #e2e8f0;
+			border-radius: 8px;
+			font-size: 0.9rem;
+			background: white;
+			cursor: pointer;
+		}
+		.btn-role-save {
+			padding: 6px 14px;
+			background: #667eea;
+			color: white;
+			border: none;
+			border-radius: 8px;
+			font-weight: 700;
+			cursor: pointer;
+			transition: background 0.2s;
+		}
+		.btn-role-save:hover  { background: #5568d3; }
+		.btn-role-save:disabled { background: #a5b4fc; cursor: wait; }
+		.users-search {
+			width: 100%;
+			max-width: 360px;
+			padding: 10px 16px;
+			border: 2px solid #e2e8f0;
+			border-radius: 10px;
+			font-size: 1rem;
+			margin-bottom: 20px;
+			outline: none;
+			transition: border-color 0.2s;
+		}
+		.users-search:focus { border-color: #667eea; }
+		.save-status {
+			font-size: 0.8rem;
+			font-weight: 600;
+			margin-left: 6px;
+		}
+		.save-status.ok  { color: #059669; }
+		.save-status.err { color: #dc2626; }
+	</style>
+</head>
+<body>
+
+	<header class="admin-header">
+		<div class="admin-header-inner">
+			<div class="admin-title">⚙️ Admin Dashboard</div>
+			<nav class="admin-nav">
+				<a href="../store/store.html">🏪 Store</a>
+				<a href="../store/order-history.html">📦 My Orders</a>
+				<a href="../pages/MainPage.html">🏠 Home</a>
+			</nav>
+		</div>
+	</header>
+
+	<div class="admin-container">
+		<div class="section-tabs">
+			<button class="section-tab-btn active" onclick="switchSection('orders', this)">📦 Orders</button>
+			<button class="section-tab-btn" onclick="switchSection('users', this)">👥 Users</button>
+		</div>
+		<div id="section-orders">
+		<div class="dashboard-stats">
+			<div class="stat-card">
+				<div class="stat-icon blue">📦</div>
+				<div class="stat-info">
+					<div class="stat-value" id="total-orders">0</div>
+					<div class="stat-label">Total Orders</div>
+				</div>
+			</div>
+			<div class="stat-card">
+				<div class="stat-icon green">💰</div>
+				<div class="stat-info">
+					<div class="stat-value" id="total-revenue">0 RON</div>
+					<div class="stat-label">Total Revenue</div>
+				</div>
+			</div>
+			<div class="stat-card">
+				<div class="stat-icon purple">🚚</div>
+				<div class="stat-info">
+					<div class="stat-value" id="pending-orders">0</div>
+					<div class="stat-label">Pending Orders</div>
+				</div>
+			</div>
+			<div class="stat-card">
+				<div class="stat-icon orange">👥</div>
+				<div class="stat-info">
+					<div class="stat-value" id="total-customers">0</div>
+					<div class="stat-label">Total Customers</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="content-section">
+			<div class="section-header">
+				<h2 class="section-title">All Orders</h2>
+				<div class="filter-tabs">
+					<button class="tab-btn active" onclick="filterOrders('all')">All</button>
+					<button class="tab-btn" onclick="filterOrders('pending')">Pending</button>
+					<button class="tab-btn" onclick="filterOrders('processing')">Processing</button>
+					<button class="tab-btn" onclick="filterOrders('shipped')">Shipped</button>
+					<button class="tab-btn" onclick="filterOrders('delivered')">Delivered</button>
+				</div>
+			</div>
+
+			<table class="orders-table" id="orders-table">
+				<thead>
+					<tr>
+						<th>Order ID</th>
+						<th>Customer</th>
+						<th>Date</th>
+						<th>Items</th>
+						<th>Total</th>
+						<th>Status</th>
+						<th>Actions</th>
+					</tr>
+				</thead>
+				<tbody id="orders-tbody">
+					<!-- Orders will be loaded here -->
+				</tbody>
+			</table>
+		</div>
+		</div><!-- /#section-orders -->
+
+		<div id="section-users" style="display:none;">
+			<div class="content-section">
+				<div class="section-header">
+					<h2 class="section-title">All Users</h2>
+					<span id="users-count" style="color:#718096; font-weight:600;"></span>
+				</div>
+				<input class="users-search" id="users-search" type="text" placeholder="Filter by email or role…" oninput="filterUsers()" />
+				<table class="orders-table" id="users-table">
+					<thead>
+						<tr>
+							<th>#</th>
+							<th>Email</th>
+							<th>Current Role</th>
+							<th>Joined</th>
+							<th>Change Role</th>
+						</tr>
+					</thead>
+					<tbody id="users-tbody">
+						<tr><td colspan="5" style="text-align:center;padding:40px;color:#718096;">Loading users…</td></tr>
+					</tbody>
+				</table>
+			</div>
+		</div><!-- /#section-users -->
+
+	</div><!-- /.admin-container -->
+
+	<!-- Update Status Modal -->
+	<div class="modal" id="status-modal">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h3 class="modal-title">Update Order Status</h3>
+				<button class="btn-close" onclick="closeModal('status-modal')">×</button>
+			</div>
+			<div class="form-group">
+				<label>Order ID</label>
+				<input type="text" id="modal-order-id" readonly style="padding: 12px; border: 2px solid #e2e8f0; border-radius: 8px; width: 100%; background: #f8f9fa;">
+			</div>
+			<div class="form-group">
+				<label>Status</label>
+				<select id="modal-status">
+					<option value="pending">Pending</option>
+					<option value="processing">Processing</option>
+					<option value="shipped">Shipped</option>
+					<option value="delivered">Delivered</option>
+					<option value="cancelled">Cancelled</option>
+				</select>
+			</div>
+			<button class="btn-save" onclick="saveStatus()">Update Status</button>
+		</div>
+	</div>
+
+	<!-- View Order Details Modal -->
+	<div class="modal" id="view-modal">
+		<div class="modal-content" style="max-width: 800px;">
+			<div class="modal-header">
+				<h3 class="modal-title">Order Details</h3>
+				<button class="btn-close" onclick="closeModal('view-modal')">×</button>
+			</div>
+			<div id="order-details-content">
+				<!-- Order details will be loaded here -->
+			</div>
+		</div>
+	</div>
+
+	<script>
+		let currentFilter = 'all';
+		let allOrders = [];
+
+	function loadOrders() {
+		// Load orders from both sources
+		const ordersFromHistory = JSON.parse(localStorage.getItem('allOrders') || '[]');
+		const ordersFromStore = JSON.parse(localStorage.getItem('storeOrders') || '[]');
+		
+		// Convert storeOrders to the same format as allOrders
+		const convertedStoreOrders = ordersFromStore.map(order => ({
+			id: order.orderId,
+			userEmail: order.customer.email,
+			customerName: order.customer.firstName + ' ' + order.customer.lastName,
+			date: order.orderDate,
+			status: order.status.toLowerCase(),
+			items: order.items || [],
+			total: order.total,
+			payment: order.payment,
+			source: order.source || 'store'
+		}));
+		
+		// Combine both arrays and remove duplicates by order ID
+		const combinedOrders = [...ordersFromHistory];
+		convertedStoreOrders.forEach(storeOrder => {
+			if (!combinedOrders.find(o => o.id === storeOrder.id)) {
+				combinedOrders.push(storeOrder);
+			}
+		});
+		
+		allOrders = combinedOrders;
+		
+		// Update stats
+		document.getElementById('total-orders').textContent = allOrders.length;
+		
+		const totalRevenue = allOrders.reduce((sum, order) => sum + order.total, 0);
+		document.getElementById('total-revenue').textContent = totalRevenue.toFixed(2) + ' RON';
+		
+		const pendingOrders = allOrders.filter(o => o.status === 'pending' || o.status === 'processing');
+		document.getElementById('pending-orders').textContent = pendingOrders.length;
+		
+		const uniqueCustomers = new Set(allOrders.map(o => o.userEmail));
+		document.getElementById('total-customers').textContent = uniqueCustomers.size;
+		
+		displayOrders();
+	}		function displayOrders() {
+			const tbody = document.getElementById('orders-tbody');
+			
+			let filteredOrders = allOrders;
+			if (currentFilter !== 'all') {
+				filteredOrders = allOrders.filter(o => o.status === currentFilter);
+			}
+			
+			// Sort by date (newest first)
+			filteredOrders.sort((a, b) => new Date(b.date) - new Date(a.date));
+			
+			if (filteredOrders.length === 0) {
+				tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 40px; color: #718096;">No orders found</td></tr>';
+				return;
+			}
+			
+			tbody.innerHTML = filteredOrders.map(order => `
+				<tr>
+					<td class="order-id-cell">#${order.id}</td>
+					<td>
+						<div class="customer-info">
+							<div class="customer-avatar">${order.customerName ? order.customerName.charAt(0).toUpperCase() : 'U'}</div>
+							<div class="customer-details">
+								<div class="customer-name">${order.customerName || 'Guest'}</div>
+								<div class="customer-email">${order.userEmail}</div>
+							</div>
+						</div>
+					</td>
+					<td>${new Date(order.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</td>
+					<td>${order.items.length} item(s)</td>
+					<td style="font-weight: 700;">${order.total.toFixed(2)} RON</td>
+					<td><span class="status-badge status-${order.status}">${order.status}</span></td>
+					<td>
+						<div class="actions-cell">
+							<button class="btn-action btn-view" onclick="viewOrder('${order.id}')">View</button>
+							<button class="btn-action btn-update" onclick="openStatusModal('${order.id}')">Update</button>
+						</div>
+					</td>
+				</tr>
+			`).join('');
+		}
+
+		function filterOrders(status) {
+			currentFilter = status;
+			
+			// Update active tab
+			document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+			event.target.classList.add('active');
+			
+			displayOrders();
+		}
+
+	function viewOrder(orderId) {
+		const order = allOrders.find(o => o.id === orderId);
+		if (order) {
+			const detailsContent = document.getElementById('order-details-content');
+			detailsContent.innerHTML = `
+				<div style="padding: 20px;">
+					<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 25px;">
+						<div>
+							<h4 style="color: #718096; font-size: 0.85rem; margin-bottom: 5px;">ORDER ID</h4>
+							<p style="font-weight: 700; color: #667eea; font-size: 1.1rem;">#${order.id}</p>
+						</div>
+						<div>
+							<h4 style="color: #718096; font-size: 0.85rem; margin-bottom: 5px;">STATUS</h4>
+							<span class="status-badge status-${order.status}">${order.status}</span>
+						</div>
+						<div>
+							<h4 style="color: #718096; font-size: 0.85rem; margin-bottom: 5px;">ORDER DATE</h4>
+							<p style="font-weight: 600;">${new Date(order.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>
+						</div>
+						<div>
+							<h4 style="color: #718096; font-size: 0.85rem; margin-bottom: 5px;">PAYMENT METHOD</h4>
+							<p style="font-weight: 600;">${order.payment || 'N/A'}</p>
+						</div>
+					</div>
+					
+					<div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 25px;">
+						<h4 style="color: #2d3748; font-size: 1.1rem; margin-bottom: 15px;">Customer Information</h4>
+						<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+							<div>
+								<p style="color: #718096; font-size: 0.85rem;">Name</p>
+								<p style="font-weight: 600;">${order.customerName || 'Guest'}</p>
+							</div>
+							<div>
+								<p style="color: #718096; font-size: 0.85rem;">Email</p>
+								<p style="font-weight: 600;">${order.userEmail}</p>
+							</div>
+						</div>
+					</div>
+					
+					<div>
+						<h4 style="color: #2d3748; font-size: 1.1rem; margin-bottom: 15px;">Order Items</h4>
+						<div style="max-height: 300px; overflow-y: auto;">
+							${order.items.map(item => `
+								<div style="display: flex; align-items: center; gap: 15px; padding: 15px; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 10px;">
+									<img src="${item.image || 'images/placeholder.jpg'}" alt="${item.name}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px;">
+									<div style="flex: 1;">
+										<p style="font-weight: 700; color: #2d3748; margin-bottom: 5px;">${item.name}</p>
+										<p style="color: #718096; font-size: 0.9rem;">Quantity: ${item.quantity}</p>
+									</div>
+									<div style="text-align: right;">
+										<p style="font-weight: 700; color: #667eea; font-size: 1.1rem;">${item.price.toFixed(2)} RON</p>
+										<p style="color: #718096; font-size: 0.85rem;">each</p>
+									</div>
+								</div>
+							`).join('')}
+						</div>
+					</div>
+					
+					<div style="background: #667eea; color: white; padding: 20px; border-radius: 10px; margin-top: 25px; text-align: right;">
+						<p style="font-size: 1.3rem; font-weight: 700;">Total: ${order.total.toFixed(2)} RON</p>
+					</div>
+				</div>
+			`;
+			document.getElementById('view-modal').classList.add('active');
+		}
+	}
+
+	function openStatusModal(orderId) {
+		const order = allOrders.find(o => o.id === orderId);
+		if (order) {
+			document.getElementById('modal-order-id').value = orderId;
+			document.getElementById('modal-status').value = order.status;
+			document.getElementById('status-modal').classList.add('active');
+		}
+	}
+
+	function closeModal(modalId) {
+		if (modalId) {
+			document.getElementById(modalId).classList.remove('active');
+		} else {
+			document.querySelectorAll('.modal').forEach(m => m.classList.remove('active'));
+		}
+	}		function saveStatus() {
+			const orderId = document.getElementById('modal-order-id').value;
+			const newStatus = document.getElementById('modal-status').value;
+			
+			const orderIndex = allOrders.findIndex(o => o.id === orderId);
+			if (orderIndex !== -1) {
+				allOrders[orderIndex].status = newStatus;
+				localStorage.setItem('allOrders', JSON.stringify(allOrders));
+				loadOrders();
+				closeModal();
+				alert('Order status updated successfully!');
+			}
+		}
+
+	// Load orders on page load
+	loadOrders();
+
+	// Close modals when clicking outside
+	document.querySelectorAll('.modal').forEach(modal => {
+		modal.addEventListener('click', function(e) {
+			if (e.target === this) {
+				closeModal(this.id);
+			}
+		});
+	});
+
+	// ── Admin guard ───────────────────────────────────────────────────────────
+	(function(){
+		const role = sessionStorage.getItem('userRole') || localStorage.getItem('userRole');
+		if (role && role !== 'admin') {
+			document.body.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100vh;font-size:1.4rem;color:#dc2626;font-weight:700;">Access denied. Admin only.</div>';
+		}
+	})();
+
+	// ── Section tab switching ─────────────────────────────────────────────────
+	function switchSection(name, btn) {
+		document.getElementById('section-orders').style.display = name === 'orders' ? '' : 'none';
+		document.getElementById('section-users').style.display  = name === 'users'  ? '' : 'none';
+		document.querySelectorAll('.section-tab-btn').forEach(b => b.classList.remove('active'));
+		if (btn) btn.classList.add('active');
+		if (name === 'users' && allUsers.length === 0) loadUsers();
+		window.location.hash = name === 'users' ? 'users' : '';
+	}
+
+	// ── Users management ─────────────────────────────────────────────────────
+	let allUsers = [];
+
+	async function loadUsers() {
+		const tbody = document.getElementById('users-tbody');
+		tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:40px;color:#718096;">Loading users…</td></tr>';
+		try {
+			const res  = await fetch('../php/admin/users.php', { credentials: 'include' });
+			const data = await res.json();
+			if (!res.ok || !data.success) throw new Error(data.message || 'Failed to load users');
+			allUsers = data.data;
+			document.getElementById('users-count').textContent = allUsers.length + ' users';
+			renderUsers(allUsers);
+		} catch (err) {
+			tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:40px;color:#dc2626;">Error: ${err.message}</td></tr>`;
+		}
+	}
+
+	function renderUsers(users) {
+		const tbody = document.getElementById('users-tbody');
+		if (users.length === 0) {
+			tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:40px;color:#718096;">No users found</td></tr>';
+			return;
+		}
+		tbody.innerHTML = users.map((u, i) => `
+			<tr>
+				<td style="font-weight:700;color:#667eea;">${i + 1}</td>
+				<td>
+					<div class="customer-info">
+						<div class="customer-avatar">${u.email.charAt(0).toUpperCase()}</div>
+						<div class="customer-details">
+							<div class="customer-name">${u.email.split('@')[0]}</div>
+							<div class="customer-email">${u.email}</div>
+						</div>
+					</div>
+				</td>
+				<td><span class="user-role-badge role-${u.role}">${u.role}</span></td>
+				<td>${new Date(u.created_at).toLocaleDateString('en-US', { year:'numeric', month:'short', day:'numeric' })}</td>
+				<td>
+					<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+						<select class="role-select" id="role-sel-${u.id}">
+							<option value="customer"    ${u.role === 'customer'    ? 'selected' : ''}>Customer</option>
+							<option value="technician"  ${u.role === 'technician'  ? 'selected' : ''}>Technician</option>
+							<option value="admin"       ${u.role === 'admin'       ? 'selected' : ''}>Admin</option>
+						</select>
+						<button class="btn-role-save" id="save-btn-${u.id}" onclick="saveUserRole(${u.id}, this)">Save</button>
+						<span class="save-status" id="status-${u.id}"></span>
+					</div>
+				</td>
+			</tr>
+		`).join('');
+	}
+
+	function filterUsers() {
+		const q = document.getElementById('users-search').value.trim().toLowerCase();
+		if (!q) { renderUsers(allUsers); return; }
+		renderUsers(allUsers.filter(u => u.email.toLowerCase().includes(q) || u.role.toLowerCase().includes(q)));
+	}
+
+	async function saveUserRole(userId, btn) {
+		const select    = document.getElementById('role-sel-' + userId);
+		const statusEl  = document.getElementById('status-' + userId);
+		const newRole   = select.value;
+		btn.disabled    = true;
+		statusEl.textContent = '';
+		try {
+			const res  = await fetch('../php/admin/users.php', {
+				method: 'PATCH',
+				headers: { 'Content-Type': 'application/json' },
+				credentials: 'include',
+				body: JSON.stringify({ userId, role: newRole })
+			});
+			const data = await res.json();
+			if (!res.ok || !data.success) throw new Error(data.message || 'Update failed');
+			// Reflect change in allUsers array
+			const idx = allUsers.findIndex(u => u.id === userId);
+			if (idx !== -1) allUsers[idx].role = newRole;
+			statusEl.textContent = '\u2713 Saved';
+			statusEl.className = 'save-status ok';
+			// Update the badge in the same row
+			const badge = btn.closest('tr').querySelector('.user-role-badge');
+			if (badge) { badge.className = 'user-role-badge role-' + newRole; badge.textContent = newRole; }
+		} catch (err) {
+			statusEl.textContent = '\u2717 ' + err.message;
+			statusEl.className = 'save-status err';
+		} finally {
+			btn.disabled = false;
+			setTimeout(() => { statusEl.textContent = ''; }, 3000);
+		}
+	}
+
+	// Auto-switch to Users tab if URL hash is #users
+	if (window.location.hash === '#users') {
+		switchSection('users', document.querySelectorAll('.section-tab-btn')[1]);
+	}
+</script></body>
+</html>

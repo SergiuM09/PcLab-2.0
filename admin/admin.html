@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!--
+    ADMIN DASHBOARD - PRODUCT MANAGEMENT INTERFACE
+    ===============================================
+    
+    PURPOSE:
+    --------
+    Simple admin landing page providing navigation to key admin functions:
+    - User management (view all accounts, change roles)
+    - Product inventory management (add/edit/delete products)
+    - Order management (view orders, update status)
+    - Career application review (view applications, update status)
+    - System settings configuration
+    
+    AUTHENTICATION:
+    ---------------
+    No authentication check on THIS page (static HTML)
+    Authentication enforced at API level in backend PHP
+    Consider adding JavaScript check: redirect to login if not admin
+    
+    USER EXPERIENCE FLOW:
+    ---------------------
+    1. Admin logs in via login page
+    2. Session stores role='admin'
+    3. Admin lands on this dashboard
+    4. Clicks on card to navigate to specific management page
+    5. Each management page calls authenticated API endpoints
+    
+    NAVIGATION STRUCTURE:
+    ---------------------
+    - Manage Users → admin-dashboard.html#users
+    - Inventory → Not linked (feature not implemented)
+    - Orders → admin-orders.html
+    - Career Applications → admin_careers.html
+    - Settings → Not implemented
+    
+    SECURITY NOTE:
+    --------------
+    This page has no access control. Anyone can view it.
+    Real protection happens at API layer (requireAuth in PHP).
+    However, adding role check here improves UX (redirect non-admins immediately).
+    
+    IMPROVEMENT RECOMMENDATIONS:
+    ----------------------------
+    1. Add JavaScript authentication check on page load
+    2. Implement missing features (Inventory, Settings)
+    3. Add admin onboarding/tour for first-time users
+    4. Add quick stats dashboard (total orders, new applications, etc.)
+  -->
+  <title>PcLab — Admin Dashboard</title>
+  <link rel="stylesheet" href="../css/global-theme.css">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/hero.css">
+  <link rel="stylesheet" href="../css/footer-compact.css">
+</head>
+<body class="mainpage">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="../pages/MainPage.html">PcLab</a>
+      <nav class="nav-links" aria-label="Admin">
+        <a href="../admin/admin.html">Dashboard</a>
+        <a href="admin-users.html">Users</a>
+        <a href="admin-inventory.html">Inventory</a>
+        <a href="../admin/admin-orders.html">Orders</a>
+        <a href="../admin/admin_careers.html">Career Applications</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="features">
+      <div class="container">
+        <h2>Admin Dashboard</h2>
+        <div class="cards">
+          <article class="card feature-card" onclick="window.location.href='admin-dashboard.html#users'" style="cursor: pointer;">
+            <h3>👤 Manage Users</h3>
+            <p>View all accounts, assign roles (customer / technician / admin), and manage access.</p>
+          </article>
+          <article class="card feature-card">
+            <h3>📦 Inventory</h3>
+            <p>Add products, update stock, and set pricing and discounts.</p>
+          </article>
+          <article class="card feature-card" onclick="window.location.href='../admin/admin-orders.html'" style="cursor: pointer;">
+            <h3>🧾 Orders</h3>
+            <p>Review orders, update status, and handle refunds or returns.</p>
+          </article>
+          <article class="card feature-card" onclick="window.location.href='../admin/admin_careers.html'" style="cursor: pointer;">
+            <h3>💼 Career Applications</h3>
+            <p>View and manage job applications, download CVs, and update status.</p>
+          </article>
+          <article class="card feature-card">
+            <h3>⚙️ Settings</h3>
+            <p>Site-wide configuration, banners, featured items, and maintenance mode.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-content">
+      <div class="container">
+        <div class="footer-bottom">
+          <div class="footer-bottom-left">
+            <p>&copy; <span id="year"></span> PcLab Admin</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/footer.js"></script>
+</body>
+</html>

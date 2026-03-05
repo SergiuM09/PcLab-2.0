@@ -1,0 +1,56 @@
+/*
+╔════════════════════════════════════════════════════════════════════════╗
+║             SCROLL-ANIMATIONS.CSS - ANIMATION UTILITIES                ║
+║                         PcLab PC Building Platform                     ║
+╠════════════════════════════════════════════════════════════════════════╣
+║                                                                         ║
+║  PURPOSE:                                                              ║
+║  Minimal scroll and animation utilities to add polish to page         ║
+║  elements. Provides reusable animation classes triggered by           ║
+║  JavaScript scroll observers or page load events.                      ║
+║                                                                         ║
+║  KEY FEATURES:                                                         ║
+║  • Fade-in animation with upward movement                             ║
+║  • Slide-up animation for content reveals                             ║
+║  • Will-change optimization for smooth performance                     ║
+║  • Lightweight animations using transform/opacity                      ║
+║                                                                         ║
+║  USAGE:                                                                ║
+║  Add .fade-in or .slide-up classes to elements that should animate    ║
+║  when they become visible. JavaScript scroll observer triggers        ║
+║  these classes when elements enter viewport.                          ║
+║                                                                         ║
+║  PERFORMANCE CONSIDERATIONS:                                           ║
+║  - Uses transform instead of top/left for GPU acceleration            ║
+║  - Will-change property prepares elements for animation                ║
+║  - Opacity transitions are performant                                  ║
+║  - Short duration (600ms) prevents sluggish feel                      ║
+║                                                                         ║
+║  DESIGN DECISIONS:                                                     ║
+║  - Ease-out timing creates natural deceleration                        ║
+║  - Subtle translateY values prevent excessive movement                 ║
+║  - Animation-fill-mode:forwards maintains end state                    ║
+║                                                                         ║
+║  DEPENDENCIES: None (standalone utility file)                         ║
+║  ENHANCED BY: JavaScript scroll observer (scroll-animations.js)        ║
+║                                                                         ║
+╚════════════════════════════════════════════════════════════════════════╝
+*/
+
+/* Fade-in animation: opacity 0 → 1with slight upward movement */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fade-in {
+  animation: fadeIn 600ms ease forwards;
+}
+.slide-up {
+  animation: slideUp 600ms ease forwards;
+}
+/* Simple parallax placeholder */
+.hero-bg-particle { will-change: transform; }

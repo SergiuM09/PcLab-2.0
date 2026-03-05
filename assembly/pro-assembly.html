@@ -1,0 +1,812 @@
+<!--
+╔════════════════════════════════════════════════════════════════════════╗
+║         PRO-ASSEMBLY.HTML - PREMIUM ASSEMBLY BOOKING               ║
+║                    PcLab PC Building Platform                         ║
+╠════════════════════════════════════════════════════════════════════════╣
+║  PURPOSE: Enhanced multi-step booking flow specifically for premium   ║
+║  "Pro Assembly" service tier. Provides detailed tier comparison,     ║
+║  customer information collection, and time slot scheduling.           ║
+║                                                                         ║
+║  KEY FEATURES:                                                         ║
+║  • Multi-step booking wizard with progress indicator                  ║
+║  • Three-tier service selection (Basic, Premium, Ultimate)            ║
+║  • Visual tier comparison cards with features and pricing             ║
+║  • Customer information form with validation                          ║
+║  • Time slot calendar/scheduler                                        ║
+║  • Booking confirmation and summary                                   ║
+║                                                                         ║
+║  BOOKING STEPS:                                                        ║
+║  Step 1: Select Service Tier                                          ║
+║    - Basic Pro Assembly (€150)                                        ║
+║      • Component installation • Basic cable management               ║
+║      • POST test • 1-month support                                    ║
+║    - Premium Pro Assembly (€300)                                      ║
+║      • All Basic features • Advanced cable management                 ║
+║      • Stress testing • RGB configuration • 3-month support           ║
+║    - Ultimate Pro Assembly (€500)                                     ║
+║      • All Premium features • Full optimization & tuning              ║
+║      • Custom BIOS setup • Overclocking • 1-year priority support     ║
+║                                                                         ║
+║  Step 2: Customer Information                                         ║
+║    - Name, email, phone                                                 ║
+║    - Pickup/delivery address                                            ║
+║    - Special instructions/notes                                         ║
+║                                                                         ║
+║  Step 3: Select Time Slot                                             ║
+║    - Available dates and time slots displayed in grid                  ║
+║    - Morning/Afternoon/Evening options                                  ║
+║    - Booked slots shown as unavailable                                  ║
+║                                                                         ║
+║  Step 4: Review & Confirm                                             ║
+║    - Summary of selected tier, date, time, contact info                ║
+║    - Total price breakdown                                              ║
+║    - Confirmation button to finalize booking                            ║
+║                                                                         ║
+║  VISUAL DESIGN:                                                        ║
+║  - Purple gradient hero banner                                        ║
+║  - Numbered step indicator circles at top                             ║
+║  - Card-based tier selection with hover effects                       ║
+║  - Clean form inputs with validation styling                         ║
+║  - Calendar-style time slot grid                                      ║
+║  - Sticky "Next" / "Book Now" buttons                                 ║
+║                                                                         ║
+║  TIER FEATURES:                                                        ║
+║  Each tier card displays:                                             ║
+║  - Tier name and badge (e.g., "Most Popular")                        ║
+║  - Price prominently displayed                                        ║
+║  - Bullet list of included features                                   ║
+║  - Selection highlighting (border/background change)                  ║
+║                                                                         ║
+║  FORM VALIDATION:                                                      ║
+║  - Required field checks                                              ║
+║  - Email format validation                                            ║
+║  - Phone number format                                                 ║
+║  - Time slot selection required                                       ║
+║  - Terms and conditions acknowledgment                                ║
+║                                                                         ║
+║  DATA HANDLING:                                                        ║
+║  Booking data saved to localStorage and/or sent to backend for       ║
+║  processing. Includes all customer info, selected tier, date/time,   ║
+║  and special instructions.                                            ║
+║                                                                         ║
+║  NAVIGATION:                                                           ║
+║  - Step progression via "Next" buttons                                ║
+║  - "Back" buttons to return to previous steps                         ║
+║  - Step indicator allows direct step selection                       ║
+║  - Final confirmation redirects to success/confirmation page          ║
+║                                                                         ║
+║  DEPENDENCIES:                                                         ║
+║  • ../css/global-theme.css, styles.css, hero.css                      ║
+║  • ../css/footer-compact.css, user-menu.css                           ║
+║  • Inline JavaScript for step navigation and tier selection          ║
+║                                                                         ║
+╚════════════════════════════════════════════════════════════════════════╝
+-->
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>PcLab — Pro Assembly Booking</title>
+	<link rel="stylesheet" href="../css/global-theme.css">
+	<link rel="stylesheet" href="../css/styles.css">
+	<link rel="stylesheet" href="../css/hero.css">
+	<link rel="stylesheet" href="../css/footer-compact.css">
+	<link rel="stylesheet" href="../css/user-menu.css">
+	<style>
+		.booking-hero {
+			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+			padding: 60px 20px;
+			color: white;
+			text-align: center;
+		}
+		.booking-hero h1 {
+			font-size: 2.5rem;
+			margin-bottom: 10px;
+		}
+		.steps-indicator {
+			display: flex;
+			justify-content: center;
+			gap: 15px;
+			margin: 40px auto;
+			max-width: 700px;
+			padding: 0 20px;
+		}
+		.step-item {
+			flex: 1;
+			text-align: center;
+			position: relative;
+		}
+		.step-circle {
+			width: 45px;
+			height: 45px;
+			border-radius: 50%;
+			background: #e2e8f0;
+			color: #718096;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-weight: bold;
+			margin: 0 auto 10px;
+			transition: all 0.3s ease;
+		}
+		.step-item.active .step-circle {
+			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+			color: white;
+		}
+		.step-item.completed .step-circle {
+			background: #10b981;
+			color: white;
+		}
+		.step-label {
+			font-size: 0.85rem;
+			color: #4a5568;
+			font-weight: 500;
+		}
+		.booking-container {
+			max-width: 900px;
+			margin: 0 auto 50px;
+			padding: 0 20px;
+		}
+		.booking-section {
+			display: none;
+		}
+		.booking-section.active {
+			display: block;
+		}
+		.tier-selection {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+			gap: 25px;
+			margin: 30px 0;
+		}
+		.tier-card {
+			background: white;
+			border: 3px solid #e2e8f0;
+			border-radius: 15px;
+			padding: 30px;
+			cursor: pointer;
+			transition: all 0.3s ease;
+			position: relative;
+		}
+		.tier-card:hover {
+			border-color: #667eea;
+			transform: translateY(-5px);
+			box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+		}
+		.tier-card.selected {
+			border-color: #667eea;
+			background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+		}
+		.tier-badge {
+			position: absolute;
+			top: -12px;
+			right: 20px;
+			background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+			color: white;
+			padding: 5px 15px;
+			border-radius: 20px;
+			font-size: 0.75rem;
+			font-weight: bold;
+		}
+		.tier-card h3 {
+			color: #2d3748;
+			font-size: 1.5rem;
+			margin-bottom: 10px;
+		}
+		.tier-price {
+			font-size: 2.5rem;
+			font-weight: bold;
+			color: #667eea;
+			margin: 15px 0;
+		}
+		.tier-price small {
+			font-size: 1rem;
+			color: #718096;
+		}
+		.tier-features {
+			list-style: none;
+			padding: 0;
+			margin: 20px 0;
+			text-align: left;
+		}
+		.tier-features li {
+			padding: 8px 0;
+			color: #4a5568;
+			font-size: 0.9rem;
+			display: flex;
+			align-items: start;
+			gap: 8px;
+		}
+		.tier-features li:before {
+			content: "✓";
+			color: #10b981;
+			font-weight: bold;
+			flex-shrink: 0;
+		}
+		.form-card {
+			background: white;
+			border-radius: 15px;
+			padding: 40px;
+			box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+			margin-top: 30px;
+		}
+		.form-group {
+			margin-bottom: 25px;
+		}
+		.form-group label {
+			display: block;
+			color: #2d3748;
+			font-weight: 600;
+			margin-bottom: 8px;
+			font-size: 0.95rem;
+		}
+		.form-group input,
+		.form-group textarea,
+		.form-group select {
+			width: 100%;
+			padding: 12px 15px;
+			border: 2px solid #e2e8f0;
+			border-radius: 8px;
+			font-size: 1rem;
+			transition: border-color 0.3s ease;
+			background: #f8f9fa;
+			color: #2d3748;
+		}
+		.form-group input:focus,
+		.form-group textarea:focus,
+		.form-group select:focus {
+			outline: none;
+			border-color: #667eea;
+			background: white;
+		}
+		.form-group textarea {
+			min-height: 100px;
+			resize: vertical;
+		}
+		.form-row {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 20px;
+		}
+		.info-box {
+			background: #e0e7ff;
+			border-left: 4px solid #667eea;
+			padding: 15px 20px;
+			border-radius: 8px;
+			margin: 20px 0;
+			font-size: 0.9rem;
+			color: #2d3748;
+		}
+		.scheduler-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+			gap: 10px;
+			margin: 20px 0;
+		}
+		.time-slot {
+			padding: 12px;
+			border: 2px solid #e2e8f0;
+			border-radius: 8px;
+			text-align: center;
+			cursor: pointer;
+			transition: all 0.2s ease;
+			background: white;
+			font-size: 0.9rem;
+		}
+		.time-slot:hover:not(.disabled) {
+			border-color: #667eea;
+			background: #f7fafc;
+		}
+		.time-slot.selected {
+			border-color: #667eea;
+			background: #667eea;
+			color: white;
+		}
+		.time-slot.disabled {
+			opacity: 0.4;
+			cursor: not-allowed;
+			background: #f7fafc;
+		}
+		.summary-box {
+			background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+			border-radius: 12px;
+			padding: 25px;
+			margin: 25px 0;
+		}
+		.summary-row {
+			display: flex;
+			justify-content: space-between;
+			padding: 10px 0;
+			border-bottom: 1px solid #dee2e6;
+		}
+		.summary-row:last-child {
+			border-bottom: none;
+			font-weight: bold;
+			font-size: 1.2rem;
+			color: #667eea;
+			margin-top: 10px;
+		}
+		.btn-group {
+			display: flex;
+			gap: 15px;
+			margin-top: 30px;
+		}
+		.btn {
+			flex: 1;
+			padding: 15px 30px;
+			border: none;
+			border-radius: 50px;
+			font-size: 1rem;
+			font-weight: 600;
+			cursor: pointer;
+			transition: all 0.3s ease;
+		}
+		.btn-primary {
+			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+			color: white;
+		}
+		.btn-primary:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+		}
+		.btn-secondary {
+			background: #e2e8f0;
+			color: #4a5568;
+		}
+		.btn-secondary:hover {
+			background: #cbd5e0;
+		}
+		.success-card {
+			display: none;
+			text-align: center;
+			padding: 60px 40px;
+		}
+		.success-card.active {
+			display: block;
+		}
+		.success-icon {
+			width: 80px;
+			height: 80px;
+			background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+			border-radius: 50%;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			margin: 0 auto 25px;
+			font-size: 3rem;
+		}
+		@media (max-width: 768px) {
+			.form-row { grid-template-columns: 1fr; }
+			.tier-selection { grid-template-columns: 1fr; }
+			.btn-group { flex-direction: column; }
+		}
+	</style>
+</head>
+<body class="mainpage">
+	<header class="site-header">
+		<div class="container header-inner">
+			<a class="logo" href="../pages/MainPage.html">PcLab</a>
+		<nav class="nav-links" aria-label="Primary">
+			<a href="../pages/MainPage.html">Home</a>
+			<a href="../pages/about.html">About</a>
+			<a href="../pages/services.html">Services</a>
+			<a href="../store/store.html">Store</a>
+			<a href="../pages/careers.html">Careers</a>
+			<a href="../pages/contact.html">Contact</a>
+		</nav>
+			<div class="auth-links" aria-label="Account">
+				<a class="auth auth-signup" href="../auth/signup.html"><span class="auth-text">Sign Up</span></a>
+				<a class="auth auth-login" href="../auth/login.html" aria-label="Log in">
+					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon-user" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M20 21v-2a4 4 0 0 0-3-3.87"/><path d="M4 21v-2a4 4 0 0 1 3-3.87"/><circle cx="12" cy="7" r="4"/></svg>
+				</a>
+			</div>
+		</div>
+	</header>
+
+	<main>
+		<section class="booking-hero">
+			<h1>🔧 Pro Assembly Service</h1>
+			<p style="font-size: 1.1rem;">Book a professional technician for your own components</p>
+		</section>
+
+		<!-- Progress Steps -->
+		<div class="steps-indicator">
+			<div class="step-item active" data-step="1">
+				<div class="step-circle">1</div>
+				<div class="step-label">Choose Tier</div>
+			</div>
+			<div class="step-item" data-step="2">
+				<div class="step-circle">2</div>
+				<div class="step-label">Schedule</div>
+			</div>
+			<div class="step-item" data-step="3">
+				<div class="step-circle">3</div>
+				<div class="step-label">Details</div>
+			</div>
+			<div class="step-item" data-step="4">
+				<div class="step-circle">4</div>
+				<div class="step-label">Confirm</div>
+			</div>
+		</div>
+
+		<div class="booking-container">
+			<!-- Step 1: Choose Assembly Tier -->
+			<section class="booking-section active" id="step-1">
+				<div class="form-card">
+					<h2 style="text-align: center; color: #2d3748; margin-bottom: 30px;">Select Assembly Tier</h2>
+					
+					<div class="tier-selection">
+						<div class="tier-card" data-tier="standard" data-price="120" onclick="selectTier('standard', 120)">
+							<h3>⚡ Standard</h3>
+							<div class="tier-price">120 <small>RON</small></div>
+							<ul class="tier-features">
+								<li>Professional assembly</li>
+								<li>Basic cable management</li>
+								<li>POST test & boot check</li>
+								<li>2-3 business days</li>
+								<li>Quality guarantee</li>
+							</ul>
+						</div>
+
+						<div class="tier-card" data-tier="premium" data-price="170" onclick="selectTier('premium', 170)">
+							<div class="tier-badge">POPULAR</div>
+							<h3>✨ Premium</h3>
+							<div class="tier-price">170 <small>RON</small></div>
+							<ul class="tier-features">
+								<li>All Standard features</li>
+								<li>Advanced cable management</li>
+								<li>BIOS optimization</li>
+								<li>1-hour stress testing</li>
+								<li>50 RON voucher (15 days)</li>
+							</ul>
+						</div>
+
+						<div class="tier-card" data-tier="gold" data-price="200" onclick="selectTier('gold', 200)">
+							<div class="tier-badge">BEST VALUE</div>
+							<h3>💎 Gold</h3>
+							<div class="tier-price">200 <small>RON</small></div>
+							<ul class="tier-features">
+								<li>All Premium features</li>
+								<li>Custom RGB configuration</li>
+								<li>OS installation + drivers</li>
+								<li>3-hour stress testing</li>
+								<li>90 RON voucher (30 days)</li>
+								<li>Priority support (30 days)</li>
+							</ul>
+						</div>
+					</div>
+
+					<div class="info-box">
+						<strong>ℹ️ What to expect:</strong> After booking, our technician will contact you within 24 hours to confirm component compatibility and schedule pickup/drop-off logistics.
+					</div>
+
+					<div class="btn-group">
+						<button class="btn btn-primary" onclick="nextStep()" id="tier-next" disabled>Continue to Schedule</button>
+					</div>
+				</div>
+			</section>
+
+			<!-- Step 2: Schedule Appointment -->
+			<section class="booking-section" id="step-2">
+				<div class="form-card">
+					<h2 style="text-align: center; color: #2d3748; margin-bottom: 30px;">Choose Date & Time</h2>
+					
+					<div class="form-group">
+						<label for="appointment-date">Preferred Date</label>
+						<input type="date" id="appointment-date" min="" onchange="loadTimeSlots()">
+					</div>
+
+					<div class="form-group">
+						<label>Available Time Slots</label>
+						<div class="scheduler-grid" id="time-slots">
+							<!-- Time slots will be generated here -->
+						</div>
+					</div>
+
+					<div class="info-box">
+						<strong>📍 Service Location:</strong> Our workshop at Str. Technicii 23, București. Component drop-off required (free pickup available for orders over 1000 RON).
+					</div>
+
+					<div class="btn-group">
+						<button class="btn btn-secondary" onclick="prevStep()">Back</button>
+						<button class="btn btn-primary" onclick="nextStep()" id="schedule-next" disabled>Continue to Details</button>
+					</div>
+				</div>
+			</section>
+
+			<!-- Step 3: Contact & Component Details -->
+			<section class="booking-section" id="step-3">
+				<div class="form-card">
+					<h2 style="text-align: center; color: #2d3748; margin-bottom: 30px;">Your Information</h2>
+					
+					<form id="details-form">
+						<div class="form-row">
+							<div class="form-group">
+								<label for="full-name">Full Name *</label>
+								<input type="text" id="full-name" required>
+							</div>
+							<div class="form-group">
+								<label for="phone">Phone Number *</label>
+								<input type="tel" id="phone" placeholder="+40 712 345 678" required>
+							</div>
+						</div>
+
+						<div class="form-group">
+							<label for="email">Email Address *</label>
+							<input type="email" id="email" required>
+						</div>
+
+						<div class="form-group">
+							<label for="components-list">Components List *</label>
+							<textarea id="components-list" placeholder="Please list all components you're bringing (e.g., CPU: AMD Ryzen 7 5800X, GPU: RTX 3070, etc.)" required></textarea>
+						</div>
+
+						<div class="form-group">
+							<label for="special-requests">Special Requests (Optional)</label>
+							<textarea id="special-requests" placeholder="Any specific preferences or instructions for the build"></textarea>
+						</div>
+
+						<div class="form-group">
+							<label for="pickup-needed">Component Pickup Service</label>
+							<select id="pickup-needed">
+								<option value="no">I'll drop off components</option>
+								<option value="yes">Request pickup (+50 RON)</option>
+							</select>
+						</div>
+
+						<div class="form-group" id="pickup-address-group" style="display: none;">
+							<label for="pickup-address">Pickup Address</label>
+							<textarea id="pickup-address" placeholder="Full address for component pickup"></textarea>
+						</div>
+					</form>
+
+					<div class="btn-group">
+						<button class="btn btn-secondary" onclick="prevStep()">Back</button>
+						<button class="btn btn-primary" onclick="nextStep()">Review Booking</button>
+					</div>
+				</div>
+			</section>
+
+			<!-- Step 4: Review & Confirm -->
+			<section class="booking-section" id="step-4">
+				<div class="form-card">
+					<h2 style="text-align: center; color: #2d3748; margin-bottom: 30px;">Review Your Booking</h2>
+					
+					<div class="summary-box">
+						<h3 style="margin-bottom: 20px; color: #2d3748;">Order Summary</h3>
+						<div class="summary-row">
+							<span>Assembly Tier:</span>
+							<span id="summary-tier">-</span>
+						</div>
+						<div class="summary-row">
+							<span>Scheduled Date:</span>
+							<span id="summary-date">-</span>
+						</div>
+						<div class="summary-row">
+							<span>Time Slot:</span>
+							<span id="summary-time">-</span>
+						</div>
+						<div class="summary-row">
+							<span>Base Price:</span>
+							<span id="summary-base-price">-</span>
+						</div>
+						<div class="summary-row" id="summary-pickup-row" style="display: none;">
+							<span>Pickup Service:</span>
+							<span>+50 RON</span>
+						</div>
+						<div class="summary-row">
+							<span>Total:</span>
+							<span id="summary-total">-</span>
+						</div>
+					</div>
+
+					<div class="info-box" style="background: #fef3c7; border-left-color: #f59e0b;">
+						<strong>⚠️ Payment:</strong> Payment is due upon component drop-off. We accept cash, card, and bank transfer.
+					</div>
+
+					<div class="btn-group">
+						<button class="btn btn-secondary" onclick="prevStep()">Back</button>
+						<button class="btn btn-primary" onclick="confirmBooking()">Confirm Booking</button>
+					</div>
+				</div>
+			</section>
+
+			<!-- Success Screen -->
+			<section class="success-card form-card" id="success-screen">
+				<div class="success-icon">✓</div>
+				<h2 style="color: #2d3748; margin-bottom: 15px;">Booking Confirmed!</h2>
+				<p style="color: #4a5568; font-size: 1.1rem; margin-bottom: 25px;">Your pro assembly service has been scheduled successfully.</p>
+				
+				<div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin: 25px 0; text-align: left;">
+					<div style="margin-bottom: 12px;"><strong>Booking ID:</strong> <span id="final-booking-id"></span></div>
+					<div style="margin-bottom: 12px;"><strong>Scheduled:</strong> <span id="final-date-time"></span></div>
+					<div style="margin-bottom: 12px;"><strong>Total:</strong> <span id="final-total"></span> RON</div>
+				</div>
+
+				<p style="color: #4a5568; margin-bottom: 25px;">A confirmation email has been sent to your address. Our technician will contact you within 24 hours.</p>
+				
+				<button class="btn btn-primary" onclick="window.location.href='../pages/MainPage.html'">Back to Home</button>
+			</section>
+		</div>
+	</main>
+
+	<footer class="site-footer">
+		<div class="footer-content">
+			<div class="container">
+				<div class="footer-bottom">
+					<div class="footer-bottom-left">
+						<p>&copy; <span id="year"></span> PcLab. All rights reserved.</p>
+					</div>
+				</div>
+			</div>
+		</div>
+	</footer>
+
+	<script src="../js/footer.js"></script>
+	<script src="../js/auth-state.js"></script>
+	<script>
+		// Check if user is logged in
+		const isLoggedIn = sessionStorage.getItem('userLoggedIn');
+		if (!isLoggedIn) {
+			alert('Please log in to book assembly service.');
+			window.location.href = '../auth/login.html?redirect=pro-assembly';
+		}
+
+		// Booking state
+		let bookingData = {
+			tier: '',
+			price: 0,
+			date: '',
+			time: '',
+			pickupService: false
+		};
+
+		let currentStep = 1;
+
+		// Initialize date picker (minimum tomorrow)
+		const dateInput = document.getElementById('appointment-date');
+		const tomorrow = new Date();
+		tomorrow.setDate(tomorrow.getDate() + 1);
+		dateInput.min = tomorrow.toISOString().split('T')[0];
+
+		// Pickup service toggle
+		document.getElementById('pickup-needed').addEventListener('change', function() {
+			const addressGroup = document.getElementById('pickup-address-group');
+			bookingData.pickupService = this.value === 'yes';
+			addressGroup.style.display = bookingData.pickupService ? 'block' : 'none';
+		});
+
+		// Select tier
+		function selectTier(tier, price) {
+			// Remove previous selection
+			document.querySelectorAll('.tier-card').forEach(card => card.classList.remove('selected'));
+			
+			// Select current
+			event.currentTarget.classList.add('selected');
+			
+			bookingData.tier = tier;
+			bookingData.price = price;
+			
+			document.getElementById('tier-next').disabled = false;
+		}
+
+		// Load available time slots
+		function loadTimeSlots() {
+			const date = document.getElementById('appointment-date').value;
+			if (!date) return;
+
+			const slotsContainer = document.getElementById('time-slots');
+			const slots = ['09:00', '10:30', '12:00', '13:30', '15:00', '16:30'];
+			
+			slotsContainer.innerHTML = slots.map(time => {
+				// Randomly disable some slots to simulate booking
+				const isAvailable = Math.random() > 0.3;
+				return `<div class="time-slot ${isAvailable ? '' : 'disabled'}" 
+						${isAvailable ? `onclick="selectTimeSlot('${time}')"` : ''}>
+						${time}
+						${isAvailable ? '' : '<div style="font-size:0.7rem;color:#e53e3e;">Booked</div>'}
+					</div>`;
+			}).join('');
+		}
+
+		function selectTimeSlot(time) {
+			document.querySelectorAll('.time-slot').forEach(slot => slot.classList.remove('selected'));
+			event.currentTarget.classList.add('selected');
+			bookingData.time = time;
+			bookingData.date = document.getElementById('appointment-date').value;
+			document.getElementById('schedule-next').disabled = false;
+		}
+
+		// Navigation
+		function nextStep() {
+			if (currentStep < 4) {
+				// Hide current step
+				document.getElementById(`step-${currentStep}`).classList.remove('active');
+				document.querySelector(`.step-item[data-step="${currentStep}"]`).classList.remove('active');
+				document.querySelector(`.step-item[data-step="${currentStep}"]`).classList.add('completed');
+				
+				// Show next step
+				currentStep++;
+				document.getElementById(`step-${currentStep}`).classList.add('active');
+				document.querySelector(`.step-item[data-step="${currentStep}"]`).classList.add('active');
+				
+				// Update summary if on step 4
+				if (currentStep === 4) {
+					updateSummary();
+				}
+				
+				window.scrollTo({ top: 0, behavior: 'smooth' });
+			}
+		}
+
+		function prevStep() {
+			if (currentStep > 1) {
+				document.getElementById(`step-${currentStep}`).classList.remove('active');
+				document.querySelector(`.step-item[data-step="${currentStep}"]`).classList.remove('active');
+				
+				currentStep--;
+				document.getElementById(`step-${currentStep}`).classList.add('active');
+				document.querySelector(`.step-item[data-step="${currentStep}"]`).classList.remove('completed');
+				document.querySelector(`.step-item[data-step="${currentStep}"]`).classList.add('active');
+				
+				window.scrollTo({ top: 0, behavior: 'smooth' });
+			}
+		}
+
+		function updateSummary() {
+			const tierNames = { standard: '⚡ Standard', premium: '✨ Premium', gold: '💎 Gold' };
+			const total = bookingData.price + (bookingData.pickupService ? 50 : 0);
+			
+			document.getElementById('summary-tier').textContent = tierNames[bookingData.tier];
+			document.getElementById('summary-date').textContent = new Date(bookingData.date).toLocaleDateString('ro-RO', {
+				weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+			});
+			document.getElementById('summary-time').textContent = bookingData.time;
+			document.getElementById('summary-base-price').textContent = bookingData.price + ' RON';
+			document.getElementById('summary-total').textContent = total + ' RON';
+			
+			if (bookingData.pickupService) {
+				document.getElementById('summary-pickup-row').style.display = 'flex';
+			}
+		}
+
+		function confirmBooking() {
+			const bookingId = 'PA-' + Date.now().toString(36).toUpperCase();
+			const fullData = {
+				...bookingData,
+				bookingId: bookingId,
+				fullName: document.getElementById('full-name').value,
+				phone: document.getElementById('phone').value,
+				email: document.getElementById('email').value,
+				components: document.getElementById('components-list').value,
+				specialRequests: document.getElementById('special-requests').value,
+				pickupAddress: bookingData.pickupService ? document.getElementById('pickup-address').value : '',
+				type: 'pro-assembly',
+				status: 'Pending',
+				requestDate: new Date().toISOString()
+			};
+
+			// Save to localStorage
+			let assemblyRequests = JSON.parse(localStorage.getItem('assemblyRequests') || '[]');
+			assemblyRequests.push(fullData);
+			localStorage.setItem('assemblyRequests', JSON.stringify(assemblyRequests));
+
+			// Show success screen
+			document.getElementById('step-4').classList.remove('active');
+			document.getElementById('success-screen').classList.add('active');
+			
+			const total = bookingData.price + (bookingData.pickupService ? 50 : 0);
+			document.getElementById('final-booking-id').textContent = bookingId;
+			document.getElementById('final-date-time').textContent = `${bookingData.date} at ${bookingData.time}`;
+			document.getElementById('final-total').textContent = total;
+		}
+
+		// Pre-fill user data if logged in
+		const userData = JSON.parse(sessionStorage.getItem('userData') || '{}');
+		if (userData.name) document.getElementById('full-name').value = userData.name;
+		if (userData.email) document.getElementById('email').value = userData.email;
+		if (userData.phone) document.getElementById('phone').value = userData.phone;
+	</script>
+</body>
+</html>

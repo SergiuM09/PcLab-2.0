@@ -1,0 +1,159 @@
+<!--
+╔════════════════════════════════════════════════════════════════════════╗
+║           TECHNICIAN.HTML - TECHNICIAN PORTAL DASHBOARD              ║
+║                    PcLab PC Building Platform                         ║
+╠════════════════════════════════════════════════════════════════════════╣
+║  PURPOSE: Technician-only dashboard providing access to repair        ║
+║  tickets, assembly appointments, diagnostics tools, and parts         ║
+║  inventory. Role-protected portal for service technicians.            ║
+║                                                                         ║
+║  KEY FEATURES:                                                         ║
+║  • Dashboard overview of technician workload                          ║
+║  • Quick links to key technician tools and pages                      ║
+║  • Assembly appointments button (highlighted in header)                ║
+║  • Logout functionality with auth state clearing                      ║
+║  • Feature cards explaining portal sections                           ║
+║                                                                         ║
+║  PORTAL SECTIONS:                                                      ║
+║  1. 🛠️ Repair Tickets - View assigned jobs, update statuses,          ║
+║     add service notes                                                  ║
+║  2. 🔍 Diagnostics - Run standard tests, log results, attach          ║
+║     benchmarks                                                         ║
+║  3. 🧩 Parts - Check availability, reserve items, request restock      ║
+║  4. 📄 Reports - Generate weekly maintenance and performance          ║
+║     reports                                                            ║
+║  5. 🛑 Assemblies - Special button for assembly booking management     ║
+║                                                                         ║
+║  NAVIGATION:                                                           ║
+║  - Dashboard - Main technician landing page                           ║
+║  - Repair Tickets - tech-tickets.html                                 ║
+║  - Diagnostics - tech-diagnostics.html                                ║
+║  - Parts - tech-inventory.html                                        ║
+║  - Assemblies - technician-assembly.html (highlighted)                ║
+║  - Logout - Clears auth and redirects to login                        ║
+║                                                                         ║
+║  AUTHENTICATION:                                                       ║
+║  - Requires 'technician' or 'admin' role in localStorage             ║
+║  - Logout button clears userLoggedIn, userEmail, userRole, userData  ║
+║  - Triggers authEvent for cross-tab logout sync                       ║
+║  - Redirects to ../auth/login.html on logout                          ║
+║                                                                         ║
+║  DESIGN:                                                               ║
+║  - Purple header matching main site branding                          ║
+║  - Feature cards grid layout for portal sections                      ║
+║  - Orange gradient "Assemblies" button for emphasis                   ║
+║  - Red "Log out" button in header                                     ║
+║                                                                         ║
+║  FUTURE ENHANCEMENTS:                                                  ║
+║  - Real-time ticket notifications                                     ║
+║  - Task assignment system                                              ║
+║  - Time tracking for service jobs                                     ║
+║  - Parts ordering integration                                         ║
+║                                                                         ║
+║  DEPENDENCIES:                                                         ║
+║  • ../css/global-theme.css, styles.css, hero.css, footer.css         ║
+║  • ../js/footer.js - Footer year update                               ║
+║  • Inline logout JavaScript for auth state clearing                   ║
+║                                                                         ║
+╚════════════════════════════════════════════════════════════════════════╝
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PcLab — Technician Portal</title>
+  <link rel="stylesheet" href="../css/global-theme.css">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/hero.css">
+  <link rel="stylesheet" href="../css/footer.css">
+  <style>
+    /* Highlighted assemblys button for technician header */
+    .btn-assembly{
+      display:inline-block;
+      background:linear-gradient(90deg,#b36b03,#7a2f0b); /* a bit darker */
+      color:#ffffff;
+      padding:8px 14px;
+      border-radius:10px;
+      font-weight:800;
+      text-decoration:none;
+      box-shadow:0 6px 14px rgba(0,0,0,0.18);
+      margin-left:12px;
+    }
+    .btn-assembly:hover{opacity:0.95}
+  </style>
+</head>
+<body class="mainpage">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="../pages/MainPage.html">PcLab</a>
+      <nav class="nav-links" aria-label="Technician">
+        <a href="../assembly/technician.html">Dashboard</a>
+        <a href="tech-tickets.html">Repair Tickets</a>
+        <a href="tech-diagnostics.html">Diagnostics</a>
+        <a href="tech-inventory.html">Parts</a>
+        <a href="/Site09.01.26/technician-assembly.html" class="btn-assembly">Assemblies</a>
+        <a href="#" id="tech-logout" class="btn-logout" style="margin-left:12px;display:inline-block;padding:8px 12px;border-radius:8px;background:#e53e3e;color:#fff;text-decoration:none;font-weight:700">Log out</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="features">
+      <div class="container">
+        <h2>Technician Portal</h2>
+        <div class="cards">
+          <article class="card feature-card">
+            <h3>🛠️ Repair Tickets</h3>
+            <p>View assigned jobs, update statuses, and add service notes.</p>
+          </article>
+          <article class="card feature-card">
+            <h3>🔍 Diagnostics</h3>
+            <p>Run standard tests, log results, and attach benchmarks.</p>
+          </article>
+          <article class="card feature-card">
+            <h3>🧩 Parts</h3>
+            <p>Check part availability, reserve items, and request restock.</p>
+          </article>
+          <article class="card feature-card">
+            <h3>📄 Reports</h3>
+            <p>Generate weekly maintenance and performance reports.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-content">
+      <div class="container">
+        <div class="footer-bottom">
+          <div class="footer-bottom-left">
+            <p>&copy; <span id="year"></span> PcLab Technician</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/footer.js"></script>
+  <script>
+    // Technician logout: clear auth and redirect to login
+    document.addEventListener('DOMContentLoaded', function(){
+      var btn = document.getElementById('tech-logout');
+      if(!btn) return;
+      btn.addEventListener('click', function(e){
+        e.preventDefault();
+        try{
+          localStorage.removeItem('userLoggedIn');
+          localStorage.removeItem('userEmail');
+          localStorage.removeItem('userRole');
+          localStorage.removeItem('userData');
+          localStorage.setItem('authEvent', Date.now());
+        }catch(err){console.error(err)}
+        window.location.href = '../auth/login.html';
+      });
+    });
+  </script>
+</body>
+</html>

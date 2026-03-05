@@ -1,0 +1,197 @@
+/*
+╔════════════════════════════════════════════════════════════════════════╗
+║                 USER-MENU.CSS - USER DROPDOWN MENU                     ║
+║                         PcLab PC Building Platform                     ║
+╠════════════════════════════════════════════════════════════════════════╣
+║                                                                         ║
+║  PURPOSE:                                                              ║
+║  Styles for the authenticated user dropdown menu that appears in the   ║
+║  navigation bar after login. Provides access to account settings,     ║
+║  user profile, and logout functionality.                               ║
+║                                                                         ║
+║  KEY FEATURES:                                                         ║
+║  • Dropdown menu with smooth show/hide transition                     ║
+║  • User avatar circle with initials                                    ║
+║  • Menu items with icon + label layout                                 ║
+║  • Hover states with background color changes                          ║
+║  • Responsive design (hides username on mobile)                        ║
+║                                                                         ║
+║  INTERACTION PATTERN:                                                  ║
+║  1. User clicks avatar/name trigger                                    ║
+║  2. Dropdown slides down with fade-in animation                        ║
+║  3. User can navigate to account pages or logout                       ║
+║  4. Clicking outside closes dropdown                                   ║
+║                                                                         ║
+║  DESIGN DECISIONS:                                                     ║
+║  - Absolute positioning ensures dropdown doesn't affect layout         ║
+║  - Box shadow creates depth and separation from content                ║
+║  - Transform transitions provide smooth animations                     ║
+║  - Flexbox layout for consistent icon/text alignment                   ║
+║                                                                         ║
+║  MOBILE RESPONSIVE:                                                    ║
+║  768px breakpoint hides username text, shows only avatar icon         ║
+║                                                                         ║
+║  DEPENDENCIES: global-theme.css (colors), nav.css (header structure)  ║
+║                                                                         ║
+╚════════════════════════════════════════════════════════════════════════╝
+*/
+
+/* User menu container (relative positioning for dropdown) */
+.user-menu {
+	position: relative;
+}
+
+.user-menu-trigger {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	background: none;
+	border: none;
+	color: white;
+	cursor: pointer;
+	padding: 8px 12px;
+	border-radius: 8px;
+	transition: background-color 0.3s ease;
+	font-size: 0.95rem;
+	font-weight: 500;
+}
+
+.user-menu-trigger:hover {
+	background-color: rgba(255, 255, 255, 0.1);
+}
+
+.user-menu-trigger .icon-user {
+	flex-shrink: 0;
+}
+
+.user-menu-trigger .icon-chevron {
+	flex-shrink: 0;
+	transition: transform 0.3s ease;
+}
+
+.user-menu-trigger:hover .icon-chevron {
+	transform: translateY(2px);
+}
+
+.user-name {
+	font-weight: 600;
+}
+
+.user-dropdown {
+	position: absolute;
+	top: calc(100% + 10px);
+	right: 0;
+	background: white;
+	border-radius: 12px;
+	box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+	min-width: 280px;
+	opacity: 0;
+	visibility: hidden;
+	transform: translateY(-10px);
+	transition: all 0.3s ease;
+	z-index: 1000;
+}
+
+.user-dropdown.show {
+	opacity: 1;
+	visibility: visible;
+	transform: translateY(0);
+}
+
+.dropdown-header {
+	padding: 20px;
+}
+
+.user-info {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.user-avatar {
+	width: 45px;
+	height: 45px;
+	border-radius: 50%;
+	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	color: white;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-weight: bold;
+	font-size: 1.2rem;
+	flex-shrink: 0;
+}
+
+.user-fullname {
+	font-weight: 600;
+	color: #2d3748;
+	font-size: 0.95rem;
+}
+
+.user-email {
+	font-size: 0.85rem;
+	color: #718096;
+	margin-top: 2px;
+}
+
+.dropdown-divider {
+	height: 1px;
+	background: #e2e8f0;
+	margin: 0;
+}
+
+.dropdown-item {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 12px 20px;
+	color: #4a5568;
+	text-decoration: none;
+	transition: all 0.2s ease;
+	font-size: 0.9rem;
+}
+
+.dropdown-item:hover {
+	background: #f7fafc;
+	color: #667eea;
+}
+
+.dropdown-item:last-child {
+	border-radius: 0 0 12px 12px;
+	color: #e53e3e;
+}
+
+.dropdown-item:last-child:hover {
+	background: #fff5f5;
+	color: #c53030;
+}
+
+.dropdown-item svg {
+	flex-shrink: 0;
+	opacity: 0.7;
+}
+
+.dropdown-item:hover svg {
+	opacity: 1;
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+	.user-name {
+		display: none;
+	}
+	
+	.user-dropdown {
+		right: -10px;
+		min-width: 260px;
+	}
+	
+	.user-menu-trigger {
+		padding: 8px;
+	}
+}
+
+/* Animation for dropdown arrow */
+.user-dropdown.show ~ .user-menu-trigger .icon-chevron {
+	transform: rotate(180deg);
+}

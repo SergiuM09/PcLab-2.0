@@ -1,0 +1,342 @@
+/*
+╔════════════════════════════════════════════════════════════════════════╗
+║                     FOOTER.CSS - FOOTER STYLES                         ║
+║                         PcLab PC Building Platform                     ║
+╠════════════════════════════════════════════════════════════════════════╣
+║                                                                         ║
+║  PURPOSE:                                                              ║
+║  Comprehensive footer styling with newsletter subscription, navigation ║
+║  links, social media icons, and responsive layout. Full-featured       ║
+║  footer for pages requiring extensive footer content.                  ║
+║                                                                         ║
+║  KEY FEATURES:                                                         ║
+║  • Newsletter subscription form with validation styling               ║
+║  • Multi-column responsive grid layout                                 ║
+║  • Social media icon links with hover effects                          ║
+║  • Golden accent color (#ffd700) for visual hierarchy                  ║
+║  • Smooth transitions and hover interactions                           ║
+║                                                                         ║
+║  LAYOUT STRUCTURE:                                                     ║
+║  1. Newsletter Section (top) - Email capture form                     ║
+║  2. Footer Grid - 4-column navigation (auto-fit responsive)           ║
+║  3. Footer Bottom - Copyright and legal links                          ║
+║                                                                         ║
+║  DESIGN DECISIONS:                                                     ║
+║  - Dark gradient background (#2c1a4d to #3d2463) for contrast         ║
+║  - Golden border accent (#ffd700) reinforces brand identity            ║
+║  - Social icons use circular design for cohesive look                  ║
+║  - Auto-fit grid ensures footer adapts to any number of columns        ║
+║                                                                         ║
+║  RESPONSIVE BREAKPOINTS:                                               ║
+║  - 768px: Tablet - reduced spacing, smaller text                       ║
+║  - Mobile adaptations for footer grid and newsletter form              ║
+║                                                                         ║
+║  ALTERNATIVE: footer-compact.css for minimal footer variant            ║
+║                                                                         ║
+╚════════════════════════════════════════════════════════════════════════╝
+*/
+
+/* =================================================================
+   MAIN FOOTER CONTAINER
+   Dark gradient background with brand accent border
+   ================================================================= */
+.site-footer {
+        background: linear-gradient(135deg, #2c1a4d 0%, #3d2463 100%);
+        color: #e0e0e0;
+        padding: 60px 0 20px;
+        margin-top: 80px;
+        border-top: 3px solid #ffd700;
+}
+
+.footer-content {
+        width: 100%;
+}
+
+/* =================================================================
+   NEWSLETTER SUBSCRIPTION SECTION
+   Email capture with form styling and focus states
+   ================================================================= */
+.footer-newsletter {
+        background: rgba(255, 215, 0, 0.08);
+        padding: 40px;
+        border-radius: 8px;
+        margin-bottom: 50px;
+        border-left: 4px solid #ffd700;
+        text-align: center;
+}
+
+.footer-newsletter h3 {
+        font-size: 24px;
+        margin-bottom: 12px;
+        color: #fff;
+}
+
+.footer-newsletter p {
+        font-size: 14px;
+        margin-bottom: 20px;
+        color: #bbb;
+}
+
+.newsletter-form {
+        display: flex;
+        gap: 10px;
+        max-width: 500px;
+        margin: 0 auto;
+        flex-wrap: wrap;
+        justify-content: center;
+}
+
+.newsletter-form input {
+        flex: 1;
+        min-width: 250px;
+        padding: 12px 16px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid #ffd700;
+        border-radius: 4px;
+        color: #fff;
+        font-size: 14px;
+        transition: all 0.3s ease;
+}
+
+.newsletter-form input::placeholder {
+        color: #999;
+}
+
+.newsletter-form input:focus {
+        outline: none;
+        background: rgba(255, 255, 255, 0.15);
+        border-color: #ffd700;
+        box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+}
+
+.newsletter-form button {
+        padding: 12px 24px;
+        background: #ffd700;
+        color: #000;
+        border: none;
+        border-radius: 4px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 14px;
+}
+
+.newsletter-form button:hover {
+        background: #ffed4e;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(255, 215, 0, 0.4);
+}
+
+/* =================================================================
+   FOOTER NAVIGATION GRID
+   Responsive multi-column layout using CSS Grid auto-fit
+   ================================================================= */
+.footer-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 40px;
+        margin-bottom: 40px;
+}
+
+.footer-section h4 {
+        font-size: 16px;
+        color: #ffd700;
+        margin-bottom: 20px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 600;
+}
+
+.footer-links {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+}
+
+.footer-links li {
+        margin-bottom: 12px;
+}
+
+.footer-links a {
+        color: #bbb;
+        text-decoration: none;
+        font-size: 14px;
+        transition: all 0.3s ease;
+        display: inline-block;
+}
+
+.footer-links a:hover {
+        color: #ffd700;
+        transform: translateX(5px);
+}
+
+/* =================================================================
+   SOCIAL MEDIA LINKS
+   Circular icon buttons with hover animations
+   ================================================================= */
+.social-links {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+}
+
+.social-links a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        background: rgba(255, 215, 0, 0.1);
+        border: 1px solid #ffd700;
+        border-radius: 50%;
+        color: #ffd700;
+        transition: all 0.3s ease;
+        flex-shrink: 0;
+}
+
+.social-links a:hover {
+        background: #ffd700;
+        color: #000;
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(255, 215, 0, 0.3);
+}
+
+.social-links a svg {
+        width: 20px;
+        height: 20px;
+}
+
+/* =================================================================
+   FOOTER BOTTOM BAR
+   Copyright, legal links, and final footer content
+   ================================================================= */
+.footer-bottom {
+        border-top: 1px solid rgba(255, 215, 0, 0.2);
+        padding-top: 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+}
+
+.footer-bottom-left p {
+        color: #999;
+        font-size: 14px;
+        margin: 0;
+}
+
+.footer-bottom-right {
+        display: flex;
+        gap: 30px;
+}
+
+.footer-bottom-right a {
+        color: #bbb;
+        text-decoration: none;
+        font-size: 14px;
+        transition: all 0.3s ease;
+}
+
+.footer-bottom-right a:hover {
+        color: #ffd700;
+}
+
+/* ============================================
+   RESPONSIVE FOOTER
+   ============================================ */
+
+@media (max-width: 768px) {
+        .site-footer {
+                padding: 40px 0 15px;
+                margin-top: 50px;
+        }
+
+        .footer-newsletter {
+                padding: 30px 20px;
+                margin-bottom: 35px;
+        }
+
+        .footer-newsletter h3 {
+                font-size: 20px;
+        }
+
+        .newsletter-form {
+                flex-direction: column;
+        }
+
+        .newsletter-form input,
+        .newsletter-form button {
+                width: 100%;
+        }
+
+        .footer-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 30px;
+                margin-bottom: 30px;
+        }
+
+        .footer-bottom {
+                flex-direction: column;
+                text-align: center;
+        }
+
+        .footer-bottom-right {
+                width: 100%;
+                justify-content: center;
+        }
+}
+
+@media (max-width: 480px) {
+        .site-footer {
+                padding: 30px 0 10px;
+                margin-top: 40px;
+        }
+
+        .footer-newsletter {
+                padding: 20px 15px;
+                margin-bottom: 25px;
+        }
+
+        .footer-newsletter h3 {
+                font-size: 18px;
+        }
+
+        .footer-newsletter p {
+                font-size: 13px;
+        }
+
+        .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 25px;
+        }
+
+        .footer-section h4 {
+                font-size: 14px;
+                margin-bottom: 15px;
+        }
+
+        .footer-links li {
+                margin-bottom: 10px;
+        }
+
+        .footer-links a {
+                font-size: 13px;
+        }
+
+        .social-links {
+                gap: 15px;
+                justify-content: center;
+        }
+
+        .footer-bottom-right {
+                flex-direction: column;
+                gap: 15px;
+        }
+
+        .footer-bottom-right a {
+                font-size: 13px;
+        }
+}
+
+

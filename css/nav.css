@@ -1,0 +1,63 @@
+/*
+╔════════════════════════════════════════════════════════════════════════╗
+║                      NAV.CSS - NAVIGATION STYLES                       ║
+║                         PcLab PC Building Platform                     ║
+╠════════════════════════════════════════════════════════════════════════╣
+║                                                                         ║
+║  PURPOSE:                                                              ║
+║  Minimal fallback navigation styles to prevent 404 errors and provide  ║
+║  basic layout. Primary navigation styling comes from nav-personality.  ║
+║                                                                         ║
+║  KEY FEATURES:                                                         ║
+║  • Flexbox-based horizontal navigation layout                         ║
+║  • Pill-shaped navigation links with subtle glassmorphism             ║
+║  • Active state highlighting for current page                          ║
+║  • Responsive mobile menu toggle (hidden by default)                  ║
+║                                                                         ║
+║  DESIGN DECISIONS:                                                     ║
+║  - Minimal styling allows nav-personality.css to enhance without       ║
+║    conflicts
+║  - Mobile breakpoint at 800px for tablet/desktop distinction           ║
+║  - Active state uses gradient for visual emphasis                      ║
+║                                                                         ║
+║  DEPENDENCIES: None (intentionally standalone)                         ║
+║  ENHANCED BY: nav-personality.css                                      ║
+║                                                                         ║
+╚════════════════════════════════════════════════════════════════════════╝
+*/
+
+/* Horizontal navigation list with flexbox */
+.nav-links {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+/* Navigation link styling with glassmorphism effect */
+.nav-links a {
+  display: inline-block;
+  padding: 8px 14px;
+  border-radius: 999px;
+  color: #fff;
+  text-decoration: none;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.04);
+}
+/* Active state: gradient background indicates current page */
+.nav-links a.active {
+  background: linear-gradient(90deg,#ffd166,#ff9f1c);
+  color: #111;
+}
+/* Mobile menu toggle (hamburger icon) - hidden on desktop */
+.menu-toggle { display: none; }
+
+/* ===================================
+   RESPONSIVE MOBILE NAVIGATION
+   Mobile breakpoint: 800px
+   =================================== */
+@media (max-width: 800px) {
+  .menu-toggle { display: inline-block; }
+  .nav-links { display: none; }
+}

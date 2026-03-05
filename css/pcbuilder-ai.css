@@ -1,0 +1,617 @@
+/*
+╔════════════════════════════════════════════════════════════════════════╗
+║            PCBUILDER-AI.CSS - AI PC BUILDER INTERFACE                  ║
+║                         PcLab PC Building Platform                     ║
+╠════════════════════════════════════════════════════════════════════════╣
+║                                                                         ║
+║  PURPOSE:                                                              ║
+║  Comprehensive styling for the AI-powered PC builder interface.       ║
+║  Creates an interactive, chat-like experience where users answer      ║
+║  questions and receive personalized PC build recommendations.          ║
+║                                                                         ║
+║  KEY FEATURES:                                                         ║
+║  • Chat interface with message bubbles (AI vs User styling)           ║
+║  • Animated typing indicator during AI "thinking"                      ║
+║  • Question/answer flow with option buttons                            ║
+║  • Build result summary with component details                         ║
+║  • Price calculation and configuration display                         ║
+║  • Smooth animations for all interactions                              ║
+║                                                                         ║
+║  INTERFACE FLOW:                                                       ║
+║  1. AI Header - Avatar with pulsing animation                         ║
+║  2. Chat Container - Scrollable message history                        ║
+║  3. Input Area - Question with option buttons or text input           ║
+║  4. Result Container - Final build recommendation                      ║
+║                                                                         ║
+║  CHAT SYSTEM:                                                          ║
+║  - AI messages: Left-aligned, purple gradient background              ║
+║  - User messages: Right-aligned, darker purple background             ║
+║  - Typing indicator: Three animated dots                               ║
+║  - Slide-in animation for new messages                                 ║
+║                                                                         ║
+║  COMPONENT STRUCTURE:                                                  ║
+║  .component-item                                                       ║
+║   ├─ .component-info (left)                                            ║
+║   │   ├─ .component-type (e.g., "CPU")                                ║
+║   │   ├─ .component-name (e.g., "AMD Ryzen 9")                        ║
+║   │   └─ .component-specs (technical details)                          ║
+║   └─ .component-price (right) - Price display                         ║
+║                                                                         ║
+║  ANIMATION LIBRARY:                                                    ║
+║  - fadeIn: Opacity 0→1 with upward movement                           ║
+║  - slideIn: Horizontal slide from left                                 ║
+║  - pulse: Gentle scale animation for avatar                            ║
+║  - typingDot: Vertical bounce for typing indicator                     ║
+║                                                                         ║
+║  DESIGN DECISIONS:                                                     ║
+║  - Purple theme (#9b59b6) matches brand identity                      ║
+║  - Glassmorphism effects for modern aesthetic                          ║
+║  - Max-width on messages prevents overly wide text                     ║
+║  - Scrollable chat container with custom scrollbar                     ║
+║  - Grid layout for option buttons enables responsive sizing           ║
+║                                                                         ║
+║  RESPONSIVE DESIGN:                                                    ║
+║  768px breakpoint:                                                     ║
+║  - Single column option grid                                           ║
+║  - Stacked component items                                             ║
+║  - Full-width action buttons                                           ║
+║  - Reduced heading sizes                                               ║
+║                                                                         ║
+║  USER EXPERIENCE:                                                      ║
+║  - Hover effects provide clear feedback on clickable elements         ║
+║  - Lift animations give buttons physicality                            ║
+║  - Color-coded messages distinguish AI from user                       ║
+║  - Smooth scrolling in chat keeps context visible                      ║
+║                                                                         ║
+║  DEPENDENCIES:                                                         ║
+║  - global-theme.css (CSS variables, base colors)                      ║
+║  - pcbuilder-ai-gemini.js (AI logic and state management)             ║
+║                                                                         ║
+╚════════════════════════════════════════════════════════════════════════╝
+*/
+
+/* =================================================================
+   MAIN CONTAINER & HEADER
+   AI avatar with pulsing animation and introductory text
+   ================================================================= */
+.ai-builder-main {
+	padding: 40px 0 80px;
+	min-height: calc(100vh - 200px);
+}
+
+.ai-header {
+	text-align: center;
+	margin-bottom: 40px;
+	animation: fadeIn 0.6s ease-in;
+}
+
+.ai-avatar {
+	width: 100px;
+	height: 100px;
+	margin: 0 auto 20px;
+	animation: pulse 2s ease-in-out infinite;
+}
+
+.ai-avatar svg {
+	width: 100%;
+	height: 100%;
+}
+
+.ai-header h1 {
+	color: #ffffff;
+	font-size: 2rem;
+	margin-bottom: 10px;
+}
+
+.ai-header p {
+	color: #e0e0e0;
+	font-size: 1.1rem;
+	max-width: 600px;
+	margin: 0 auto;
+}
+
+/* Chat Container */
+.chat-container {
+	background: rgba(45, 27, 78, 0.4);
+	border: 1px solid #9b59b6;
+	border-radius: 12px;
+	padding: 30px;
+	margin-bottom: 20px;
+	max-height: 500px;
+	overflow-y: auto;
+	min-height: 300px;
+}
+
+.chat-message {
+	margin-bottom: 20px;
+	animation: slideIn 0.4s ease-out;
+	opacity: 0;
+	animation-fill-mode: forwards;
+}
+
+.message-ai {
+	text-align: left;
+}
+
+.message-user {
+	text-align: right;
+}
+
+.message-bubble {
+	display: inline-block;
+	padding: 15px 20px;
+	border-radius: 12px;
+	max-width: 80%;
+	word-wrap: break-word;
+}
+
+.message-ai .message-bubble {
+	background: rgba(155, 93, 182, 0.3);
+	border: 1px solid #9b59b6;
+	color: #ffffff;
+	text-align: left;
+}
+
+.message-user .message-bubble {
+	background: rgba(106, 27, 154, 0.5);
+	border: 1px solid #8e44ad;
+	color: #ffffff;
+	text-align: left;
+}
+
+.message-typing {
+	display: inline-block;
+	padding: 15px 20px;
+	background: rgba(155, 93, 182, 0.2);
+	border: 1px solid #9b59b6;
+	border-radius: 12px;
+	color: #ffffff;
+}
+
+.typing-indicator {
+	display: inline-flex;
+	gap: 5px;
+	align-items: center;
+}
+
+.typing-dot {
+	width: 8px;
+	height: 8px;
+	background: #9b59b6;
+	border-radius: 50%;
+	animation: typingDot 1.4s infinite;
+}
+
+.typing-dot:nth-child(2) {
+	animation-delay: 0.2s;
+}
+
+.typing-dot:nth-child(3) {
+	animation-delay: 0.4s;
+}
+
+/* Input Area */
+.input-area {
+	background: rgba(45, 27, 78, 0.4);
+	border: 1px solid #9b59b6;
+	border-radius: 12px;
+	padding: 25px;
+	margin-bottom: 30px;
+}
+
+.question-text {
+	color: #ffffff;
+	font-size: 1.2rem;
+	margin-bottom: 20px;
+	font-weight: 500;
+}
+
+.options-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	gap: 15px;
+	margin-bottom: 15px;
+}
+
+.option-btn {
+	background: rgba(155, 93, 182, 0.2);
+	border: 2px solid #9b59b6;
+	color: #ffffff;
+	padding: 15px 20px;
+	border-radius: 8px;
+	cursor: pointer;
+	font-size: 1rem;
+	transition: all 0.3s ease;
+	text-align: center;
+}
+
+.option-btn:hover {
+	background: rgba(155, 93, 182, 0.4);
+	border-color: #af7ac5;
+	transform: translateY(-2px);
+	box-shadow: 0 5px 15px rgba(155, 93, 182, 0.3);
+}
+
+.option-btn:active {
+	transform: translateY(0);
+}
+
+.text-input-group {
+	margin-bottom: 15px;
+}
+
+.text-input {
+	width: 100%;
+	padding: 12px 15px;
+	background: rgba(255, 255, 255, 0.05);
+	border: 1px solid #9b59b6;
+	border-radius: 8px;
+	color: #ffffff;
+	font-size: 1rem;
+}
+
+.text-input::placeholder {
+	color: #999;
+}
+
+.text-input:focus {
+	outline: none;
+	border-color: #af7ac5;
+	box-shadow: 0 0 10px rgba(155, 93, 182, 0.3);
+}
+
+.submit-btn {
+	background: #9b59b6;
+	color: #ffffff;
+	border: none;
+	padding: 12px 30px;
+	border-radius: 8px;
+	font-size: 1rem;
+	font-weight: 600;
+	cursor: pointer;
+	transition: all 0.3s ease;
+}
+
+.submit-btn:hover {
+	background: #af7ac5;
+	transform: translateY(-2px);
+	box-shadow: 0 5px 15px rgba(155, 93, 182, 0.4);
+}
+
+/* Result Container */
+.result-container {
+	animation: fadeIn 0.6s ease-in;
+}
+
+.result-container h2 {
+	color: #ffffff;
+	font-size: 2rem;
+	text-align: center;
+	margin-bottom: 30px;
+}
+
+.config-summary {
+	background: rgba(45, 27, 78, 0.6);
+	border: 2px solid #9b59b6;
+	border-radius: 12px;
+	padding: 30px;
+	margin-bottom: 30px;
+}
+
+.summary-header {
+	text-align: center;
+	margin-bottom: 25px;
+}
+
+.config-name {
+	color: #af7ac5;
+	font-size: 1.8rem;
+	margin-bottom: 10px;
+}
+
+.config-price {
+	color: #ffffff;
+	font-size: 2.5rem;
+	font-weight: 700;
+}
+
+.summary-tags {
+	display: flex;
+	gap: 10px;
+	justify-content: center;
+	flex-wrap: wrap;
+	margin-top: 15px;
+}
+
+.tag {
+	background: rgba(155, 93, 182, 0.3);
+	border: 1px solid #9b59b6;
+	padding: 5px 15px;
+	border-radius: 20px;
+	color: #ffffff;
+	font-size: 0.9rem;
+}
+
+.config-details {
+	background: rgba(45, 27, 78, 0.4);
+	border: 1px solid #9b59b6;
+	border-radius: 12px;
+	padding: 30px;
+	margin-bottom: 30px;
+}
+
+.component-item {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 20px;
+	background: rgba(155, 93, 182, 0.1);
+	border: 1px solid rgba(155, 93, 182, 0.3);
+	border-radius: 8px;
+	margin-bottom: 15px;
+	transition: all 0.3s ease;
+}
+
+.component-item:hover {
+	background: rgba(155, 93, 182, 0.2);
+	transform: translateX(5px);
+}
+
+.component-info {
+	flex: 1;
+}
+
+.component-type {
+	color: #9b59b6;
+	font-size: 0.9rem;
+	text-transform: uppercase;
+	letter-spacing: 1px;
+	margin-bottom: 5px;
+}
+
+.component-name {
+	color: #ffffff;
+	font-size: 1.1rem;
+	font-weight: 500;
+}
+
+.component-specs {
+	color: #bbb;
+	font-size: 0.9rem;
+	margin-top: 5px;
+}
+
+.component-price {
+	color: #af7ac5;
+	font-size: 1.2rem;
+	font-weight: 600;
+	margin-left: 20px;
+}
+
+.config-actions {
+	display: flex;
+	gap: 15px;
+	justify-content: center;
+	flex-wrap: wrap;
+}
+
+.btn-primary,
+.btn-secondary {
+	padding: 15px 30px;
+	border-radius: 8px;
+	font-size: 1rem;
+	font-weight: 600;
+	cursor: pointer;
+	transition: all 0.3s ease;
+	border: none;
+}
+
+.btn-primary {
+	background: #9b59b6;
+	color: #ffffff;
+}
+
+.btn-primary:hover {
+	background: #af7ac5;
+	transform: translateY(-2px);
+	box-shadow: 0 5px 15px rgba(155, 93, 182, 0.4);
+}
+
+.btn-secondary {
+	background: transparent;
+	color: #ffffff;
+	border: 2px solid #9b59b6;
+}
+
+.btn-secondary:hover {
+	background: rgba(155, 93, 182, 0.2);
+	border-color: #af7ac5;
+}
+
+/* Animations */
+@keyframes fadeIn {
+	from {
+		opacity: 0;
+		transform: translateY(20px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes slideIn {
+	from {
+		opacity: 0;
+		transform: translateX(-20px);
+	}
+	to {
+		opacity: 1;
+		transform: translateX(0);
+	}
+}
+
+@keyframes pulse {
+	0%, 100% {
+		transform: scale(1);
+	}
+	50% {
+		transform: scale(1.05);
+	}
+}
+
+@keyframes typingDot {
+	0%, 60%, 100% {
+		transform: translateY(0);
+	}
+	30% {
+		transform: translateY(-10px);
+	}
+}
+
+/* Scrollbar */
+.chat-container::-webkit-scrollbar {
+	width: 8px;
+}
+
+.chat-container::-webkit-scrollbar-track {
+	background: rgba(45, 27, 78, 0.3);
+	border-radius: 4px;
+}
+
+.chat-container::-webkit-scrollbar-thumb {
+	background: #9b59b6;
+	border-radius: 4px;
+}
+
+.chat-container::-webkit-scrollbar-thumb:hover {
+	background: #af7ac5;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+	.ai-header h1 {
+		font-size: 1.5rem;
+	}
+
+	.options-grid {
+		grid-template-columns: 1fr;
+	}
+
+	.component-item {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+
+	.component-price {
+		margin-left: 0;
+		margin-top: 10px;
+	}
+
+	.config-actions {
+		flex-direction: column;
+	}
+
+	.btn-primary,
+	.btn-secondary {
+		width: 100%;
+	}
+}
+
+/* Back Button Styles */
+.back-button:hover {
+	background: rgba(155, 89, 182, 0.2) !important;
+	transform: translateX(-5px);
+}
+
+.back-button svg {
+	transition: transform 0.3s ease;
+}
+
+.back-button:hover svg {
+	transform: translateX(-3px);
+}
+/* Navigation Links Hover */
+a[href='saved-builds.html']:hover {
+background: rgba(155, 89, 182, 0.2) !important;
+transform: scale(1.02);
+}
+
+#savedCount {
+transition: all 0.3s ease;
+}
+
+a[href='saved-builds.html']:hover #savedCount {
+transform: scale(1.1);
+background: #8e44ad;
+}
+/* Back Question Button */
+.back-question-btn {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+padding: 10px 20px;
+background: rgba(231, 76, 60, 0.1);
+border: 1px solid #e74c3c;
+border-radius: 8px;
+color: #e74c3c;
+font-size: 0.9rem;
+cursor: pointer;
+transition: all 0.3s ease;
+width: 100%;
+}
+
+.back-question-btn:hover {
+background: rgba(231, 76, 60, 0.2);
+transform: translateX(-3px);
+}
+
+/* Free Chat Toggle */
+.free-chat-toggle {
+margin-top: 20px;
+text-align: center;
+}
+
+.free-chat-btn {
+padding: 12px 24px;
+background: rgba(52, 152, 219, 0.1);
+border: 1px solid #3498db;
+border-radius: 8px;
+color: #3498db;
+font-size: 0.95rem;
+cursor: pointer;
+transition: all 0.3s ease;
+}
+
+.free-chat-btn:hover {
+background: rgba(52, 152, 219, 0.2);
+transform: scale(1.05);
+}
+
+/* Free Chat Input */
+.free-chat-input-container {
+margin-top: 20px;
+}
+
+#freeChatInput {
+width: 100%;
+padding: 15px;
+background: rgba(45, 27, 78, 0.6);
+border: 2px solid #9b59b6;
+border-radius: 10px;
+color: #ffffff;
+font-size: 1rem;
+font-family: inherit;
+resize: vertical;
+min-height: 100px;
+}
+
+#freeChatInput:focus {
+outline: none;
+border-color: #d4a5d9;
+box-shadow: 0 0 0 3px rgba(155, 89, 182, 0.2);
+}
+
+#freeChatInput::placeholder {
+color: #b19cd9;
+}

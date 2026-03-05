@@ -1,0 +1,822 @@
+<!--
+╔════════════════════════════════════════════════════════════════════════╗
+║               PRODUCT.HTML - PRODUCT DETAILS PAGE                      ║
+║                    PcLab PC Building Platform                         ║
+╠════════════════════════════════════════════════════════════════════════╣
+║                                                                         ║
+║  PURPOSE:                                                              ║
+║  Individual product detail page showing comprehensive information      ║
+║  about a specific PC component. Includes gallery, specifications,     ║
+║  reviews, ratings, and purchase options with quantity selection.      ║
+║                                                                         ║
+║  KEY FEATURES:                                                         ║
+║  • Product gallery with main image (sticky on scroll)                 ║
+║  • Detailed specifications and technical specs                        ║
+║  • Customer reviews and ratings display                               ║
+║  • Quantity selector with +/- controls                                 ║
+║  • Add to cart/wishlist with live feedback                            ║
+║  • Stock availability indicator                                        ║
+║  • Price display with discount calculation                            ║
+║  • Breadcrumb navigation (Store > Category > Product)                 ║
+║                                                                         ║
+║  USER WORKFLOW:                                                        ║
+║  1. User navigates from store.html with ?id=<productId> parameter     ║
+║  2. Product details loaded from localStorage/API                       ║
+║  3. User views images, specs, and reviews                              ║
+║  4. Adjust quantity using +/- buttons                                  ║
+║  5. Add to cart or wishlist with specified quantity                   ║
+║  6. Visual confirmation of successful addition                         ║
+║  7. Navigate to checkout or continue shopping                          ║
+║                                                                         ║
+║  LAYOUT STRUCTURE:                                                     ║
+║  ├─ Breadcrumb navigation                                              ║
+║  ├─ Product main (2-column grid)                                      ║
+║  │   ├─ Product gallery (left, sticky)                               ║
+║  │   └─ Product details card (right)                                 ║
+║  │       ├─ Title, badge, rating                                     ║
+║  │       ├─ Price section with savings                               ║
+║  │       ├─ Stock indicator                                          ║
+║  │       ├─ Quantity selector                                        ║
+║  │       └─ Action buttons (Add to cart, Wishlist)                  ║
+║  ├─ Specifications section                                              ║
+║  ├─ Reviews section                                                     ║
+║  └─ Related products (optional)                                         ║
+║                                                                         ║
+║  JAVASCRIPT FUNCTIONS:                                                 ║
+║  • loadProductDetails() - Fetch and display product data              ║
+║  • updateQuantity(delta) - Increment/decrement quantity                ║
+║  • addToCartWithQuantity() - Add with specified quantity               ║
+║  • toggleWishlist() - Add/remove from wishlist                         ║
+║                                                                         ║
+║  DEPENDENCIES:                                                         ║
+║  • ../js/api-bridge.js - CartAPI, WishlistAPI                         ║
+║  • URL params: ?id=<productId> to specify which product              ║
+║                                                                         ║
+╚════════════════════════════════════════════════════════════════════════╝
+-->
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Produs — PcLab Store</title>
+
+	<link rel="stylesheet" href="../css/global-theme.css">
+	<link rel="stylesheet" href="../css/styles.css">
+	<link rel="stylesheet" href="../css/hero.css">
+	<link rel="stylesheet" href="../css/footer-compact.css">
+	<link rel="stylesheet" href="../css/user-menu.css">
+
+	<style>
+		/* ✅ Navbar stays at top */
+	.site-header{
+  position: sticky;
+  top: 0;
+  z-index: 2000;
+  background: #4A148C;
+}
+
+
+
+		.product-container {
+			max-width: 1400px;
+			margin: 40px auto;
+			padding: 0 20px;
+		}
+		.breadcrumb {
+			margin-bottom: 30px;
+			color: #718096;
+			font-size: 0.9rem;
+		}
+		.breadcrumb a {
+			color: #667eea;
+			text-decoration: none;
+		}
+		.breadcrumb a:hover {
+			text-decoration: underline;
+		}
+		.product-main {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 60px;
+			margin-bottom: 60px;
+		}
+		.product-gallery {
+			position: sticky;
+			top: 100px;
+			height: fit-content;
+		}
+		.main-image {
+			width: 100%;
+			background: #f8f9fa;
+			border-radius: 20px;
+			padding: 40px;
+			margin-bottom: 20px;
+		}
+		.main-image img {
+			width: 100%;
+			height: 500px;
+			object-fit: contain;
+		}
+		.product-details {
+			background: white;
+			border-radius: 20px;
+			padding: 40px;
+			box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+		}
+		.product-badge-large {
+			display: inline-block;
+			padding: 8px 16px;
+			background: #10b981;
+			color: white;
+			border-radius: 25px;
+			font-size: 0.85rem;
+			font-weight: 700;
+			margin-bottom: 15px;
+		}
+		.product-badge-large.promo {
+			background: #ef4444;
+		}
+		.product-title {
+			font-size: 2rem;
+			font-weight: 800;
+			color: #2d3748;
+			margin-bottom: 20px;
+			line-height: 1.3;
+		}
+		.product-rating-large {
+			display: flex;
+			align-items: center;
+			gap: 15px;
+			margin-bottom: 25px;
+			padding-bottom: 25px;
+			border-bottom: 2px solid #f1f5f9;
+		}
+		.stars-large {
+			font-size: 1.3rem;
+			color: #fbbf24;
+		}
+		.rating-info {
+			color: #718096;
+		}
+		.rating-number {
+			font-size: 1.2rem;
+			font-weight: 700;
+			color: #2d3748;
+		}
+		.price-section {
+			margin: 30px 0;
+			padding: 30px;
+			background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+			border-radius: 15px;
+		}
+		.old-price-large {
+			color: #94a3b8;
+			text-decoration: line-through;
+			font-size: 1.3rem;
+			margin-bottom: 10px;
+		}
+		.current-price {
+			font-size: 3rem;
+			font-weight: 900;
+			color: #667eea;
+			margin-bottom: 10px;
+		}
+		.price-save {
+			color: #10b981;
+			font-weight: 700;
+			font-size: 1.1rem;
+		}
+		.stock-info {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			margin: 20px 0;
+			padding: 15px;
+			background: #d1fae5;
+			border-radius: 10px;
+			color: #065f46;
+			font-weight: 600;
+		}
+		.stock-info.limited {
+			background: #fef3c7;
+			color: #92400e;
+		}
+		.quantity-selector {
+			display: flex;
+			align-items: center;
+			gap: 15px;
+			margin: 30px 0;
+		}
+		.quantity-selector label {
+			font-weight: 600;
+			color: #2d3748;
+		}
+		.quantity-controls {
+			display: flex;
+			align-items: center;
+			border: 2px solid #e2e8f0;
+			border-radius: 10px;
+			overflow: hidden;
+		}
+		.quantity-controls button {
+			padding: 12px 20px;
+			border: none;
+			background: white;
+			cursor: pointer;
+			font-size: 1.2rem;
+			font-weight: 700;
+			color: #667eea;
+			transition: all 0.3s ease;
+		}
+		.quantity-controls button:hover {
+			background: #f8f9fa;
+		}
+		.quantity-controls input {
+			width: 60px;
+			text-align: center;
+			border: none;
+			border-left: 2px solid #e2e8f0;
+			border-right: 2px solid #e2e8f0;
+			padding: 12px 10px;
+			font-size: 1.1rem;
+			font-weight: 700;
+		}
+		.action-buttons-large {
+			display: flex;
+			gap: 15px;
+			margin: 30px 0;
+		}
+		.btn-add-large {
+			flex: 2;
+			padding: 18px 30px;
+			background: #667eea;
+			color: white;
+			border: none;
+			border-radius: 12px;
+			font-weight: 800;
+			font-size: 1.1rem;
+			cursor: pointer;
+			transition: all 0.3s ease;
+		}
+		.btn-add-large:hover {
+			background: #5568d3;
+			transform: translateY(-2px);
+			box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+		}
+		.btn-wishlist {
+			flex: 1;
+			padding: 18px 30px;
+			background: white;
+			color: #fbbf24;
+			border: 2px solid #fbbf24;
+			border-radius: 12px;
+			font-weight: 800;
+			font-size: 1.1rem;
+			cursor: pointer;
+			transition: all 0.3s ease;
+		}
+		.btn-wishlist:hover {
+			background: #fef3c7;
+			transform: scale(1.05);
+		}
+		.btn-wishlist.in-wishlist {
+			background: #fbbf24;
+			color: white;
+		}
+		.warranty-info {
+			margin-top: 20px;
+			padding: 20px;
+			background: #fef3c7;
+			border-radius: 10px;
+			color: #92400e;
+			font-size: 0.95rem;
+		}
+		.warranty-info strong {
+			display: block;
+			margin-bottom: 5px;
+			font-size: 1.05rem;
+		}
+		.tabs-container {
+			margin: 60px 0;
+		}
+		.tabs-nav {
+			display: flex;
+			gap: 10px;
+			border-bottom: 3px solid #f1f5f9;
+			margin-bottom: 30px;
+		}
+		.tab-btn {
+			padding: 15px 30px;
+			border: none;
+			background: transparent;
+			cursor: pointer;
+			font-weight: 700;
+			color: #718096;
+			transition: all 0.3s ease;
+			border-bottom: 3px solid transparent;
+			margin-bottom: -3px;
+		}
+		.tab-btn.active {
+			color: #667eea;
+			border-bottom-color: #667eea;
+		}
+		.tab-content {
+			display: none;
+			background: white;
+			border-radius: 20px;
+			padding: 40px;
+			box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+		}
+		.tab-content.active {
+			display: block;
+			animation: fadeIn 0.3s ease;
+		}
+		@keyframes fadeIn {
+			from { opacity: 0; transform: translateY(10px); }
+			to { opacity: 1; transform: translateY(0); }
+		}
+		.specs-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+			gap: 15px;
+		}
+		.spec-item {
+			display: flex;
+			justify-content: space-between;
+			padding: 15px;
+			background: #f8f9fa;
+			border-radius: 10px;
+		}
+		.spec-label {
+			font-weight: 600;
+			color: #4a5568;
+		}
+		.spec-value {
+			color: #2d3748;
+			font-weight: 700;
+		}
+		.features-list {
+			list-style: none;
+			padding: 0;
+		}
+		.features-list li {
+			padding: 15px 20px;
+			margin-bottom: 10px;
+			background: #f8f9fa;
+			border-radius: 10px;
+			border-left: 4px solid #667eea;
+		}
+		.features-list li:before {
+			content: '✓';
+			color: #10b981;
+			font-weight: 700;
+			margin-right: 10px;
+		}
+		.review-card {
+			padding: 25px;
+			background: #f8f9fa;
+			border-radius: 15px;
+			margin-bottom: 20px;
+		}
+		.review-header {
+			display: flex;
+			justify-content: space-between;
+			margin-bottom: 15px;
+		}
+		.reviewer-name {
+			font-weight: 700;
+			color: #2d3748;
+		}
+		.verified-badge {
+			color: #10b981;
+			font-size: 0.85rem;
+			font-weight: 600;
+		}
+		.review-date {
+			color: #718096;
+			font-size: 0.9rem;
+		}
+		.review-stars {
+			color: #fbbf24;
+			margin-bottom: 10px;
+		}
+		.review-text {
+			color: #4a5568;
+			line-height: 1.6;
+		}
+		.cart-indicator {
+			position: fixed;
+			top: 80px;
+			right: 20px;
+			background: white;
+			padding: 15px 20px;
+			border-radius: 50px;
+			box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+			cursor: pointer;
+			transition: all 0.3s ease;
+			z-index: 2100; /* above content */
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+		.cart-indicator:hover { transform: scale(1.05); }
+
+		.wishlist-indicator {
+			position: fixed;
+			top: 80px;
+			right: 140px;
+			background: white;
+			padding: 15px 20px;
+			border-radius: 50px;
+			box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+			cursor: pointer;
+			transition: all 0.3s ease;
+			z-index: 2100;
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+		.wishlist-indicator:hover {
+			transform: scale(1.05);
+			box-shadow: 0 6px 25px rgba(251, 191, 36, 0.3);
+		}
+		.cart-count, .wishlist-count {
+			background: #ef4444;
+			color: white;
+			border-radius: 50%;
+			width: 24px;
+			height: 24px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 0.8rem;
+			font-weight: 700;
+		}
+		@media (max-width: 1024px) {
+			.product-main { grid-template-columns: 1fr; gap: 30px; }
+			.product-gallery { position: relative; top: 0; }
+			.main-image img { height: 400px; }
+			.product-title { font-size: 1.5rem; }
+			.current-price { font-size: 2.2rem; }
+		}
+	</style>
+</head>
+
+<body class="mainpage">
+	<header class="site-header">
+		<div class="container header-inner">
+			<a class="logo" href="../pages/MainPage.html">PcLab</a>
+			<button class="menu-toggle" aria-label="Toggle navigation">
+				<span class="hamburger"></span>
+			</button>
+			<nav class="nav-links" aria-label="Primary">
+				<a href="../pages/MainPage.html">Home</a>
+				<a href="../pages/about.html">About</a>
+				<a href="../pages/services.html">Services</a>
+				<a href="../store/store.html" class="active">Store</a>
+				<a href="../pages/careers.html">Careers</a>
+				<a href="../pages/contact.html">Contact</a>
+			</nav>
+			<div class="auth-links" aria-label="Account">
+				<a class="auth auth-signup" href="../auth/signup.html"><span class="auth-text">Sign Up</span></a>
+				<a class="auth auth-login" href="../auth/login.html" aria-label="Log in">
+					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon-user" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
+						<path d="M20 21v-2a4 4 0 0 0-3-3.87"/>
+						<path d="M4 21v-2a4 4 0 0 1 3-3.87"/>
+						<circle cx="12" cy="7" r="4"/>
+					</svg>
+				</a>
+			</div>
+		</div>
+	</header>
+
+	<div class="wishlist-indicator" onclick="window.location.href='../store/wishlist.html'">
+		<span style="font-size: 1.5rem;">⭐</span>
+		<span class="wishlist-count" id="wishlist-count">0</span>
+	</div>
+
+	<div class="cart-indicator" onclick="window.location.href='../store/cart.html'">
+		<span style="font-size: 1.5rem;">🛒</span>
+		<span class="cart-count" id="cart-count">0</span>
+	</div>
+
+	<main>
+		<div class="product-container">
+			<div class="breadcrumb">
+				<a href="../pages/MainPage.html">Home</a> /
+				<a href="../store/store.html">Store</a> /
+				<span id="breadcrumb-category"></span> /
+				<span id="breadcrumb-product"></span>
+			</div>
+
+			<div class="product-main">
+				<div class="product-gallery">
+					<div class="main-image">
+						<img id="product-image" src="" alt="">
+					</div>
+				</div>
+
+				<div class="product-details">
+					<span class="product-badge-large" id="product-badge"></span>
+					<h1 class="product-title" id="product-title"></h1>
+
+					<div class="product-rating-large">
+						<span class="stars-large" id="product-stars"></span>
+						<div class="rating-info">
+							<span class="rating-number" id="product-rating"></span>
+							(<span id="product-reviews"></span> reviews)
+						</div>
+					</div>
+
+					<div class="price-section">
+						<div class="old-price-large" id="old-price"></div>
+						<div class="current-price" id="current-price"></div>
+						<div class="price-save" id="price-save"></div>
+					</div>
+
+					<div class="stock-info" id="stock-info">
+						<span>✓</span>
+						<span id="stock-text"></span>
+					</div>
+
+					<div class="quantity-selector">
+						<label>Quantity:</label>
+						<div class="quantity-controls">
+							<button type="button" onclick="decreaseQuantity()">−</button>
+							<input type="number" id="quantity" value="1" min="1" max="10" readonly>
+							<button type="button" onclick="increaseQuantity()">+</button>
+						</div>
+					</div>
+
+					<div class="action-buttons-large">
+						<button class="btn-add-large" onclick="addToCart(event)">
+							🛒 Add to Cart
+						</button>
+						<button class="btn-wishlist" id="wishlist-btn" onclick="toggleWishlist()">
+							⭐
+						</button>
+					</div>
+
+					<div class="warranty-info" id="warranty-info">
+						<strong>🛡️ Warranty & Support</strong>
+						<span id="warranty-text"></span>
+					</div>
+				</div>
+			</div>
+
+			<div class="tabs-container">
+				<div class="tabs-nav">
+					<button class="tab-btn active" data-tab="description">Description</button>
+					<button class="tab-btn" data-tab="specs">Specifications</button>
+					<button class="tab-btn" data-tab="features">Features</button>
+					<button class="tab-btn" data-tab="reviews">Reviews</button>
+				</div>
+
+				<div id="description" class="tab-content active">
+					<div id="product-description"></div>
+				</div>
+
+				<div id="specs" class="tab-content">
+					<h2 style="margin-bottom: 25px;">Technical Specifications</h2>
+					<div class="specs-grid" id="specs-grid"></div>
+				</div>
+
+				<div id="features" class="tab-content">
+					<h2 style="margin-bottom: 25px;">Key Features</h2>
+					<ul class="features-list" id="features-list"></ul>
+				</div>
+
+				<div id="reviews" class="tab-content">
+					<h2 style="margin-bottom: 25px;">Customer Reviews</h2>
+					<div id="reviews-container"></div>
+				</div>
+			</div>
+		</div>
+	</main>
+
+	<footer class="site-footer">
+		<div class="footer-content">
+			<div class="container">
+				<div class="footer-bottom">
+					<div class="footer-bottom-left">
+						<p>&copy; <span id="year"></span> PcLab Store</p>
+					</div>
+				</div>
+			</div>
+		</div>
+	</footer>
+
+	<script src="../js/footer.js"></script>
+	<script src="../js/api-bridge.js"></script>
+
+	<script>
+		let currentProduct = null;
+		let cart = [];
+		let wishlistIds = new Set();
+
+		// Get product ID from URL
+		const urlParams = new URLSearchParams(window.location.search);
+		const productId = urlParams.get('id');
+
+		// Seed cart + wishlist on page load
+		(async () => {
+			try { cart = await CartAPI.get(); } catch(e) { cart = []; }
+			try {
+				const wl = await WishlistAPI.get();
+				wishlistIds = new Set(wl.map(i => String(i.id ?? i)));
+			} catch(e) { wishlistIds = new Set(); }
+			updateCartCount();
+			updateWishlistCount();
+		})();
+
+		// Load product from API
+		async function loadProduct() {
+			try {
+				const response = await fetch(`../api/get-products.php?id=${productId}`);
+				const data = await response.json();
+
+				if (data.error) {
+					console.error('Error loading product:', data.error);
+					window.location.href = '../store/store.html';
+					return;
+				}
+
+				currentProduct = data;
+				displayProduct();
+			} catch (error) {
+				console.error('Failed to load product:', error);
+				window.location.href = '../store/store.html';
+			}
+		}
+
+		function displayProduct() {
+			if (!currentProduct) return;
+
+			document.title = `${currentProduct.name} — PcLab Store`;
+
+			const categoryNames = { cpu: 'Processors', gpu: 'Graphics Cards', ram: 'RAM Memory', storage: 'Storage' };
+			const categoryLabel = categoryNames[currentProduct.category] || 'Products';
+			document.getElementById('breadcrumb-category').textContent = categoryLabel;
+			document.getElementById('breadcrumb-product').textContent = currentProduct.name;
+
+			const badgeText =
+				currentProduct.badge === 'stock' ? '✓ În stoc' :
+				currentProduct.badge === 'limited' ? '⚠️ Stoc limitat' : '🔥 PROMOȚIE';
+
+			document.getElementById('product-badge').textContent = badgeText;
+			document.getElementById('product-badge').className = `product-badge-large ${currentProduct.badge || ''}`;
+
+			document.getElementById('product-image').src = currentProduct.image;
+			document.getElementById('product-image').alt = currentProduct.name;
+			document.getElementById('product-title').textContent = currentProduct.name;
+
+			document.getElementById('product-stars').textContent = '⭐'.repeat(Math.floor(currentProduct.rating || 0));
+			document.getElementById('product-rating').textContent = (currentProduct.rating ?? '');
+			document.getElementById('product-reviews').textContent = (currentProduct.reviewCount ?? 0);
+
+			if (currentProduct.oldPrice) {
+				document.getElementById('old-price').textContent = `${currentProduct.oldPrice} RON`;
+				document.getElementById('old-price').style.display = 'block';
+				const savings = currentProduct.oldPrice - currentProduct.price;
+				const savingsPercent = Math.round((savings / currentProduct.oldPrice) * 100);
+				document.getElementById('price-save').textContent = `Economisești ${savings} RON (${savingsPercent}%)`;
+				document.getElementById('price-save').style.display = 'block';
+			} else {
+				document.getElementById('old-price').style.display = 'none';
+				document.getElementById('price-save').style.display = 'none';
+			}
+			document.getElementById('current-price').textContent = `${currentProduct.price} RON`;
+
+			const stockInfo = document.getElementById('stock-info');
+			const stock = Number(currentProduct.stock || 0);
+			if (stock > 10) {
+				stockInfo.className = 'stock-info';
+				stockInfo.style.background = ''; stockInfo.style.color = '';
+				document.getElementById('stock-text').textContent = `În stoc (${stock} bucăți disponibile)`;
+			} else if (stock > 0) {
+				stockInfo.className = 'stock-info limited';
+				stockInfo.style.background = ''; stockInfo.style.color = '';
+				document.getElementById('stock-text').textContent = `Stoc limitat! Doar ${stock} bucăți rămase`;
+			} else {
+				stockInfo.className = 'stock-info';
+				stockInfo.style.background = '#fee2e2'; stockInfo.style.color = '#991b1b';
+				document.getElementById('stock-text').textContent = 'Stoc epuizat';
+			}
+
+			document.getElementById('warranty-text').textContent = currentProduct.warranty || '';
+			document.getElementById('product-description').innerHTML = currentProduct.fullDescription || '';
+
+			const specsGrid = document.getElementById('specs-grid');
+			const specs = currentProduct.technicalSpecs || {};
+			specsGrid.innerHTML = Object.entries(specs).map(([key, value]) => `
+				<div class="spec-item">
+					<span class="spec-label">${key}</span>
+					<span class="spec-value">${value}</span>
+				</div>
+			`).join('');
+
+			const featuresList = document.getElementById('features-list');
+			featuresList.innerHTML = (Array.isArray(currentProduct.features) ? currentProduct.features : []).map(f => `<li>${f}</li>`).join('');
+
+			const reviewsContainer = document.getElementById('reviews-container');
+			reviewsContainer.innerHTML = (Array.isArray(currentProduct.reviews) ? currentProduct.reviews : []).map(review => `
+				<div class="review-card">
+					<div class="review-header">
+						<div>
+							<div class="reviewer-name">${review.author || 'Anonymous'}</div>
+							${review.verified ? '<span class="verified-badge">✓ Cumpărare verificată</span>' : ''}
+						</div>
+						<div class="review-date">${review.date ? new Date(review.date).toLocaleDateString('ro-RO') : ''}</div>
+					</div>
+					<div class="review-stars">${'⭐'.repeat(Number(review.rating || 0))}</div>
+					<div class="review-text">${review.text || ''}</div>
+				</div>
+			`).join('');
+
+			updateCartCount();
+			updateWishlistButton();
+		}
+
+		function increaseQuantity() {
+			const input = document.getElementById('quantity');
+			const max = Math.min(10, Number(currentProduct?.stock || 0));
+			if (parseInt(input.value, 10) < max) input.value = parseInt(input.value, 10) + 1;
+		}
+
+		function decreaseQuantity() {
+			const input = document.getElementById('quantity');
+			if (parseInt(input.value, 10) > 1) input.value = parseInt(input.value, 10) - 1;
+		}
+
+		// Add to cart
+		async function addToCart(event) {
+			if (!currentProduct || Number(currentProduct.stock || 0) === 0) {
+				alert('Produsul nu este disponibil în stoc.');
+				return;
+			}
+			const quantity = parseInt(document.getElementById('quantity').value, 10);
+			try {
+				cart = await CartAPI.add(currentProduct.id, quantity);
+				if (cart.length && !cart[0]?.name) cart = await CartAPI.get();
+				updateCartCount();
+				const btn = event?.target;
+				if (btn) {
+					const originalText = btn.innerHTML;
+					btn.innerHTML = '✓ Adăugat în coș!';
+					btn.style.background = '#10b981';
+					setTimeout(() => { btn.innerHTML = originalText; btn.style.background = '#667eea'; }, 2000);
+				}
+			} catch(e) { console.error('addToCart error', e); }
+		}
+
+		// Wishlist
+		async function toggleWishlist() {
+			const pid = new URLSearchParams(window.location.search).get('id');
+			try {
+				if (wishlistIds.has(String(pid))) {
+					await WishlistAPI.remove(pid);
+					wishlistIds.delete(String(pid));
+				} else {
+					await WishlistAPI.add(pid);
+					wishlistIds.add(String(pid));
+				}
+				updateWishlistButton();
+				updateWishlistCount();
+			} catch(e) { console.error('toggleWishlist error', e); }
+		}
+
+		function updateWishlistButton() {
+			const pid = new URLSearchParams(window.location.search).get('id');
+			const btn = document.getElementById('wishlist-btn');
+			if (!btn) return;
+			if (wishlistIds.has(String(pid))) btn.classList.add('in-wishlist');
+			else btn.classList.remove('in-wishlist');
+		}
+
+		function updateWishlistCount() {
+			const el = document.getElementById('wishlist-count');
+			if (el) el.textContent = wishlistIds.size;
+		}
+
+		function updateCartCount() {
+			const count = cart.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+			const el = document.getElementById('cart-count');
+			if (el) el.textContent = count;
+		}
+
+		// Tabs
+		document.querySelectorAll('.tab-btn').forEach(btn => {
+			btn.addEventListener('click', function() {
+				document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+				document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+				this.classList.add('active');
+				document.getElementById(this.dataset.tab).classList.add('active');
+			});
+		});
+
+		// Init
+		loadProduct();
+	</script>
+</body>
+</html>
